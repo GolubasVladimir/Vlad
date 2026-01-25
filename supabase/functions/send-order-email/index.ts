@@ -1,10 +1,17 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
+import { checkRateLimit, getClientIdentifier, createRateLimitResponse } from "../_shared/rate-limit.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+};
+
+// Rate limit: 3 requests per minute (internal function, called by other functions)
+const RATE_LIMIT_CONFIG = {
+  maxRequests: 3,
+  windowMs: 60 * 1000, // 1 minute
 };
 
 interface OrderItem {
@@ -34,12 +41,12 @@ interface EmailRequest {
   trackingNumber?: string;
 }
 
- // Testing mode: All emails go to your Resend account email during development
- // To enable production emails, verify your domain at https://resend.com/domains
- const TESTING_MODE = Deno.env.get("EMAIL_TESTING_MODE") !== "false";
- const TESTING_EMAIL = "vladutzgolubas@gmail.com"; // Your Resend account email
- const ADMIN_EMAIL = Deno.env.get("ADMIN_EMAIL") || TESTING_EMAIL;
- const FROM_EMAIL = "TechFlip <onboarding@resend.dev>";
+// Testing mode: All emails go to your Resend account email during development
+// To enable production emails, verify your domain at https://resend.com/domains
+const TESTING_MODE = Deno.env.get("EMAIL_TESTING_MODE") !== "false";
+const TESTING_EMAIL = Deno.env.get("TESTING_EMAIL") || "delivered@resend.dev";
+const ADMIN_EMAIL = Deno.env.get("ADMIN_EMAIL") || TESTING_EMAIL;
+const FROM_EMAIL = "TechFlip <onboarding@resend.dev>";
 
 async function sendEmail(to: string[], subject: string, html: string) {
   const res = await fetch("https://api.resend.com/emails", {
@@ -67,6 +74,15 @@ async function sendEmail(to: string[], subject: string, html: string) {
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
+  }
+
+  // Apply rate limiting
+  const clientId = getClientIdentifier(req, "order-email");
+  const rateLimitResult = checkRateLimit(clientId, RATE_LIMIT_CONFIG);
+  
+  if (!rateLimitResult.success) {
+    console.log(`Rate limit exceeded for ${clientId}`);
+    return createRateLimitResponse(rateLimitResult);
   }
 
   try {
@@ -136,7 +152,7 @@ serve(async (req) => {
 
     switch (type) {
       case "confirmation":
-        to = [customerEmail];
+        to = TESTING_MODE ? [TESTING_EMAIL] : [customerEmail];
         subject = `Order Confirmed - #${orderId.slice(0, 8).toUpperCase()}`;
         html = `
           <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
@@ -144,6 +160,7 @@ serve(async (req) => {
               <h1 style="color: white; margin: 0;">Order Confirmed! 🎉</h1>
             </div>
             <div style="padding: 30px; background: white;">
+              ${TESTING_MODE ? `<div style="background: #fef3c7; border: 2px solid #f59e0b; padding: 12px; border-radius: 8px; margin-bottom: 20px;"><strong>⚠️ TESTING MODE:</strong> Original recipient: ${customerEmail}</div>` : ''}
               <p>Hi ${customerName || "there"},</p>
               <p>Thank you for your order! We've received your payment and are preparing your items for shipment.</p>
               <p><strong>Order ID:</strong> #${orderId.slice(0, 8).toUpperCase()}</p>
@@ -157,7 +174,7 @@ serve(async (req) => {
         break;
 
       case "status_update":
-        to = [customerEmail];
+        to = TESTING_MODE ? [TESTING_EMAIL] : [customerEmail];
         subject = `Order Update - #${orderId.slice(0, 8).toUpperCase()} is ${newStatus}`;
         html = `
           <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
@@ -165,6 +182,7 @@ serve(async (req) => {
               <h1 style="color: white; margin: 0;">Order Status Update</h1>
             </div>
             <div style="padding: 30px; background: white;">
+              ${TESTING_MODE ? `<div style="background: #fef3c7; border: 2px solid #f59e0b; padding: 12px; border-radius: 8px; margin-bottom: 20px;"><strong>⚠️ TESTING MODE:</strong> Original recipient: ${customerEmail}</div>` : ''}
               <p>Hi ${customerName || "there"},</p>
               <p>Your order status has been updated:</p>
               <div style="background: #f0fdf4; border: 1px solid #22c55e; padding: 20px; border-radius: 8px; text-align: center; margin: 20px 0;">

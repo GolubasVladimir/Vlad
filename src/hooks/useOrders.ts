@@ -31,12 +31,19 @@ export const useOrders = () => {
       storage: string | null;
       condition: string;
       quoted_price: number;
+      images?: string[];
     }) => {
       if (!user) throw new Error('Must be logged in');
       const { data, error } = await supabase
         .from('sell_orders')
         .insert({
-          ...order,
+          category: order.category,
+          brand: order.brand,
+          model: order.model,
+          storage: order.storage,
+          condition: order.condition,
+          quoted_price: order.quoted_price,
+          images: order.images || [],
           user_id: user.id,
         })
         .select()

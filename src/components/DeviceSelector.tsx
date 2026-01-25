@@ -6,6 +6,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useOrders } from '@/hooks/useOrders';
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
+import DevicePhotoUpload from '@/components/DevicePhotoUpload';
 import {
   deviceCategories,
   storageOptions,
@@ -35,6 +36,7 @@ interface DeviceSelectorProps {
 const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
   const [step, setStep] = useState<Step>('category');
   const [selection, setSelection] = useState<Selection>({});
+  const [devicePhotos, setDevicePhotos] = useState<string[]>([]);
   const { user } = useAuth();
   const { createOrder, isCreating } = useOrders();
   const navigate = useNavigate();
@@ -110,6 +112,7 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
   const handleStartOver = () => {
     setStep('category');
     setSelection({});
+    setDevicePhotos([]);
   };
 
   const handleAcceptOffer = async () => {
@@ -130,6 +133,7 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
         storage: selection.storage?.size ?? null,
         condition: selection.condition.label,
         quoted_price: calculatedPrice,
+        images: devicePhotos,
       });
       toast.success('Order created! Check your dashboard for next steps.');
       navigate('/dashboard');
@@ -374,38 +378,50 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.95 }}
                     transition={{ duration: 0.3 }}
-                    className="text-center"
+                    className="space-y-6"
                   >
-                    <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 mb-6">
-                      <Sparkles className="w-4 h-4 text-primary" />
-                      <span className="text-sm font-medium text-primary">
-                        Your Quote is Ready!
-                      </span>
+                    <div className="text-center">
+                      <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 mb-6">
+                        <Sparkles className="w-4 h-4 text-primary" />
+                        <span className="text-sm font-medium text-primary">
+                          Your Quote is Ready!
+                        </span>
+                      </div>
+
+                      <div className="mb-6">
+                        <p className="text-muted-foreground mb-2">
+                          {selection.brand?.name} {selection.model?.name}
+                        </p>
+                        <p className="text-sm text-muted-foreground">
+                          {selection.storage ? `${selection.storage.size} • ` : ''}
+                          {selection.condition?.label}
+                        </p>
+                      </div>
+
+                      <div className="mb-6">
+                        <motion.div
+                          initial={{ scale: 0.5, opacity: 0 }}
+                          animate={{ scale: 1, opacity: 1 }}
+                          transition={{ delay: 0.2, type: 'spring', stiffness: 200 }}
+                          className="text-6xl sm:text-7xl font-bold text-gradient mb-2"
+                        >
+                          ${calculatedPrice}
+                        </motion.div>
+                        <p className="text-muted-foreground">
+                          Estimated value for your device
+                        </p>
+                      </div>
                     </div>
 
-                    <div className="mb-6">
-                      <p className="text-muted-foreground mb-2">
-                        {selection.brand?.name} {selection.model?.name}
-                      </p>
-                      <p className="text-sm text-muted-foreground">
-                        {selection.storage ? `${selection.storage.size} • ` : ''}
-                        {selection.condition?.label}
-                      </p>
-                    </div>
-
-                    <div className="mb-8">
-                      <motion.div
-                        initial={{ scale: 0.5, opacity: 0 }}
-                        animate={{ scale: 1, opacity: 1 }}
-                        transition={{ delay: 0.2, type: 'spring', stiffness: 200 }}
-                        className="text-6xl sm:text-7xl font-bold text-gradient mb-2"
-                      >
-                        ${calculatedPrice}
-                      </motion.div>
-                      <p className="text-muted-foreground">
-                        Estimated value for your device
-                      </p>
-                    </div>
+                    {/* Photo Upload Section */}
+                    {user && (
+                      <div className="bg-muted/30 rounded-xl p-4 border border-border/50">
+                        <DevicePhotoUpload
+                          onPhotosUploaded={(urls) => setDevicePhotos(urls)}
+                          maxPhotos={5}
+                        />
+                      </div>
+                    )}
 
                     <div className="flex flex-col sm:flex-row gap-4 justify-center">
                       <Button

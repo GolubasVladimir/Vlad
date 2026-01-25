@@ -17,6 +17,7 @@ const Header = ({ onAuthClick }: HeaderProps) => {
   const navLinks = [
     { href: '#how-it-works', label: 'How It Works' },
     { href: '#sell', label: 'Sell Device' },
+    { href: '/products', label: 'Shop', isRoute: true },
     { href: '#faq', label: 'FAQ' },
   ];
 
@@ -37,13 +38,23 @@ const Header = ({ onAuthClick }: HeaderProps) => {
           {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center gap-8">
             {navLinks.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
-              >
-                {link.label}
-              </a>
+              link.isRoute ? (
+                <button
+                  key={link.href}
+                  onClick={() => navigate(link.href)}
+                  className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  {link.label}
+                </button>
+              ) : (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  {link.label}
+                </a>
+              )
             ))}
           </nav>
 
@@ -91,14 +102,27 @@ const Header = ({ onAuthClick }: HeaderProps) => {
           >
             <div className="container mx-auto px-4 py-4 flex flex-col gap-4">
               {navLinks.map((link) => (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  className="text-base font-medium text-muted-foreground hover:text-foreground transition-colors py-2"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                >
-                  {link.label}
-                </a>
+                link.isRoute ? (
+                  <button
+                    key={link.href}
+                    onClick={() => {
+                      navigate(link.href);
+                      setIsMobileMenuOpen(false);
+                    }}
+                    className="text-base font-medium text-muted-foreground hover:text-foreground transition-colors py-2 text-left"
+                  >
+                    {link.label}
+                  </button>
+                ) : (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    className="text-base font-medium text-muted-foreground hover:text-foreground transition-colors py-2"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                  >
+                    {link.label}
+                  </a>
+                )
               ))}
               <div className="flex flex-col gap-2 pt-2 border-t border-border/50">
                 {user ? (

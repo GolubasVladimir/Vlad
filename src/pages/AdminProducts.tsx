@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Package, ArrowLeft, Edit, Trash2, Eye, EyeOff } from 'lucide-react';
+import { Package, ArrowLeft, Trash2, Eye, EyeOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -15,6 +15,7 @@ import {
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import ProductForm from '@/components/admin/ProductForm';
+import { EditableCell, EditableImageCell } from '@/components/admin/EditableCell';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAdmin } from '@/hooks/useAdmin';
 import { useAllProducts, useUpdateProduct, useDeleteProduct } from '@/hooks/useProducts';
@@ -71,7 +72,7 @@ const AdminProducts = () => {
               </Button>
               <div>
                 <h1 className="text-3xl font-bold text-foreground">Product Management</h1>
-                <p className="text-muted-foreground">Add and manage your product catalog</p>
+                <p className="text-muted-foreground">Click any cell to edit inline</p>
               </div>
             </div>
             <ProductForm />
@@ -88,70 +89,87 @@ const AdminProducts = () => {
                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
               </div>
             ) : products && products.length > 0 ? (
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Product</TableHead>
-                    <TableHead>Category</TableHead>
-                    <TableHead>Condition</TableHead>
-                    <TableHead>Price</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {products.map((product) => (
-                    <TableRow key={product.id}>
-                      <TableCell>
-                        <div>
-                          <p className="font-medium text-foreground">{product.name}</p>
-                          <p className="text-sm text-muted-foreground">{product.brand}</p>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant="secondary">{product.category}</Badge>
-                      </TableCell>
-                      <TableCell>
-                        <Badge className={conditionColors[product.condition] || 'bg-secondary'}>
-                          {product.condition}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="font-medium">
-                        ${product.price.toFixed(2)}
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant={product.is_active ? 'default' : 'outline'}>
-                          {product.is_active ? 'Active' : 'Inactive'}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <div className="flex items-center justify-end gap-2">
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            onClick={() => handleToggleActive(product.id, product.is_active)}
-                            title={product.is_active ? 'Hide product' : 'Show product'}
-                          >
-                            {product.is_active ? (
-                              <EyeOff className="w-4 h-4" />
-                            ) : (
-                              <Eye className="w-4 h-4" />
-                            )}
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            onClick={() => handleDelete(product.id)}
-                            className="text-destructive hover:text-destructive"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </Button>
-                        </div>
-                      </TableCell>
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="w-[80px]">Image</TableHead>
+                      <TableHead className="min-w-[150px]">Name</TableHead>
+                      <TableHead>Brand</TableHead>
+                      <TableHead>Category</TableHead>
+                      <TableHead>Condition</TableHead>
+                      <TableHead>Storage</TableHead>
+                      <TableHead>Color</TableHead>
+                      <TableHead>Price</TableHead>
+                      <TableHead className="min-w-[200px]">Description</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead className="text-right">Actions</TableHead>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                  </TableHeader>
+                  <TableBody>
+                    {products.map((product) => (
+                      <TableRow key={product.id}>
+                        <TableCell>
+                          <EditableImageCell product={product} />
+                        </TableCell>
+                        <TableCell>
+                          <EditableCell product={product} field="name" />
+                        </TableCell>
+                        <TableCell>
+                          <EditableCell product={product} field="brand" />
+                        </TableCell>
+                        <TableCell>
+                          <EditableCell product={product} field="category" type="select" />
+                        </TableCell>
+                        <TableCell>
+                          <EditableCell product={product} field="condition" type="select" />
+                        </TableCell>
+                        <TableCell>
+                          <EditableCell product={product} field="storage" />
+                        </TableCell>
+                        <TableCell>
+                          <EditableCell product={product} field="color" />
+                        </TableCell>
+                        <TableCell>
+                          <EditableCell product={product} field="price" type="number" />
+                        </TableCell>
+                        <TableCell>
+                          <EditableCell product={product} field="description" type="textarea" />
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant={product.is_active ? 'default' : 'outline'}>
+                            {product.is_active ? 'Active' : 'Inactive'}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <div className="flex items-center justify-end gap-2">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => handleToggleActive(product.id, product.is_active)}
+                              title={product.is_active ? 'Hide product' : 'Show product'}
+                            >
+                              {product.is_active ? (
+                                <EyeOff className="w-4 h-4" />
+                              ) : (
+                                <Eye className="w-4 h-4" />
+                              )}
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => handleDelete(product.id)}
+                              className="text-destructive hover:text-destructive"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
             ) : (
               <div className="p-12 text-center">
                 <Package className="w-12 h-12 text-muted-foreground mx-auto mb-4" />

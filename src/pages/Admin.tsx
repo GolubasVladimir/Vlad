@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import {
   Package, Clock, CheckCircle, DollarSign, Truck, Search,
   ArrowLeft, Loader2, Users, ShieldCheck, XCircle, Eye,
-  ChevronDown, Mail, Phone, CreditCard, Building
+  ChevronDown, Mail, Phone, CreditCard, Building, ShoppingBag
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -105,6 +105,10 @@ const Admin = () => {
                 <h1 className="text-xl font-bold text-foreground">Admin Dashboard</h1>
               </div>
             </div>
+            <Button variant="outline" onClick={() => navigate('/admin/products')}>
+              <ShoppingBag className="w-4 h-4 mr-2" />
+              Manage Products
+            </Button>
           </div>
         </div>
       </header>

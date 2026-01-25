@@ -1,10 +1,17 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
+import { checkRateLimit, getClientIdentifier, createRateLimitResponse } from "../_shared/rate-limit.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+};
+
+// Rate limit: 3 requests per minute (internal function)
+const RATE_LIMIT_CONFIG = {
+  maxRequests: 3,
+  windowMs: 60 * 1000, // 1 minute
 };
 
 interface SellOrderEmailRequest {
@@ -30,12 +37,12 @@ interface SellOrderEmailRequest {
   type: "seller_confirmation" | "admin_notification";
 }
 
- // Testing mode: All emails go to your Resend account email during development
- // To enable production emails, verify your domain at https://resend.com/domains
- const TESTING_MODE = Deno.env.get("EMAIL_TESTING_MODE") !== "false";
- const TESTING_EMAIL = "vladutzgolubas@gmail.com"; // Your Resend account email
- const ADMIN_EMAIL = Deno.env.get("ADMIN_EMAIL") || TESTING_EMAIL;
- const FROM_EMAIL = "TechFlip <onboarding@resend.dev>";
+// Testing mode: All emails go to your Resend account email during development
+// To enable production emails, verify your domain at https://resend.com/domains
+const TESTING_MODE = Deno.env.get("EMAIL_TESTING_MODE") !== "false";
+const TESTING_EMAIL = Deno.env.get("TESTING_EMAIL") || "delivered@resend.dev";
+const ADMIN_EMAIL = Deno.env.get("ADMIN_EMAIL") || TESTING_EMAIL;
+const FROM_EMAIL = "TechFlip <onboarding@resend.dev>";
 
 async function sendEmail(to: string[], subject: string, html: string) {
   const res = await fetch("https://api.resend.com/emails", {
@@ -63,6 +70,15 @@ async function sendEmail(to: string[], subject: string, html: string) {
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
+  }
+
+  // Apply rate limiting
+  const clientId = getClientIdentifier(req, "sell-order-email");
+  const rateLimitResult = checkRateLimit(clientId, RATE_LIMIT_CONFIG);
+  
+  if (!rateLimitResult.success) {
+    console.log(`Rate limit exceeded for ${clientId}`);
+    return createRateLimitResponse(rateLimitResult);
   }
 
   try {

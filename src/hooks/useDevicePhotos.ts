@@ -31,9 +31,10 @@ export const useDevicePhotos = () => {
         }
 
         // Get the signed URL for the uploaded file
+        // Use 30-day expiry for security - reduces exposure window if URLs leak
         const { data: signedUrlData } = await supabase.storage
           .from('device-photos')
-          .createSignedUrl(fileName, 60 * 60 * 24 * 365); // 1 year expiry
+          .createSignedUrl(fileName, 60 * 60 * 24 * 30); // 30 day expiry
 
         if (signedUrlData?.signedUrl) {
           uploadedUrls.push(signedUrlData.signedUrl);

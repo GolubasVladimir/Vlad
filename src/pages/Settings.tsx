@@ -1,0 +1,295 @@
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import { 
+  User, Phone, Mail, CreditCard, Building, DollarSign, 
+  Save, ArrowLeft, Loader2, Check 
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { useAuth } from '@/contexts/AuthContext';
+import { useProfile } from '@/hooks/useProfile';
+import { toast } from 'sonner';
+import Header from '@/components/Header';
+import Footer from '@/components/Footer';
+
+const Settings = () => {
+  const { user, loading: authLoading } = useAuth();
+  const { profile, payout, isLoading, updateProfile, upsertPayout, isUpdating } = useProfile();
+  const navigate = useNavigate();
+
+  const [fullName, setFullName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [paymentMethod, setPaymentMethod] = useState<'paypal' | 'bank'>('paypal');
+  const [paypalEmail, setPaypalEmail] = useState('');
+  const [bankName, setBankName] = useState('');
+  const [bankAccountLast4, setBankAccountLast4] = useState('');
+
+  useEffect(() => {
+    if (!authLoading && !user) {
+      navigate('/');
+    }
+  }, [user, authLoading, navigate]);
+
+  useEffect(() => {
+    if (profile) {
+      setFullName(profile.full_name ?? '');
+      setPhone(profile.phone ?? '');
+    }
+    if (payout) {
+      setPaymentMethod(payout.payment_method);
+      setPaypalEmail(payout.paypal_email ?? '');
+      setBankName(payout.bank_name ?? '');
+      setBankAccountLast4(payout.bank_account_last4 ?? '');
+    }
+  }, [profile, payout]);
+
+  const handleSaveProfile = async () => {
+    try {
+      await updateProfile({
+        full_name: fullName,
+        phone: phone || null,
+      });
+      toast.success('Profile updated successfully!');
+    } catch (error: any) {
+      toast.error(error.message || 'Failed to update profile');
+    }
+  };
+
+  const handleSavePayout = async () => {
+    try {
+      await upsertPayout({
+        payment_method: paymentMethod,
+        paypal_email: paymentMethod === 'paypal' ? paypalEmail : null,
+        bank_name: paymentMethod === 'bank' ? bankName : null,
+        bank_account_last4: paymentMethod === 'bank' ? bankAccountLast4 : null,
+      });
+      toast.success('Payout preferences saved!');
+    } catch (error: any) {
+      toast.error(error.message || 'Failed to save payout preferences');
+    }
+  };
+
+  if (authLoading || isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-background">
+      <Header />
+      <main className="pt-24 pb-16">
+        <div className="container mx-auto px-4 max-w-2xl">
+          {/* Header */}
+          <div className="flex items-center gap-4 mb-8">
+            <Button variant="ghost" size="icon" onClick={() => navigate('/dashboard')}>
+              <ArrowLeft className="w-5 h-5" />
+            </Button>
+            <div>
+              <h1 className="text-3xl font-bold text-foreground">Settings</h1>
+              <p className="text-muted-foreground">Manage your profile and payout preferences</p>
+            </div>
+          </div>
+
+          {/* Profile Section */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="bg-card rounded-2xl border border-border/50 p-6 shadow-card mb-6"
+          >
+            <div className="flex items-center gap-3 mb-6">
+              <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                <User className="w-5 h-5 text-primary" />
+              </div>
+              <h2 className="text-xl font-semibold text-foreground">Profile Information</h2>
+            </div>
+
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="email">Email</Label>
+                <div className="relative">
+                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                  <Input
+                    id="email"
+                    type="email"
+                    value={user?.email ?? ''}
+                    className="pl-10"
+                    disabled
+                  />
+                </div>
+                <p className="text-xs text-muted-foreground">Email cannot be changed</p>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="fullName">Full Name</Label>
+                <div className="relative">
+                  <User className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                  <Input
+                    id="fullName"
+                    type="text"
+                    placeholder="John Doe"
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    className="pl-10"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="phone">Phone Number</Label>
+                <div className="relative">
+                  <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                  <Input
+                    id="phone"
+                    type="tel"
+                    placeholder="+1 (555) 000-0000"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    className="pl-10"
+                  />
+                </div>
+              </div>
+
+              <Button onClick={handleSaveProfile} disabled={isUpdating} className="w-full sm:w-auto">
+                {isUpdating ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
+                Save Profile
+              </Button>
+            </div>
+          </motion.div>
+
+          {/* Payout Section */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+            className="bg-card rounded-2xl border border-border/50 p-6 shadow-card"
+          >
+            <div className="flex items-center gap-3 mb-6">
+              <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                <DollarSign className="w-5 h-5 text-primary" />
+              </div>
+              <h2 className="text-xl font-semibold text-foreground">Payout Preferences</h2>
+            </div>
+
+            <div className="space-y-6">
+              <div className="space-y-3">
+                <Label>Payment Method</Label>
+                <RadioGroup
+                  value={paymentMethod}
+                  onValueChange={(value) => setPaymentMethod(value as 'paypal' | 'bank')}
+                  className="grid grid-cols-1 sm:grid-cols-2 gap-4"
+                >
+                  <label
+                    className={`flex items-center gap-3 p-4 rounded-xl border-2 cursor-pointer transition-all ${
+                      paymentMethod === 'paypal' 
+                        ? 'border-primary bg-primary/5' 
+                        : 'border-border hover:border-primary/50'
+                    }`}
+                  >
+                    <RadioGroupItem value="paypal" id="paypal" />
+                    <div className="flex items-center gap-2">
+                      <CreditCard className="w-5 h-5 text-primary" />
+                      <span className="font-medium">PayPal</span>
+                    </div>
+                    {paymentMethod === 'paypal' && (
+                      <Check className="w-4 h-4 text-primary ml-auto" />
+                    )}
+                  </label>
+                  <label
+                    className={`flex items-center gap-3 p-4 rounded-xl border-2 cursor-pointer transition-all ${
+                      paymentMethod === 'bank' 
+                        ? 'border-primary bg-primary/5' 
+                        : 'border-border hover:border-primary/50'
+                    }`}
+                  >
+                    <RadioGroupItem value="bank" id="bank" />
+                    <div className="flex items-center gap-2">
+                      <Building className="w-5 h-5 text-primary" />
+                      <span className="font-medium">Bank Transfer</span>
+                    </div>
+                    {paymentMethod === 'bank' && (
+                      <Check className="w-4 h-4 text-primary ml-auto" />
+                    )}
+                  </label>
+                </RadioGroup>
+              </div>
+
+              {paymentMethod === 'paypal' && (
+                <motion.div
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 'auto' }}
+                  exit={{ opacity: 0, height: 0 }}
+                  className="space-y-2"
+                >
+                  <Label htmlFor="paypalEmail">PayPal Email</Label>
+                  <div className="relative">
+                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                    <Input
+                      id="paypalEmail"
+                      type="email"
+                      placeholder="your@paypal.com"
+                      value={paypalEmail}
+                      onChange={(e) => setPaypalEmail(e.target.value)}
+                      className="pl-10"
+                    />
+                  </div>
+                </motion.div>
+              )}
+
+              {paymentMethod === 'bank' && (
+                <motion.div
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 'auto' }}
+                  exit={{ opacity: 0, height: 0 }}
+                  className="space-y-4"
+                >
+                  <div className="space-y-2">
+                    <Label htmlFor="bankName">Bank Name</Label>
+                    <div className="relative">
+                      <Building className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                      <Input
+                        id="bankName"
+                        type="text"
+                        placeholder="Chase, Bank of America, etc."
+                        value={bankName}
+                        onChange={(e) => setBankName(e.target.value)}
+                        className="pl-10"
+                      />
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="bankAccount">Account Number (last 4 digits)</Label>
+                    <Input
+                      id="bankAccount"
+                      type="text"
+                      placeholder="1234"
+                      maxLength={4}
+                      value={bankAccountLast4}
+                      onChange={(e) => setBankAccountLast4(e.target.value.replace(/\D/g, ''))}
+                    />
+                    <p className="text-xs text-muted-foreground">
+                      For security, we only store the last 4 digits. Full details will be collected during payout.
+                    </p>
+                  </div>
+                </motion.div>
+              )}
+
+              <Button onClick={handleSavePayout} disabled={isUpdating} className="w-full sm:w-auto">
+                {isUpdating ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
+                Save Payout Preferences
+              </Button>
+            </div>
+          </motion.div>
+        </div>
+      </main>
+      <Footer />
+    </div>
+  );
+};
+
+export default Settings;

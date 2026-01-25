@@ -1,10 +1,11 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Package, Clock, CheckCircle, DollarSign, Truck, Search, LogOut, Plus } from 'lucide-react';
+import { Package, Clock, CheckCircle, DollarSign, Truck, Search, LogOut, Plus, Settings, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
 import { useOrders } from '@/hooks/useOrders';
+import { useAdmin } from '@/hooks/useAdmin';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import type { Enums } from '@/integrations/supabase/types';
@@ -23,6 +24,7 @@ const statusConfig: Record<OrderStatus, { icon: typeof Clock; color: string; bg:
 const Dashboard = () => {
   const { user, loading, signOut } = useAuth();
   const { orders, isLoading } = useOrders();
+  const { isAdmin } = useAdmin();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -56,12 +58,22 @@ const Dashboard = () => {
               <h1 className="text-3xl font-bold text-foreground mb-2">My Dashboard</h1>
               <p className="text-muted-foreground">Track your orders and earnings</p>
             </div>
-            <div className="flex gap-3">
+            <div className="flex flex-wrap gap-3">
+              {isAdmin && (
+                <Button variant="outline" onClick={() => navigate('/admin')}>
+                  <ShieldCheck className="w-4 h-4 mr-2" />
+                  Admin
+                </Button>
+              )}
+              <Button variant="outline" onClick={() => navigate('/settings')}>
+                <Settings className="w-4 h-4 mr-2" />
+                Settings
+              </Button>
               <Button variant="hero" onClick={() => navigate('/')}>
                 <Plus className="w-4 h-4 mr-2" />
                 Sell Device
               </Button>
-              <Button variant="outline" onClick={signOut}>
+              <Button variant="ghost" onClick={signOut}>
                 <LogOut className="w-4 h-4 mr-2" />
                 Sign Out
               </Button>
@@ -93,8 +105,8 @@ const Dashboard = () => {
               className="bg-card rounded-2xl border border-border/50 p-6 shadow-card"
             >
               <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-full bg-blue-500/10 flex items-center justify-center">
-                  <Package className="w-6 h-6 text-blue-500" />
+                <div className="w-12 h-12 rounded-full bg-secondary flex items-center justify-center">
+                  <Package className="w-6 h-6 text-foreground" />
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Total Orders</p>
@@ -110,8 +122,8 @@ const Dashboard = () => {
               className="bg-card rounded-2xl border border-border/50 p-6 shadow-card"
             >
               <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-full bg-amber-500/10 flex items-center justify-center">
-                  <Clock className="w-6 h-6 text-amber-500" />
+                <div className="w-12 h-12 rounded-full bg-secondary flex items-center justify-center">
+                  <Clock className="w-6 h-6 text-foreground" />
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">In Progress</p>

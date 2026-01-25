@@ -4,6 +4,7 @@ import { Menu, X, Smartphone, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
+import CartDrawer from '@/components/CartDrawer';
 
 interface HeaderProps {
   onAuthClick?: () => void;
@@ -60,6 +61,7 @@ const Header = ({ onAuthClick }: HeaderProps) => {
 
           {/* Desktop CTA */}
           <div className="hidden md:flex items-center gap-3">
+            <CartDrawer />
             {user ? (
               <Button variant="hero" size="sm" onClick={() => navigate('/dashboard')}>
                 <User className="w-4 h-4 mr-2" />
@@ -125,6 +127,9 @@ const Header = ({ onAuthClick }: HeaderProps) => {
                 )
               ))}
               <div className="flex flex-col gap-2 pt-2 border-t border-border/50">
+                <div className="flex justify-center py-2">
+                  <CartDrawer />
+                </div>
                 {user ? (
                   <Button variant="hero" className="w-full justify-center" onClick={() => navigate('/dashboard')}>
                     <User className="w-4 h-4 mr-2" />

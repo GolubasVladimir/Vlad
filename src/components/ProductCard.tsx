@@ -1,7 +1,9 @@
 import { motion } from 'framer-motion';
-import { ShoppingCart, Package } from 'lucide-react';
+import { ShoppingCart, Package, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { useCart } from '@/contexts/CartContext';
+import { toast } from 'sonner';
 import type { Product } from '@/hooks/useProducts';
 
 interface ProductCardProps {
@@ -11,11 +13,19 @@ interface ProductCardProps {
 
 const conditionColors: Record<string, string> = {
   new: 'bg-primary/10 text-primary',
-  'like-new': 'bg-blue-100 text-blue-700',
-  used: 'bg-amber-100 text-amber-700',
+  'like-new': 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
+  used: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400',
 };
 
 const ProductCard = ({ product, index = 0 }: ProductCardProps) => {
+  const { addToCart, items } = useCart();
+  const isInCart = items.some((item) => item.product.id === product.id);
+
+  const handleAddToCart = () => {
+    addToCart(product);
+    toast.success(`${product.name} added to cart!`);
+  };
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -63,9 +73,22 @@ const ProductCard = ({ product, index = 0 }: ProductCardProps) => {
           <span className="text-2xl font-bold text-foreground">
             ${product.price.toFixed(2)}
           </span>
-          <Button size="sm" variant="hero">
-            <ShoppingCart className="w-4 h-4 mr-2" />
-            Add to Cart
+          <Button 
+            size="sm" 
+            variant={isInCart ? "secondary" : "hero"}
+            onClick={handleAddToCart}
+          >
+            {isInCart ? (
+              <>
+                <Check className="w-4 h-4 mr-2" />
+                In Cart
+              </>
+            ) : (
+              <>
+                <ShoppingCart className="w-4 h-4 mr-2" />
+                Add to Cart
+              </>
+            )}
           </Button>
         </div>
       </div>

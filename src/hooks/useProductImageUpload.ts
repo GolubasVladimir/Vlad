@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 export const useProductImageUpload = () => {
   const [uploading, setUploading] = useState(false);
 
-  const uploadImage = async (file: File): Promise<string | null> => {
+  const uploadImage = async (file: File): Promise<string> => {
     try {
       setUploading(true);
 
@@ -26,9 +26,10 @@ export const useProductImageUpload = () => {
         .getPublicUrl(filePath);
 
       return data.publicUrl;
-    } catch (error: any) {
-      toast.error(`Error uploading image: ${error.message}`);
-      return null;
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : 'Unknown error';
+      toast.error(`Error uploading image: ${message}`);
+      throw error;
     } finally {
       setUploading(false);
     }

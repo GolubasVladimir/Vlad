@@ -1,0 +1,221 @@
+import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
+
+const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+};
+
+interface OrderItem {
+  product_id: string;
+  name: string;
+  price: number;
+  quantity: number;
+  image_url?: string;
+}
+
+interface EmailRequest {
+  orderId: string;
+  customerEmail: string;
+  customerName?: string;
+  items: OrderItem[];
+  totalAmount: number;
+  shippingAddress?: {
+    name?: string;
+    address?: string;
+    city?: string;
+    state?: string;
+    zip?: string;
+    country?: string;
+  };
+  type: "confirmation" | "status_update" | "admin_alert";
+  newStatus?: string;
+  trackingNumber?: string;
+}
+
+// Admin email - you may want to make this configurable
+const ADMIN_EMAIL = "admin@techflip.com";
+const FROM_EMAIL = "TechFlip <orders@techflip.com>";
+
+async function sendEmail(to: string[], subject: string, html: string) {
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${RESEND_API_KEY}`,
+    },
+    body: JSON.stringify({
+      from: FROM_EMAIL,
+      to,
+      subject,
+      html,
+    }),
+  });
+
+  if (!res.ok) {
+    const error = await res.text();
+    throw new Error(`Failed to send email: ${error}`);
+  }
+
+  return res.json();
+}
+
+serve(async (req) => {
+  if (req.method === "OPTIONS") {
+    return new Response(null, { headers: corsHeaders });
+  }
+
+  try {
+    const {
+      orderId,
+      customerEmail,
+      customerName,
+      items,
+      totalAmount,
+      shippingAddress,
+      type,
+      newStatus,
+      trackingNumber,
+    }: EmailRequest = await req.json();
+
+    console.log(`Sending ${type} email for order ${orderId}`);
+
+    let subject: string;
+    let html: string;
+    let to: string[];
+
+    const itemsList = items
+      .map(
+        (item) =>
+          `<tr>
+            <td style="padding: 12px; border-bottom: 1px solid #eee;">${item.name}</td>
+            <td style="padding: 12px; border-bottom: 1px solid #eee; text-align: center;">${item.quantity}</td>
+            <td style="padding: 12px; border-bottom: 1px solid #eee; text-align: right;">$${item.price.toFixed(2)}</td>
+          </tr>`
+      )
+      .join("");
+
+    const orderTable = `
+      <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+        <thead>
+          <tr style="background: #f5f5f5;">
+            <th style="padding: 12px; text-align: left;">Product</th>
+            <th style="padding: 12px; text-align: center;">Qty</th>
+            <th style="padding: 12px; text-align: right;">Price</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${itemsList}
+        </tbody>
+        <tfoot>
+          <tr style="font-weight: bold; background: #f5f5f5;">
+            <td colspan="2" style="padding: 12px;">Total</td>
+            <td style="padding: 12px; text-align: right;">$${totalAmount.toFixed(2)}</td>
+          </tr>
+        </tfoot>
+      </table>
+    `;
+
+    const shippingHtml = shippingAddress
+      ? `
+        <div style="background: #f9f9f9; padding: 16px; border-radius: 8px; margin: 20px 0;">
+          <h3 style="margin: 0 0 10px 0; color: #333;">Shipping Address</h3>
+          <p style="margin: 0; color: #666;">
+            ${shippingAddress.name || customerName}<br>
+            ${shippingAddress.address}<br>
+            ${shippingAddress.city}, ${shippingAddress.state} ${shippingAddress.zip}<br>
+            ${shippingAddress.country || ""}
+          </p>
+        </div>
+      `
+      : "";
+
+    switch (type) {
+      case "confirmation":
+        to = [customerEmail];
+        subject = `Order Confirmed - #${orderId.slice(0, 8).toUpperCase()}`;
+        html = `
+          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+            <div style="background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); padding: 30px; text-align: center; border-radius: 12px 12px 0 0;">
+              <h1 style="color: white; margin: 0;">Order Confirmed! 🎉</h1>
+            </div>
+            <div style="padding: 30px; background: white;">
+              <p>Hi ${customerName || "there"},</p>
+              <p>Thank you for your order! We've received your payment and are preparing your items for shipment.</p>
+              <p><strong>Order ID:</strong> #${orderId.slice(0, 8).toUpperCase()}</p>
+              ${orderTable}
+              ${shippingHtml}
+              <p style="color: #666;">We'll send you a shipping confirmation with tracking information once your order ships.</p>
+              <p>Best regards,<br>The TechFlip Team</p>
+            </div>
+          </div>
+        `;
+        break;
+
+      case "status_update":
+        to = [customerEmail];
+        subject = `Order Update - #${orderId.slice(0, 8).toUpperCase()} is ${newStatus}`;
+        html = `
+          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+            <div style="background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); padding: 30px; text-align: center; border-radius: 12px 12px 0 0;">
+              <h1 style="color: white; margin: 0;">Order Status Update</h1>
+            </div>
+            <div style="padding: 30px; background: white;">
+              <p>Hi ${customerName || "there"},</p>
+              <p>Your order status has been updated:</p>
+              <div style="background: #f0fdf4; border: 1px solid #22c55e; padding: 20px; border-radius: 8px; text-align: center; margin: 20px 0;">
+                <p style="font-size: 24px; margin: 0; color: #22c55e; font-weight: bold;">
+                  ${newStatus?.toUpperCase()}
+                </p>
+              </div>
+              <p><strong>Order ID:</strong> #${orderId.slice(0, 8).toUpperCase()}</p>
+              ${trackingNumber ? `<p><strong>Tracking Number:</strong> ${trackingNumber}</p>` : ""}
+              ${orderTable}
+              <p>Best regards,<br>The TechFlip Team</p>
+            </div>
+          </div>
+        `;
+        break;
+
+      case "admin_alert":
+        to = [ADMIN_EMAIL];
+        subject = `🔔 New Order - #${orderId.slice(0, 8).toUpperCase()} - $${totalAmount.toFixed(2)}`;
+        html = `
+          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+            <div style="background: #1f2937; padding: 30px; text-align: center; border-radius: 12px 12px 0 0;">
+              <h1 style="color: white; margin: 0;">New Order Received!</h1>
+            </div>
+            <div style="padding: 30px; background: white;">
+              <p><strong>Order ID:</strong> #${orderId.slice(0, 8).toUpperCase()}</p>
+              <p><strong>Customer:</strong> ${customerName || "N/A"}</p>
+              <p><strong>Email:</strong> ${customerEmail}</p>
+              ${orderTable}
+              ${shippingHtml}
+              <p><a href="/admin" style="display: inline-block; background: #6366f1; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px;">View in Admin Dashboard</a></p>
+            </div>
+          </div>
+        `;
+        break;
+
+      default:
+        throw new Error(`Unknown email type: ${type}`);
+    }
+
+    const emailResponse = await sendEmail(to, subject, html);
+
+    console.log("Email sent successfully:", emailResponse);
+
+    return new Response(JSON.stringify({ success: true, emailResponse }), {
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      status: 200,
+    });
+  } catch (error: unknown) {
+    console.error("Email error:", error);
+    const message = error instanceof Error ? error.message : "Unknown error";
+    return new Response(JSON.stringify({ error: message }), {
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      status: 500,
+    });
+  }
+});

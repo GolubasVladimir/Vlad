@@ -1,22 +1,100 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { Package, Filter } from 'lucide-react';
+import { Package, Search, SlidersHorizontal, X } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import ProductCard from '@/components/ProductCard';
+import ProductFilters from '@/components/ProductFilters';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { useProducts } from '@/hooks/useProducts';
 import AuthModal from '@/components/AuthModal';
 
 const categories = ['All', 'Smartphones', 'Tablets', 'Laptops', 'Accessories'];
 
+export interface FilterState {
+  priceMin: number;
+  priceMax: number;
+  brands: string[];
+  conditions: string[];
+}
+
 const Products = () => {
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [showFilters, setShowFilters] = useState(false);
+  const [filters, setFilters] = useState<FilterState>({
+    priceMin: 0,
+    priceMax: 10000,
+    brands: [],
+    conditions: [],
+  });
 
   const { data: products, isLoading } = useProducts(
     selectedCategory === 'All' ? undefined : selectedCategory
   );
+
+  // Get unique brands and conditions for filters
+  const availableBrands = useMemo(() => {
+    if (!products) return [];
+    return [...new Set(products.map((p) => p.brand))].sort();
+  }, [products]);
+
+  const availableConditions = useMemo(() => {
+    if (!products) return [];
+    return [...new Set(products.map((p) => p.condition))];
+  }, [products]);
+
+  // Filter products
+  const filteredProducts = useMemo(() => {
+    if (!products) return [];
+    
+    return products.filter((product) => {
+      // Search filter
+      if (searchQuery) {
+        const query = searchQuery.toLowerCase();
+        const matchesSearch =
+          product.name.toLowerCase().includes(query) ||
+          product.brand.toLowerCase().includes(query) ||
+          product.description?.toLowerCase().includes(query);
+        if (!matchesSearch) return false;
+      }
+
+      // Price filter
+      if (product.price < filters.priceMin || product.price > filters.priceMax) {
+        return false;
+      }
+
+      // Brand filter
+      if (filters.brands.length > 0 && !filters.brands.includes(product.brand)) {
+        return false;
+      }
+
+      // Condition filter
+      if (filters.conditions.length > 0 && !filters.conditions.includes(product.condition)) {
+        return false;
+      }
+
+      return true;
+    });
+  }, [products, searchQuery, filters]);
+
+  const hasActiveFilters = 
+    filters.brands.length > 0 || 
+    filters.conditions.length > 0 || 
+    filters.priceMin > 0 || 
+    filters.priceMax < 10000;
+
+  const clearFilters = () => {
+    setFilters({
+      priceMin: 0,
+      priceMax: 10000,
+      brands: [],
+      conditions: [],
+    });
+    setSearchQuery('');
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -28,7 +106,7 @@ const Products = () => {
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="text-center mb-12"
+            className="text-center mb-8"
           >
             <h1 className="text-4xl font-bold text-foreground mb-4">
               Browse Products
@@ -38,12 +116,60 @@ const Products = () => {
             </p>
           </motion.div>
 
+          {/* Search and Filters */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.05 }}
+            className="flex flex-col sm:flex-row gap-4 mb-6"
+          >
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+              <Input
+                placeholder="Search products..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-10"
+              />
+            </div>
+            <Button
+              variant={showFilters ? 'default' : 'outline'}
+              onClick={() => setShowFilters(!showFilters)}
+              className="gap-2"
+            >
+              <SlidersHorizontal className="w-4 h-4" />
+              Filters
+              {hasActiveFilters && (
+                <span className="bg-primary-foreground text-primary rounded-full w-5 h-5 text-xs flex items-center justify-center">
+                  !
+                </span>
+              )}
+            </Button>
+          </motion.div>
+
+          {/* Filters Panel */}
+          {showFilters && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              className="mb-6"
+            >
+              <ProductFilters
+                filters={filters}
+                onFiltersChange={setFilters}
+                availableBrands={availableBrands}
+                availableConditions={availableConditions}
+              />
+            </motion.div>
+          )}
+
           {/* Category Filter */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="flex flex-wrap justify-center gap-3 mb-10"
+            className="flex flex-wrap justify-center gap-3 mb-6"
           >
             {categories.map((category) => (
               <Button
@@ -57,14 +183,88 @@ const Products = () => {
             ))}
           </motion.div>
 
+          {/* Active Filters Summary */}
+          {(hasActiveFilters || searchQuery) && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="flex flex-wrap items-center gap-2 mb-6"
+            >
+              <span className="text-sm text-muted-foreground">Active filters:</span>
+              {searchQuery && (
+                <span className="bg-primary/10 text-primary px-3 py-1 rounded-full text-sm flex items-center gap-1">
+                  Search: "{searchQuery}"
+                  <X
+                    className="w-3 h-3 cursor-pointer"
+                    onClick={() => setSearchQuery('')}
+                  />
+                </span>
+              )}
+              {filters.brands.map((brand) => (
+                <span
+                  key={brand}
+                  className="bg-primary/10 text-primary px-3 py-1 rounded-full text-sm flex items-center gap-1"
+                >
+                  {brand}
+                  <X
+                    className="w-3 h-3 cursor-pointer"
+                    onClick={() =>
+                      setFilters({
+                        ...filters,
+                        brands: filters.brands.filter((b) => b !== brand),
+                      })
+                    }
+                  />
+                </span>
+              ))}
+              {filters.conditions.map((condition) => (
+                <span
+                  key={condition}
+                  className="bg-primary/10 text-primary px-3 py-1 rounded-full text-sm flex items-center gap-1"
+                >
+                  {condition}
+                  <X
+                    className="w-3 h-3 cursor-pointer"
+                    onClick={() =>
+                      setFilters({
+                        ...filters,
+                        conditions: filters.conditions.filter((c) => c !== condition),
+                      })
+                    }
+                  />
+                </span>
+              ))}
+              {(filters.priceMin > 0 || filters.priceMax < 10000) && (
+                <span className="bg-primary/10 text-primary px-3 py-1 rounded-full text-sm">
+                  ${filters.priceMin} - ${filters.priceMax}
+                </span>
+              )}
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={clearFilters}
+                className="text-muted-foreground"
+              >
+                Clear all
+              </Button>
+            </motion.div>
+          )}
+
+          {/* Results Count */}
+          {!isLoading && products && (
+            <p className="text-sm text-muted-foreground mb-4">
+              Showing {filteredProducts.length} of {products.length} products
+            </p>
+          )}
+
           {/* Products Grid */}
           {isLoading ? (
             <div className="flex items-center justify-center py-20">
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
             </div>
-          ) : products && products.length > 0 ? (
+          ) : filteredProducts.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-              {products.map((product, index) => (
+              {filteredProducts.map((product, index) => (
                 <ProductCard key={product.id} product={product} index={index} />
               ))}
             </div>
@@ -78,11 +278,18 @@ const Products = () => {
               <h3 className="text-xl font-medium text-foreground mb-2">
                 No products found
               </h3>
-              <p className="text-muted-foreground">
-                {selectedCategory === 'All'
+              <p className="text-muted-foreground mb-4">
+                {searchQuery || hasActiveFilters
+                  ? 'Try adjusting your search or filters'
+                  : selectedCategory === 'All'
                   ? 'Check back soon for new arrivals!'
                   : `No ${selectedCategory.toLowerCase()} available at the moment.`}
               </p>
+              {(searchQuery || hasActiveFilters) && (
+                <Button variant="outline" onClick={clearFilters}>
+                  Clear filters
+                </Button>
+              )}
             </motion.div>
           )}
         </div>

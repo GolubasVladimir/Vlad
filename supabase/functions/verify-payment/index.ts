@@ -1,0 +1,132 @@
+import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
+import Stripe from "https://esm.sh/stripe@18.5.0";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+};
+
+serve(async (req) => {
+  if (req.method === "OPTIONS") {
+    return new Response(null, { headers: corsHeaders });
+  }
+
+  try {
+    const { sessionId } = await req.json();
+
+    if (!sessionId) {
+      throw new Error("Session ID is required");
+    }
+
+    const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY") || "", {
+      apiVersion: "2025-08-27.basil",
+    });
+
+    // Retrieve session from Stripe
+    const session = await stripe.checkout.sessions.retrieve(sessionId, {
+      expand: ["payment_intent", "customer"],
+    });
+
+    console.log("Session status:", session.payment_status);
+
+    if (session.payment_status !== "paid") {
+      return new Response(
+        JSON.stringify({ 
+          success: false, 
+          status: session.payment_status,
+          message: "Payment not completed" 
+        }),
+        {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+          status: 200,
+        }
+      );
+    }
+
+    const supabaseAdmin = createClient(
+      Deno.env.get("SUPABASE_URL") ?? "",
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+    );
+
+    // Get payment intent ID
+    const paymentIntentId = typeof session.payment_intent === 'string' 
+      ? session.payment_intent 
+      : session.payment_intent?.id;
+
+    // Update order status to paid
+    const { data: order, error: updateError } = await supabaseAdmin
+      .from("purchase_orders")
+      .update({ 
+        status: "paid",
+        stripe_payment_intent_id: paymentIntentId,
+        shipping_address: session.shipping_details?.address ? {
+          name: session.shipping_details.name,
+          address: session.shipping_details.address.line1,
+          city: session.shipping_details.address.city,
+          state: session.shipping_details.address.state,
+          zip: session.shipping_details.address.postal_code,
+          country: session.shipping_details.address.country,
+        } : null,
+      })
+      .eq("stripe_session_id", sessionId)
+      .select()
+      .single();
+
+    if (updateError) {
+      console.error("Failed to update order:", updateError);
+      throw new Error("Failed to update order status");
+    }
+
+    console.log("Order updated:", order?.id);
+
+    // Trigger email notifications
+    const emailPayload = {
+      orderId: order?.id,
+      customerEmail: order?.customer_email,
+      customerName: session.shipping_details?.name || order?.customer_name,
+      items: order?.items,
+      totalAmount: order?.total_amount,
+      shippingAddress: order?.shipping_address,
+    };
+
+    // Send order confirmation email
+    await fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/send-order-email`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}`,
+      },
+      body: JSON.stringify({ ...emailPayload, type: "confirmation" }),
+    }).catch(err => console.error("Failed to send confirmation email:", err));
+
+    // Send admin notification
+    await fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/send-order-email`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}`,
+      },
+      body: JSON.stringify({ ...emailPayload, type: "admin_alert" }),
+    }).catch(err => console.error("Failed to send admin alert:", err));
+
+    return new Response(
+      JSON.stringify({ 
+        success: true, 
+        order,
+        message: "Payment verified and order confirmed" 
+      }),
+      {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 200,
+      }
+    );
+  } catch (error: unknown) {
+    console.error("Verification error:", error);
+    const message = error instanceof Error ? error.message : "Unknown error";
+    return new Response(JSON.stringify({ error: message }), {
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      status: 500,
+    });
+  }
+});

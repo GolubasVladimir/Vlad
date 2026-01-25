@@ -1,4 +1,5 @@
-import { ShoppingCart, Trash2, Plus, Minus, Package } from 'lucide-react';
+import { useState } from 'react';
+import { ShoppingCart, Trash2, Plus, Minus, Package, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Sheet,
@@ -11,13 +12,53 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { useCart } from '@/contexts/CartContext';
+import { useAuth } from '@/contexts/AuthContext';
+import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 
 const CartDrawer = () => {
   const { items, removeFromCart, updateQuantity, clearCart, totalItems, totalPrice } = useCart();
+  const { user } = useAuth();
+  const [isLoading, setIsLoading] = useState(false);
 
-  const handleCheckout = () => {
-    toast.success('Checkout functionality coming soon!');
+  const handleCheckout = async () => {
+    if (items.length === 0) {
+      toast.error('Your cart is empty');
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('create-checkout', {
+        body: {
+          items: items.map((item) => ({
+            product: {
+              id: item.product.id,
+              name: item.product.name,
+              price: item.product.price,
+              image_url: item.product.image_url,
+              brand: item.product.brand,
+            },
+            quantity: item.quantity,
+          })),
+          customerEmail: user?.email,
+        },
+      });
+
+      if (error) throw error;
+
+      if (data?.url) {
+        // Open Stripe Checkout in new tab
+        window.open(data.url, '_blank');
+      } else {
+        throw new Error('No checkout URL returned');
+      }
+    } catch (error: unknown) {
+      console.error('Checkout error:', error);
+      toast.error(error instanceof Error ? error.message : 'Failed to start checkout');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -118,8 +159,20 @@ const CartDrawer = () => {
               <Button variant="outline" className="flex-1" onClick={clearCart}>
                 Clear Cart
               </Button>
-              <Button variant="hero" className="flex-1" onClick={handleCheckout}>
-                Checkout
+              <Button
+                variant="hero"
+                className="flex-1"
+                onClick={handleCheckout}
+                disabled={isLoading}
+              >
+                {isLoading ? (
+                  <>
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    Processing...
+                  </>
+                ) : (
+                  'Checkout'
+                )}
               </Button>
             </div>
           </SheetFooter>

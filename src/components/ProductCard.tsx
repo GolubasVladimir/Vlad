@@ -1,10 +1,13 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ShoppingCart, Package, Check } from 'lucide-react';
+import { ShoppingCart, Package, Check, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useCart } from '@/contexts/CartContext';
 import { toast } from 'sonner';
 import type { Product } from '@/hooks/useProducts';
+import { cn } from '@/lib/utils';
 
 interface ProductCardProps {
   product: Product;
@@ -20,10 +23,32 @@ const conditionColors: Record<string, string> = {
 const ProductCard = ({ product, index = 0 }: ProductCardProps) => {
   const { addToCart, items } = useCart();
   const isInCart = items.some((item) => item.product.id === product.id);
+  
+  // Combine image_url with images array
+  const allImages = [
+    ...(product.image_url ? [product.image_url] : []),
+    ...(product.images || []),
+  ].filter((img, idx, arr) => arr.indexOf(img) === idx);
+  
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
 
-  const handleAddToCart = () => {
+  const handleAddToCart = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
     addToCart(product);
     toast.success(`${product.name} added to cart!`);
+  };
+
+  const handlePrevImage = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setActiveImageIndex((prev) => (prev === 0 ? allImages.length - 1 : prev - 1));
+  };
+
+  const handleNextImage = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setActiveImageIndex((prev) => (prev === allImages.length - 1 ? 0 : prev + 1));
   };
 
   return (
@@ -33,65 +58,106 @@ const ProductCard = ({ product, index = 0 }: ProductCardProps) => {
       transition={{ delay: index * 0.05 }}
       className="group bg-card rounded-2xl border border-border/50 shadow-card overflow-hidden hover:shadow-lg transition-all duration-300"
     >
-      <div className="aspect-square bg-muted/30 flex items-center justify-center p-8">
-        {product.image_url ? (
-          <img
-            src={product.image_url}
-            alt={product.name}
-            className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
-          />
-        ) : (
-          <Package className="w-20 h-20 text-muted-foreground/50" />
-        )}
-      </div>
+      <Link to={`/products/${product.id}`}>
+        {/* Image Section */}
+        <div className="relative aspect-square bg-muted/30 flex items-center justify-center p-8">
+          {allImages.length > 0 ? (
+            <img
+              src={allImages[activeImageIndex]}
+              alt={product.name}
+              className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
+            />
+          ) : (
+            <Package className="w-20 h-20 text-muted-foreground/50" />
+          )}
 
-      <div className="p-5">
-        <div className="flex items-start justify-between gap-2 mb-2">
-          <Badge variant="secondary" className="text-xs">
-            {product.brand}
-          </Badge>
-          <Badge className={`text-xs ${conditionColors[product.condition] || 'bg-secondary text-secondary-foreground'}`}>
-            {product.condition}
-          </Badge>
+          {/* Image Navigation */}
+          {allImages.length > 1 && (
+            <>
+              <button
+                onClick={handlePrevImage}
+                className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-background/80 backdrop-blur-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-background"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <button
+                onClick={handleNextImage}
+                className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-background/80 backdrop-blur-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-background"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+
+              {/* Dots Indicator */}
+              <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1">
+                {allImages.map((_, idx) => (
+                  <button
+                    key={idx}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      setActiveImageIndex(idx);
+                    }}
+                    className={cn(
+                      "w-1.5 h-1.5 rounded-full transition-all",
+                      idx === activeImageIndex
+                        ? "bg-primary w-3"
+                        : "bg-muted-foreground/30 hover:bg-muted-foreground/50"
+                    )}
+                  />
+                ))}
+              </div>
+            </>
+          )}
         </div>
 
-        <h3 className="font-semibold text-foreground mb-1 line-clamp-1 group-hover:text-primary transition-colors">
-          {product.name}
-        </h3>
+        <div className="p-5">
+          <div className="flex items-start justify-between gap-2 mb-2">
+            <Badge variant="secondary" className="text-xs">
+              {product.brand}
+            </Badge>
+            <Badge className={`text-xs ${conditionColors[product.condition] || 'bg-secondary text-secondary-foreground'}`}>
+              {product.condition}
+            </Badge>
+          </div>
 
-        <p className="text-sm text-muted-foreground mb-3 line-clamp-2">
-          {product.description}
-        </p>
+          <h3 className="font-semibold text-foreground mb-1 line-clamp-1 group-hover:text-primary transition-colors">
+            {product.name}
+          </h3>
 
-        <div className="flex items-center gap-2 text-xs text-muted-foreground mb-4">
-          {product.storage && <span>{product.storage}</span>}
-          {product.storage && product.color && <span>•</span>}
-          {product.color && <span>{product.color}</span>}
+          <p className="text-sm text-muted-foreground mb-3 line-clamp-2">
+            {product.description}
+          </p>
+
+          <div className="flex items-center gap-2 text-xs text-muted-foreground mb-4">
+            {product.storage && <span>{product.storage}</span>}
+            {product.storage && product.color && <span>•</span>}
+            {product.color && <span>{product.color}</span>}
+          </div>
+
+          <div className="flex items-center justify-between">
+            <span className="text-2xl font-bold text-foreground">
+              ${product.price.toFixed(2)}
+            </span>
+            <Button 
+              size="sm" 
+              variant={isInCart ? "secondary" : "hero"}
+              onClick={handleAddToCart}
+            >
+              {isInCart ? (
+                <>
+                  <Check className="w-4 h-4 mr-2" />
+                  In Cart
+                </>
+              ) : (
+                <>
+                  <ShoppingCart className="w-4 h-4 mr-2" />
+                  Add to Cart
+                </>
+              )}
+            </Button>
+          </div>
         </div>
-
-        <div className="flex items-center justify-between">
-          <span className="text-2xl font-bold text-foreground">
-            ${product.price.toFixed(2)}
-          </span>
-          <Button 
-            size="sm" 
-            variant={isInCart ? "secondary" : "hero"}
-            onClick={handleAddToCart}
-          >
-            {isInCart ? (
-              <>
-                <Check className="w-4 h-4 mr-2" />
-                In Cart
-              </>
-            ) : (
-              <>
-                <ShoppingCart className="w-4 h-4 mr-2" />
-                Add to Cart
-              </>
-            )}
-          </Button>
-        </div>
-      </div>
+      </Link>
     </motion.div>
   );
 };

@@ -1,10 +1,18 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, Smartphone } from 'lucide-react';
+import { Menu, X, Smartphone, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useAuth } from '@/contexts/AuthContext';
+import { useNavigate } from 'react-router-dom';
 
-const Header = () => {
+interface HeaderProps {
+  onAuthClick?: () => void;
+}
+
+const Header = ({ onAuthClick }: HeaderProps) => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const { user } = useAuth();
+  const navigate = useNavigate();
 
   const navLinks = [
     { href: '#how-it-works', label: 'How It Works' },
@@ -41,12 +49,21 @@ const Header = () => {
 
           {/* Desktop CTA */}
           <div className="hidden md:flex items-center gap-3">
-            <Button variant="ghost" size="sm">
-              Sign In
-            </Button>
-            <Button variant="hero" size="sm">
-              Get a Quote
-            </Button>
+            {user ? (
+              <Button variant="hero" size="sm" onClick={() => navigate('/dashboard')}>
+                <User className="w-4 h-4 mr-2" />
+                Dashboard
+              </Button>
+            ) : (
+              <>
+                <Button variant="ghost" size="sm" onClick={onAuthClick}>
+                  Sign In
+                </Button>
+                <Button variant="hero" size="sm" onClick={onAuthClick}>
+                  Get a Quote
+                </Button>
+              </>
+            )}
           </div>
 
           {/* Mobile Menu Button */}
@@ -84,12 +101,21 @@ const Header = () => {
                 </a>
               ))}
               <div className="flex flex-col gap-2 pt-2 border-t border-border/50">
-                <Button variant="ghost" className="w-full justify-center">
-                  Sign In
-                </Button>
-                <Button variant="hero" className="w-full justify-center">
-                  Get a Quote
-                </Button>
+                {user ? (
+                  <Button variant="hero" className="w-full justify-center" onClick={() => navigate('/dashboard')}>
+                    <User className="w-4 h-4 mr-2" />
+                    Dashboard
+                  </Button>
+                ) : (
+                  <>
+                    <Button variant="ghost" className="w-full justify-center" onClick={onAuthClick}>
+                      Sign In
+                    </Button>
+                    <Button variant="hero" className="w-full justify-center" onClick={onAuthClick}>
+                      Get a Quote
+                    </Button>
+                  </>
+                )}
               </div>
             </div>
           </motion.div>

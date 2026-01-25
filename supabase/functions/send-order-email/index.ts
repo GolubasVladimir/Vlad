@@ -34,9 +34,10 @@ interface EmailRequest {
   trackingNumber?: string;
 }
 
-// Admin email - you may want to make this configurable
-const ADMIN_EMAIL = "admin@techflip.com";
-const FROM_EMAIL = "TechFlip <orders@techflip.com>";
+// Admin email - configure via ADMIN_EMAIL secret or use Resend testing email
+const ADMIN_EMAIL = Deno.env.get("ADMIN_EMAIL") || "delivered@resend.dev";
+// Use Resend's testing email for development, or configure your verified domain
+const FROM_EMAIL = "TechFlip <onboarding@resend.dev>";
 
 async function sendEmail(to: string[], subject: string, html: string) {
   const res = await fetch("https://api.resend.com/emails", {

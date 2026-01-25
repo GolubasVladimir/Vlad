@@ -55,6 +55,54 @@ export type Database = {
           },
         ]
       }
+      products: {
+        Row: {
+          brand: string
+          category: string
+          color: string | null
+          condition: string
+          created_at: string
+          description: string | null
+          id: string
+          image_url: string | null
+          is_active: boolean
+          name: string
+          price: number
+          storage: string | null
+          updated_at: string
+        }
+        Insert: {
+          brand: string
+          category: string
+          color?: string | null
+          condition?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          image_url?: string | null
+          is_active?: boolean
+          name: string
+          price: number
+          storage?: string | null
+          updated_at?: string
+        }
+        Update: {
+          brand?: string
+          category?: string
+          color?: string | null
+          condition?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          image_url?: string | null
+          is_active?: boolean
+          name?: string
+          price?: number
+          storage?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
@@ -89,6 +137,7 @@ export type Database = {
           condition: string
           created_at: string
           id: string
+          images: string[] | null
           model: string
           notes: string | null
           quoted_price: number
@@ -104,6 +153,7 @@ export type Database = {
           condition: string
           created_at?: string
           id?: string
+          images?: string[] | null
           model: string
           notes?: string | null
           quoted_price: number
@@ -119,6 +169,7 @@ export type Database = {
           condition?: string
           created_at?: string
           id?: string
+          images?: string[] | null
           model?: string
           notes?: string | null
           quoted_price?: number

@@ -30,11 +30,12 @@ interface SellOrderEmailRequest {
   type: "seller_confirmation" | "admin_notification";
 }
 
-// Admin email - configure this to your email
-// Admin email - configure this to your email
-const ADMIN_EMAIL = Deno.env.get("ADMIN_EMAIL") || "delivered@resend.dev";
-// Use Resend's testing email for development, or configure your verified domain
-const FROM_EMAIL = "TechFlip <onboarding@resend.dev>";
+ // Testing mode: All emails go to your Resend account email during development
+ // To enable production emails, verify your domain at https://resend.com/domains
+ const TESTING_MODE = Deno.env.get("EMAIL_TESTING_MODE") !== "false";
+ const TESTING_EMAIL = "vladutzgolubas@gmail.com"; // Your Resend account email
+ const ADMIN_EMAIL = Deno.env.get("ADMIN_EMAIL") || TESTING_EMAIL;
+ const FROM_EMAIL = "TechFlip <onboarding@resend.dev>";
 
 async function sendEmail(to: string[], subject: string, html: string) {
   const res = await fetch("https://api.resend.com/emails", {
@@ -162,7 +163,8 @@ serve(async (req) => {
 
     switch (type) {
       case "seller_confirmation":
-        to = [sellerEmail];
+         // In testing mode, send to your email; in production, send to actual seller
+         to = TESTING_MODE ? [TESTING_EMAIL] : [sellerEmail];
         subject = `✅ Sale Confirmed - ${deviceInfo.brand} ${deviceInfo.model} | Order #${orderId.slice(0, 8).toUpperCase()}`;
         html = `
           <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
@@ -170,6 +172,7 @@ serve(async (req) => {
               <h1 style="color: white; margin: 0;">Sale Confirmed! 🎉</h1>
             </div>
             <div style="padding: 30px; background: white; border: 1px solid #eee; border-top: none; border-radius: 0 0 12px 12px;">
+               ${TESTING_MODE ? '<div style="background: #fef3c7; border: 2px solid #f59e0b; padding: 12px; border-radius: 8px; margin-bottom: 20px;"><strong>⚠️ TESTING MODE:</strong> This email was sent to your Resend account email for testing. Seller: ' + sellerEmail + '</div>' : ''}
               <p style="font-size: 16px;">Hi ${sellerName || 'there'},</p>
               <p style="font-size: 16px; color: #444;">Great news! Your device sale has been confirmed. Here are the details of your transaction:</p>
               

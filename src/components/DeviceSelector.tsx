@@ -3,19 +3,21 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, Check, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
-  brands,
+  deviceCategories,
   storageOptions,
   conditionOptions,
   calculatePrice,
+  type DeviceCategory,
   type DeviceBrand,
   type DeviceModel,
   type StorageOption,
   type ConditionOption,
 } from '@/data/devices';
 
-type Step = 'brand' | 'model' | 'storage' | 'condition' | 'offer';
+type Step = 'category' | 'brand' | 'model' | 'storage' | 'condition' | 'offer';
 
 interface Selection {
+  category?: DeviceCategory;
   brand?: DeviceBrand;
   model?: DeviceModel;
   storage?: StorageOption;
@@ -23,17 +25,27 @@ interface Selection {
 }
 
 const DeviceSelector = () => {
-  const [step, setStep] = useState<Step>('brand');
+  const [step, setStep] = useState<Step>('category');
   const [selection, setSelection] = useState<Selection>({});
 
+  const handleCategorySelect = (category: DeviceCategory) => {
+    setSelection({ category });
+    setStep('brand');
+  };
+
   const handleBrandSelect = (brand: DeviceBrand) => {
-    setSelection({ brand });
+    setSelection((prev) => ({ ...prev, brand }));
     setStep('model');
   };
 
   const handleModelSelect = (model: DeviceModel) => {
     setSelection((prev) => ({ ...prev, model }));
-    setStep('storage');
+    // Skip storage step if category doesn't have storage options
+    if (selection.category?.hasStorage) {
+      setStep('storage');
+    } else {
+      setStep('condition');
+    }
   };
 
   const handleStorageSelect = (storage: StorageOption) => {
@@ -48,21 +60,35 @@ const DeviceSelector = () => {
 
   const handleBack = () => {
     switch (step) {
+      case 'brand':
+        setStep('category');
+        setSelection({});
+        break;
       case 'model':
         setStep('brand');
-        setSelection({});
+        setSelection((prev) => ({ category: prev.category }));
         break;
       case 'storage':
         setStep('model');
-        setSelection((prev) => ({ brand: prev.brand }));
+        setSelection((prev) => ({ category: prev.category, brand: prev.brand }));
         break;
       case 'condition':
-        setStep('storage');
-        setSelection((prev) => ({ brand: prev.brand, model: prev.model }));
+        if (selection.category?.hasStorage) {
+          setStep('storage');
+          setSelection((prev) => ({
+            category: prev.category,
+            brand: prev.brand,
+            model: prev.model,
+          }));
+        } else {
+          setStep('model');
+          setSelection((prev) => ({ category: prev.category, brand: prev.brand }));
+        }
         break;
       case 'offer':
         setStep('condition');
         setSelection((prev) => ({
+          category: prev.category,
           brand: prev.brand,
           model: prev.model,
           storage: prev.storage,
@@ -72,20 +98,22 @@ const DeviceSelector = () => {
   };
 
   const handleStartOver = () => {
-    setStep('brand');
+    setStep('category');
     setSelection({});
   };
 
+  const storageModifier = selection.storage?.priceModifier ?? 1;
   const calculatedPrice =
-    selection.model && selection.storage && selection.condition
+    selection.model && selection.condition
       ? calculatePrice(
           selection.model.basePrice,
-          selection.storage.priceModifier,
+          storageModifier,
           selection.condition.priceModifier
         )
       : 0;
 
   const stepTitles: Record<Step, string> = {
+    category: 'Select Category',
     brand: 'Select Your Brand',
     model: 'Choose Your Model',
     storage: 'Select Storage',
@@ -93,7 +121,11 @@ const DeviceSelector = () => {
     offer: 'Your Offer',
   };
 
-  const progress = ['brand', 'model', 'storage', 'condition', 'offer'].indexOf(step) + 1;
+  const totalSteps = selection.category?.hasStorage ? 6 : 5;
+  const stepOrder = selection.category?.hasStorage
+    ? ['category', 'brand', 'model', 'storage', 'condition', 'offer']
+    : ['category', 'brand', 'model', 'condition', 'offer'];
+  const progress = stepOrder.indexOf(step) + 1;
 
   return (
     <section id="sell" className="py-24 bg-muted/30">
@@ -125,17 +157,17 @@ const DeviceSelector = () => {
             <div className="px-8 pt-8">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-sm font-medium text-muted-foreground">
-                  Step {progress} of 5
+                  Step {progress} of {totalSteps}
                 </span>
                 <span className="text-sm font-medium text-primary">
-                  {Math.round((progress / 5) * 100)}%
+                  {Math.round((progress / totalSteps) * 100)}%
                 </span>
               </div>
               <div className="h-2 bg-secondary rounded-full overflow-hidden">
                 <motion.div
                   className="h-full gradient-primary"
                   initial={{ width: 0 }}
-                  animate={{ width: `${(progress / 5) * 100}%` }}
+                  animate={{ width: `${(progress / totalSteps) * 100}%` }}
                   transition={{ duration: 0.3 }}
                 />
               </div>
@@ -144,7 +176,7 @@ const DeviceSelector = () => {
             {/* Header */}
             <div className="px-8 py-6 border-b border-border/50">
               <div className="flex items-center gap-4">
-                {step !== 'brand' && (
+                {step !== 'category' && (
                   <button
                     onClick={handleBack}
                     className="p-2 rounded-lg hover:bg-secondary transition-colors"
@@ -161,16 +193,42 @@ const DeviceSelector = () => {
             {/* Content */}
             <div className="p-8">
               <AnimatePresence mode="wait">
-                {step === 'brand' && (
+                {step === 'category' && (
+                  <motion.div
+                    key="category"
+                    initial={{ opacity: 0, x: 20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -20 }}
+                    transition={{ duration: 0.2 }}
+                    className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4"
+                  >
+                    {deviceCategories.map((category) => (
+                      <button
+                        key={category.id}
+                        onClick={() => handleCategorySelect(category)}
+                        className="p-6 rounded-2xl border-2 border-border hover:border-primary bg-background hover:bg-primary/5 transition-all duration-200 flex flex-col items-center gap-3 group"
+                      >
+                        <span className="text-4xl group-hover:scale-110 transition-transform">
+                          {category.icon}
+                        </span>
+                        <span className="font-medium text-foreground text-sm text-center">
+                          {category.name}
+                        </span>
+                      </button>
+                    ))}
+                  </motion.div>
+                )}
+
+                {step === 'brand' && selection.category && (
                   <motion.div
                     key="brand"
                     initial={{ opacity: 0, x: 20 }}
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0, x: -20 }}
                     transition={{ duration: 0.2 }}
-                    className="grid grid-cols-2 sm:grid-cols-4 gap-4"
+                    className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4"
                   >
-                    {brands.map((brand) => (
+                    {selection.category.brands.map((brand) => (
                       <button
                         key={brand.id}
                         onClick={() => handleBrandSelect(brand)}
@@ -294,7 +352,8 @@ const DeviceSelector = () => {
                         {selection.brand?.name} {selection.model?.name}
                       </p>
                       <p className="text-sm text-muted-foreground">
-                        {selection.storage?.size} • {selection.condition?.label}
+                        {selection.storage ? `${selection.storage.size} • ` : ''}
+                        {selection.condition?.label}
                       </p>
                     </div>
 

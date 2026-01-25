@@ -1,7 +1,11 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronLeft, Check, Sparkles } from 'lucide-react';
+import { ChevronLeft, Check, Sparkles, LogIn } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useAuth } from '@/contexts/AuthContext';
+import { useOrders } from '@/hooks/useOrders';
+import { toast } from 'sonner';
+import { useNavigate } from 'react-router-dom';
 import {
   deviceCategories,
   storageOptions,
@@ -24,9 +28,16 @@ interface Selection {
   condition?: ConditionOption;
 }
 
-const DeviceSelector = () => {
+interface DeviceSelectorProps {
+  onAuthRequired: () => void;
+}
+
+const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
   const [step, setStep] = useState<Step>('category');
   const [selection, setSelection] = useState<Selection>({});
+  const { user } = useAuth();
+  const { createOrder, isCreating } = useOrders();
+  const navigate = useNavigate();
 
   const handleCategorySelect = (category: DeviceCategory) => {
     setSelection({ category });
@@ -40,7 +51,6 @@ const DeviceSelector = () => {
 
   const handleModelSelect = (model: DeviceModel) => {
     setSelection((prev) => ({ ...prev, model }));
-    // Skip storage step if category doesn't have storage options
     if (selection.category?.hasStorage) {
       setStep('storage');
     } else {
@@ -100,6 +110,32 @@ const DeviceSelector = () => {
   const handleStartOver = () => {
     setStep('category');
     setSelection({});
+  };
+
+  const handleAcceptOffer = async () => {
+    if (!user) {
+      onAuthRequired();
+      return;
+    }
+
+    if (!selection.category || !selection.brand || !selection.model || !selection.condition) {
+      return;
+    }
+
+    try {
+      await createOrder({
+        category: selection.category.name,
+        brand: selection.brand.name,
+        model: selection.model.name,
+        storage: selection.storage?.size ?? null,
+        condition: selection.condition.label,
+        quoted_price: calculatedPrice,
+      });
+      toast.success('Order created! Check your dashboard for next steps.');
+      navigate('/dashboard');
+    } catch (error: any) {
+      toast.error(error.message || 'Failed to create order');
+    }
   };
 
   const storageModifier = selection.storage?.priceModifier ?? 1;
@@ -372,9 +408,24 @@ const DeviceSelector = () => {
                     </div>
 
                     <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                      <Button variant="hero" size="xl" className="group">
-                        <Check className="w-5 h-5" />
-                        Accept Offer
+                      <Button
+                        variant="hero"
+                        size="xl"
+                        className="group"
+                        onClick={handleAcceptOffer}
+                        disabled={isCreating}
+                      >
+                        {user ? (
+                          <>
+                            <Check className="w-5 h-5" />
+                            Accept Offer
+                          </>
+                        ) : (
+                          <>
+                            <LogIn className="w-5 h-5" />
+                            Sign In to Accept
+                          </>
+                        )}
                       </Button>
                       <Button
                         variant="hero-outline"

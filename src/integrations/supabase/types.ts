@@ -14,7 +14,130 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      payout_info: {
+        Row: {
+          bank_account_last4: string | null
+          bank_name: string | null
+          created_at: string
+          id: string
+          payment_method: Database["public"]["Enums"]["payment_method"]
+          paypal_email: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          bank_account_last4?: string | null
+          bank_name?: string | null
+          created_at?: string
+          id?: string
+          payment_method?: Database["public"]["Enums"]["payment_method"]
+          paypal_email?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          bank_account_last4?: string | null
+          bank_name?: string | null
+          created_at?: string
+          id?: string
+          payment_method?: Database["public"]["Enums"]["payment_method"]
+          paypal_email?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payout_info_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          email: string | null
+          full_name: string | null
+          id: string
+          phone: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          email?: string | null
+          full_name?: string | null
+          id: string
+          phone?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          full_name?: string | null
+          id?: string
+          phone?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      sell_orders: {
+        Row: {
+          brand: string
+          category: string
+          condition: string
+          created_at: string
+          id: string
+          model: string
+          notes: string | null
+          quoted_price: number
+          status: Database["public"]["Enums"]["order_status"]
+          storage: string | null
+          tracking_number: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          brand: string
+          category: string
+          condition: string
+          created_at?: string
+          id?: string
+          model: string
+          notes?: string | null
+          quoted_price: number
+          status?: Database["public"]["Enums"]["order_status"]
+          storage?: string | null
+          tracking_number?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          brand?: string
+          category?: string
+          condition?: string
+          created_at?: string
+          id?: string
+          model?: string
+          notes?: string | null
+          quoted_price?: number
+          status?: Database["public"]["Enums"]["order_status"]
+          storage?: string | null
+          tracking_number?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sell_orders_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -23,7 +146,14 @@ export type Database = {
       [_ in never]: never
     }
     Enums: {
-      [_ in never]: never
+      order_status:
+        | "pending"
+        | "shipped"
+        | "received"
+        | "verified"
+        | "paid"
+        | "cancelled"
+      payment_method: "bank" | "paypal"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +280,16 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      order_status: [
+        "pending",
+        "shipped",
+        "received",
+        "verified",
+        "paid",
+        "cancelled",
+      ],
+      payment_method: ["bank", "paypal"],
+    },
   },
 } as const

@@ -1,0 +1,265 @@
+import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
+
+const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+};
+
+interface SellOrderEmailRequest {
+  orderId: string;
+  sellerEmail: string;
+  sellerName: string;
+  sellerPhone?: string;
+  deviceInfo: {
+    brand: string;
+    model: string;
+    storage?: string;
+    condition: string;
+    quotedPrice: number;
+  };
+  shippingInfo?: {
+    address?: string;
+    city?: string;
+    state?: string;
+    zip?: string;
+    country?: string;
+    estimatedMethod?: string;
+  };
+  type: "seller_confirmation" | "admin_notification";
+}
+
+// Admin email - configure this to your email
+const ADMIN_EMAIL = "admin@techflip.com";
+const FROM_EMAIL = "TechFlip <orders@techflip.com>";
+
+async function sendEmail(to: string[], subject: string, html: string) {
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${RESEND_API_KEY}`,
+    },
+    body: JSON.stringify({
+      from: FROM_EMAIL,
+      to,
+      subject,
+      html,
+    }),
+  });
+
+  if (!res.ok) {
+    const error = await res.text();
+    throw new Error(`Failed to send email: ${error}`);
+  }
+
+  return res.json();
+}
+
+serve(async (req) => {
+  if (req.method === "OPTIONS") {
+    return new Response(null, { headers: corsHeaders });
+  }
+
+  try {
+    const {
+      orderId,
+      sellerEmail,
+      sellerName,
+      sellerPhone,
+      deviceInfo,
+      shippingInfo,
+      type,
+    }: SellOrderEmailRequest = await req.json();
+
+    console.log(`Sending ${type} email for sell order ${orderId}`);
+
+    let subject: string;
+    let html: string;
+    let to: string[];
+
+    const deviceTable = `
+      <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+        <thead>
+          <tr style="background: #f5f5f5;">
+            <th style="padding: 12px; text-align: left; border-bottom: 2px solid #ddd;">Detail</th>
+            <th style="padding: 12px; text-align: left; border-bottom: 2px solid #ddd;">Value</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="padding: 12px; border-bottom: 1px solid #eee;">Brand</td>
+            <td style="padding: 12px; border-bottom: 1px solid #eee; font-weight: bold;">${deviceInfo.brand}</td>
+          </tr>
+          <tr>
+            <td style="padding: 12px; border-bottom: 1px solid #eee;">Model</td>
+            <td style="padding: 12px; border-bottom: 1px solid #eee; font-weight: bold;">${deviceInfo.model}</td>
+          </tr>
+          ${deviceInfo.storage ? `
+          <tr>
+            <td style="padding: 12px; border-bottom: 1px solid #eee;">Storage</td>
+            <td style="padding: 12px; border-bottom: 1px solid #eee;">${deviceInfo.storage}</td>
+          </tr>
+          ` : ''}
+          <tr>
+            <td style="padding: 12px; border-bottom: 1px solid #eee;">Condition</td>
+            <td style="padding: 12px; border-bottom: 1px solid #eee;">${deviceInfo.condition}</td>
+          </tr>
+          <tr style="background: #f0fdf4;">
+            <td style="padding: 12px; font-weight: bold;">Quoted Price</td>
+            <td style="padding: 12px; font-weight: bold; color: #22c55e; font-size: 1.2em;">$${deviceInfo.quotedPrice.toFixed(2)}</td>
+          </tr>
+        </tbody>
+      </table>
+    `;
+
+    const shippingTable = shippingInfo ? `
+      <div style="background: #f9f9f9; padding: 20px; border-radius: 8px; margin: 20px 0;">
+        <h3 style="margin: 0 0 15px 0; color: #333;">📦 Shipping Information</h3>
+        <table style="width: 100%; border-collapse: collapse;">
+          <tbody>
+            ${shippingInfo.address ? `
+            <tr>
+              <td style="padding: 8px 0; color: #666; width: 40%;">Address</td>
+              <td style="padding: 8px 0; font-weight: 500;">${shippingInfo.address}</td>
+            </tr>
+            ` : ''}
+            ${shippingInfo.city ? `
+            <tr>
+              <td style="padding: 8px 0; color: #666;">City</td>
+              <td style="padding: 8px 0; font-weight: 500;">${shippingInfo.city}</td>
+            </tr>
+            ` : ''}
+            ${shippingInfo.state ? `
+            <tr>
+              <td style="padding: 8px 0; color: #666;">State</td>
+              <td style="padding: 8px 0; font-weight: 500;">${shippingInfo.state}</td>
+            </tr>
+            ` : ''}
+            ${shippingInfo.zip ? `
+            <tr>
+              <td style="padding: 8px 0; color: #666;">ZIP Code</td>
+              <td style="padding: 8px 0; font-weight: 500;">${shippingInfo.zip}</td>
+            </tr>
+            ` : ''}
+            ${shippingInfo.country ? `
+            <tr>
+              <td style="padding: 8px 0; color: #666;">Country</td>
+              <td style="padding: 8px 0; font-weight: 500;">${shippingInfo.country}</td>
+            </tr>
+            ` : ''}
+            <tr>
+              <td style="padding: 8px 0; color: #666;">Estimated Shipping</td>
+              <td style="padding: 8px 0; font-weight: 500;">${shippingInfo.estimatedMethod || 'Standard Ground (5-7 business days)'}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    ` : '';
+
+    switch (type) {
+      case "seller_confirmation":
+        to = [sellerEmail];
+        subject = `✅ Sale Confirmed - ${deviceInfo.brand} ${deviceInfo.model} | Order #${orderId.slice(0, 8).toUpperCase()}`;
+        html = `
+          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+            <div style="background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%); padding: 30px; text-align: center; border-radius: 12px 12px 0 0;">
+              <h1 style="color: white; margin: 0;">Sale Confirmed! 🎉</h1>
+            </div>
+            <div style="padding: 30px; background: white; border: 1px solid #eee; border-top: none; border-radius: 0 0 12px 12px;">
+              <p style="font-size: 16px;">Hi ${sellerName || 'there'},</p>
+              <p style="font-size: 16px; color: #444;">Great news! Your device sale has been confirmed. Here are the details of your transaction:</p>
+              
+              <p style="font-size: 14px; color: #666; margin-top: 20px;"><strong>Order ID:</strong> #${orderId.slice(0, 8).toUpperCase()}</p>
+              
+              <h3 style="color: #333; margin-top: 25px;">Device Details</h3>
+              ${deviceTable}
+              
+              ${shippingTable}
+              
+              <div style="background: #eff6ff; padding: 20px; border-radius: 8px; margin: 20px 0;">
+                <h3 style="margin: 0 0 10px 0; color: #1e40af;">📋 Next Steps</h3>
+                <ol style="margin: 0; padding-left: 20px; color: #444;">
+                  <li style="margin-bottom: 8px;">Pack your device securely in its original box if available</li>
+                  <li style="margin-bottom: 8px;">Include all accessories (charger, cables, etc.)</li>
+                  <li style="margin-bottom: 8px;">Ship the device using the provided shipping label</li>
+                  <li style="margin-bottom: 8px;">Once we receive and verify the device, payment will be processed</li>
+                </ol>
+              </div>
+              
+              <p style="color: #666; font-size: 14px;">If you have any questions, please don't hesitate to reach out to our support team.</p>
+              
+              <p style="margin-top: 30px;">Best regards,<br><strong>The TechFlip Team</strong></p>
+            </div>
+          </div>
+        `;
+        break;
+
+      case "admin_notification":
+        to = [ADMIN_EMAIL];
+        subject = `🔔 New Device Sale - ${deviceInfo.brand} ${deviceInfo.model} - $${deviceInfo.quotedPrice.toFixed(2)}`;
+        html = `
+          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+            <div style="background: #1f2937; padding: 30px; text-align: center; border-radius: 12px 12px 0 0;">
+              <h1 style="color: white; margin: 0;">New Device Sale! 📱</h1>
+            </div>
+            <div style="padding: 30px; background: white; border: 1px solid #eee; border-top: none; border-radius: 0 0 12px 12px;">
+              <p style="font-size: 14px; color: #666;"><strong>Order ID:</strong> #${orderId.slice(0, 8).toUpperCase()}</p>
+              
+              <div style="background: #f9f9f9; padding: 20px; border-radius: 8px; margin: 20px 0;">
+                <h3 style="margin: 0 0 15px 0; color: #333;">👤 Seller Information</h3>
+                <table style="width: 100%; border-collapse: collapse;">
+                  <tbody>
+                    <tr>
+                      <td style="padding: 8px 0; color: #666; width: 30%;">Name</td>
+                      <td style="padding: 8px 0; font-weight: 500;">${sellerName || 'N/A'}</td>
+                    </tr>
+                    <tr>
+                      <td style="padding: 8px 0; color: #666;">Email</td>
+                      <td style="padding: 8px 0; font-weight: 500;">${sellerEmail}</td>
+                    </tr>
+                    ${sellerPhone ? `
+                    <tr>
+                      <td style="padding: 8px 0; color: #666;">Phone</td>
+                      <td style="padding: 8px 0; font-weight: 500;">${sellerPhone}</td>
+                    </tr>
+                    ` : ''}
+                  </tbody>
+                </table>
+              </div>
+              
+              <h3 style="color: #333;">📱 Device Details</h3>
+              ${deviceTable}
+              
+              ${shippingTable}
+              
+              <div style="margin-top: 25px;">
+                <a href="/admin" style="display: inline-block; background: #6366f1; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: 500;">View in Admin Dashboard</a>
+              </div>
+            </div>
+          </div>
+        `;
+        break;
+
+      default:
+        throw new Error(`Unknown email type: ${type}`);
+    }
+
+    const emailResponse = await sendEmail(to, subject, html);
+
+    console.log("Email sent successfully:", emailResponse);
+
+    return new Response(JSON.stringify({ success: true, emailResponse }), {
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      status: 200,
+    });
+  } catch (error: unknown) {
+    console.error("Email error:", error);
+    const message = error instanceof Error ? error.message : "Unknown error";
+    return new Response(JSON.stringify({ error: message }), {
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      status: 500,
+    });
+  }
+});

@@ -1,0 +1,379 @@
+import { useState } from 'react';
+import { motion } from 'framer-motion';
+import {
+  Package, Clock, Truck, CheckCircle, XCircle, Eye,
+  Mail, MapPin, Send, Loader2, ShoppingCart, DollarSign
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Checkbox } from '@/components/ui/checkbox';
+import { useAdminPurchaseOrders, PurchaseOrderWithParsed } from '@/hooks/useAdminPurchaseOrders';
+import { toast } from 'sonner';
+
+const statusConfig: Record<string, { icon: typeof Clock; color: string; bg: string; label: string }> = {
+  pending: { icon: Clock, color: 'text-amber-600', bg: 'bg-amber-100', label: 'Pending' },
+  processing: { icon: Package, color: 'text-blue-600', bg: 'bg-blue-100', label: 'Processing' },
+  shipped: { icon: Truck, color: 'text-purple-600', bg: 'bg-purple-100', label: 'Shipped' },
+  delivered: { icon: CheckCircle, color: 'text-primary', bg: 'bg-primary/10', label: 'Delivered' },
+  cancelled: { icon: XCircle, color: 'text-destructive', bg: 'bg-destructive/10', label: 'Cancelled' },
+};
+
+const statusOrder = ['pending', 'processing', 'shipped', 'delivered'];
+
+const PurchaseOrderManagement = () => {
+  const { orders, stats, isLoading, updateOrder, isUpdating } = useAdminPurchaseOrders();
+  const [selectedOrder, setSelectedOrder] = useState<PurchaseOrderWithParsed | null>(null);
+  const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [trackingNumber, setTrackingNumber] = useState('');
+  const [notes, setNotes] = useState('');
+  const [sendNotification, setSendNotification] = useState(true);
+
+  const handleUpdateOrder = async (orderId: string, updates: {
+    status?: string;
+    tracking_number?: string;
+    notes?: string;
+  }) => {
+    try {
+      await updateOrder({
+        id: orderId,
+        ...updates,
+        sendNotification,
+      });
+      toast.success('Order updated successfully');
+      if (updates.status) {
+        setSelectedOrder(null);
+      }
+    } catch (error: any) {
+      toast.error(error.message || 'Failed to update order');
+    }
+  };
+
+  const filteredOrders = statusFilter === 'all'
+    ? orders
+    : orders.filter(o => o.status === statusFilter);
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center py-12">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Stats */}
+      {stats && (
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="bg-card rounded-xl border border-border/50 p-4 shadow-card"
+          >
+            <p className="text-sm text-muted-foreground">Total Orders</p>
+            <p className="text-2xl font-bold text-foreground">{stats.total}</p>
+          </motion.div>
+          {Object.entries(statusConfig).slice(0, 4).map(([status, config], index) => (
+            <motion.div
+              key={status}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: (index + 1) * 0.05 }}
+              className="bg-card rounded-xl border border-border/50 p-4 shadow-card"
+            >
+              <p className="text-sm text-muted-foreground">{config.label}</p>
+              <p className={`text-2xl font-bold ${config.color}`}>
+                {stats[status as keyof typeof stats]}
+              </p>
+            </motion.div>
+          ))}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.3 }}
+            className="bg-card rounded-xl border border-border/50 p-4 shadow-card"
+          >
+            <p className="text-sm text-muted-foreground">Revenue</p>
+            <p className="text-2xl font-bold text-primary">${stats.totalRevenue.toFixed(2)}</p>
+          </motion.div>
+        </div>
+      )}
+
+      {/* Filter */}
+      <div className="flex items-center justify-between">
+        <h2 className="text-lg font-semibold text-foreground">Purchase Orders</h2>
+        <Select value={statusFilter} onValueChange={setStatusFilter}>
+          <SelectTrigger className="w-40">
+            <SelectValue placeholder="Filter status" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Status</SelectItem>
+            {Object.entries(statusConfig).map(([status, config]) => (
+              <SelectItem key={status} value={status}>{config.label}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      {/* Orders Table */}
+      <div className="bg-card rounded-2xl border border-border/50 shadow-card overflow-hidden">
+        {filteredOrders.length === 0 ? (
+          <div className="p-12 text-center">
+            <ShoppingCart className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+            <p className="text-muted-foreground">No purchase orders found</p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead className="bg-muted/50">
+                <tr>
+                  <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Order ID</th>
+                  <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Customer</th>
+                  <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Items</th>
+                  <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Total</th>
+                  <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Status</th>
+                  <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Date</th>
+                  <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border/50">
+                {filteredOrders.map((order) => {
+                  const status = statusConfig[order.status] || statusConfig.pending;
+                  const StatusIcon = status.icon;
+                  return (
+                    <tr key={order.id} className="hover:bg-muted/30 transition-colors">
+                      <td className="px-6 py-4">
+                        <p className="font-mono text-sm text-foreground">
+                          #{order.id.slice(0, 8).toUpperCase()}
+                        </p>
+                      </td>
+                      <td className="px-6 py-4">
+                        <div>
+                          <p className="font-medium text-foreground">{order.customer_name || 'Guest'}</p>
+                          <p className="text-sm text-muted-foreground">{order.customer_email}</p>
+                        </div>
+                      </td>
+                      <td className="px-6 py-4">
+                        <p className="text-sm text-foreground">
+                          {order.items.length} item{order.items.length !== 1 ? 's' : ''}
+                        </p>
+                      </td>
+                      <td className="px-6 py-4">
+                        <p className="font-bold text-foreground">${Number(order.total_amount).toFixed(2)}</p>
+                      </td>
+                      <td className="px-6 py-4">
+                        <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium ${status.bg} ${status.color}`}>
+                          <StatusIcon className="w-4 h-4" />
+                          {status.label}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4 text-sm text-muted-foreground">
+                        {new Date(order.created_at).toLocaleDateString()}
+                      </td>
+                      <td className="px-6 py-4">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => {
+                            setSelectedOrder(order);
+                            setTrackingNumber(order.tracking_number || '');
+                            setNotes(order.notes || '');
+                          }}
+                        >
+                          <Eye className="w-4 h-4 mr-1" />
+                          Manage
+                        </Button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {/* Order Detail Dialog */}
+      <Dialog open={!!selectedOrder} onOpenChange={(open) => !open && setSelectedOrder(null)}>
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>
+              Order #{selectedOrder?.id.slice(0, 8).toUpperCase()}
+            </DialogTitle>
+          </DialogHeader>
+          {selectedOrder && (
+            <div className="space-y-6">
+              {/* Order Items */}
+              <div className="bg-muted/50 rounded-xl p-4">
+                <h3 className="font-semibold text-foreground mb-3">Order Items</h3>
+                <div className="space-y-3">
+                  {selectedOrder.items.map((item, idx) => (
+                    <div key={idx} className="flex items-center gap-4">
+                      {item.image_url && (
+                        <img 
+                          src={item.image_url} 
+                          alt={item.name}
+                          className="w-12 h-12 object-cover rounded-lg"
+                        />
+                      )}
+                      <div className="flex-1">
+                        <p className="font-medium text-foreground">{item.name}</p>
+                        <p className="text-sm text-muted-foreground">Qty: {item.quantity}</p>
+                      </div>
+                      <p className="font-bold text-foreground">${(item.price * item.quantity).toFixed(2)}</p>
+                    </div>
+                  ))}
+                  <div className="border-t border-border pt-3 flex justify-between">
+                    <span className="font-semibold">Total</span>
+                    <span className="font-bold text-primary">${Number(selectedOrder.total_amount).toFixed(2)}</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Customer & Shipping Info */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="bg-muted/50 rounded-xl p-4">
+                  <h3 className="font-semibold text-foreground mb-3">Customer</h3>
+                  <div className="space-y-2 text-sm">
+                    <div className="flex items-center gap-2">
+                      <Mail className="w-4 h-4 text-muted-foreground" />
+                      <span>{selectedOrder.customer_email}</span>
+                    </div>
+                    {selectedOrder.customer_name && (
+                      <p className="font-medium">{selectedOrder.customer_name}</p>
+                    )}
+                  </div>
+                </div>
+
+                {selectedOrder.shipping_address && (
+                  <div className="bg-muted/50 rounded-xl p-4">
+                    <h3 className="font-semibold text-foreground mb-3">Shipping Address</h3>
+                    <div className="flex items-start gap-2 text-sm">
+                      <MapPin className="w-4 h-4 text-muted-foreground mt-0.5" />
+                      <div>
+                        <p>{selectedOrder.shipping_address.name}</p>
+                        <p>{selectedOrder.shipping_address.address}</p>
+                        <p>
+                          {selectedOrder.shipping_address.city}, {selectedOrder.shipping_address.state} {selectedOrder.shipping_address.zip}
+                        </p>
+                        {selectedOrder.shipping_address.country && (
+                          <p>{selectedOrder.shipping_address.country}</p>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Tracking Number */}
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-foreground">Tracking Number</label>
+                <div className="flex gap-2">
+                  <Input
+                    placeholder="Enter tracking number..."
+                    value={trackingNumber}
+                    onChange={(e) => setTrackingNumber(e.target.value)}
+                  />
+                  <Button
+                    variant="outline"
+                    onClick={() => handleUpdateOrder(selectedOrder.id, { tracking_number: trackingNumber })}
+                    disabled={isUpdating || !trackingNumber}
+                  >
+                    {isUpdating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+                  </Button>
+                </div>
+                {selectedOrder.tracking_number && (
+                  <p className="text-sm text-muted-foreground">
+                    Current: {selectedOrder.tracking_number}
+                  </p>
+                )}
+              </div>
+
+              {/* Notes */}
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-foreground">Internal Notes</label>
+                <Textarea
+                  placeholder="Add internal notes..."
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  rows={2}
+                />
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handleUpdateOrder(selectedOrder.id, { notes })}
+                  disabled={isUpdating}
+                >
+                  Save Notes
+                </Button>
+              </div>
+
+              {/* Send Notification Toggle */}
+              <div className="flex items-center gap-2">
+                <Checkbox
+                  id="sendNotification"
+                  checked={sendNotification}
+                  onCheckedChange={(checked) => setSendNotification(checked as boolean)}
+                />
+                <label htmlFor="sendNotification" className="text-sm text-foreground">
+                  Send email notification to customer on status change
+                </label>
+              </div>
+
+              {/* Status Update */}
+              <div className="space-y-3">
+                <h3 className="font-semibold text-foreground">Update Status</h3>
+                <div className="flex flex-wrap gap-2">
+                  {statusOrder.map((status) => {
+                    const config = statusConfig[status];
+                    const StatusIcon = config.icon;
+                    const isActive = selectedOrder.status === status;
+                    return (
+                      <Button
+                        key={status}
+                        variant={isActive ? 'default' : 'outline'}
+                        size="sm"
+                        onClick={() => handleUpdateOrder(selectedOrder.id, { status })}
+                        disabled={isUpdating || isActive}
+                        className={isActive ? 'bg-primary' : ''}
+                      >
+                        <StatusIcon className="w-4 h-4 mr-1" />
+                        {config.label}
+                      </Button>
+                    );
+                  })}
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => handleUpdateOrder(selectedOrder.id, { status: 'cancelled' })}
+                    disabled={isUpdating || selectedOrder.status === 'cancelled'}
+                    className="text-destructive border-destructive hover:bg-destructive hover:text-destructive-foreground"
+                  >
+                    <XCircle className="w-4 h-4 mr-1" />
+                    Cancel
+                  </Button>
+                </div>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+};
+
+export default PurchaseOrderManagement;

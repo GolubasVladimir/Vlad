@@ -32,8 +32,23 @@ export const useOrders = () => {
       condition: string;
       quoted_price: number;
       images?: string[];
+      shippingInfo?: {
+        address?: string;
+        city?: string;
+        state?: string;
+        zip?: string;
+        country?: string;
+      };
     }) => {
       if (!user) throw new Error('Must be logged in');
+      
+      // Get user profile for email notifications
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('full_name, email, phone')
+        .eq('id', user.id)
+        .single();
+      
       const { data, error } = await supabase
         .from('sell_orders')
         .insert({
@@ -49,6 +64,38 @@ export const useOrders = () => {
         .select()
         .single();
       if (error) throw error;
+
+      // Send confirmation emails (seller + admin)
+      try {
+        const emailPayload = {
+          orderId: data.id,
+          sellerEmail: profile?.email || user.email,
+          sellerName: profile?.full_name || 'Customer',
+          sellerPhone: profile?.phone,
+          deviceInfo: {
+            brand: order.brand,
+            model: order.model,
+            storage: order.storage,
+            condition: order.condition,
+            quotedPrice: order.quoted_price,
+          },
+          shippingInfo: order.shippingInfo,
+        };
+
+        // Send seller confirmation
+        await supabase.functions.invoke('send-sell-order-email', {
+          body: { ...emailPayload, type: 'seller_confirmation' },
+        });
+
+        // Send admin notification
+        await supabase.functions.invoke('send-sell-order-email', {
+          body: { ...emailPayload, type: 'admin_notification' },
+        });
+      } catch (emailError) {
+        console.error('Failed to send confirmation emails:', emailError);
+        // Don't fail the order creation if emails fail
+      }
+
       return data;
     },
     onSuccess: () => {

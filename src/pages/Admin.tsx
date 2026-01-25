@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import {
   Package, Clock, CheckCircle, DollarSign, Truck, Search,
   ArrowLeft, Loader2, Users, ShieldCheck, XCircle, Eye,
-  ChevronDown, Mail, Phone, CreditCard, Building, ShoppingBag
+  ChevronDown, Mail, Phone, CreditCard, Building, ShoppingBag, ShoppingCart
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -14,6 +14,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import PurchaseOrderManagement from '@/components/admin/PurchaseOrderManagement';
 import {
   Dialog,
   DialogContent,
@@ -114,163 +116,182 @@ const Admin = () => {
       </header>
 
       <main className="container mx-auto px-4 py-8">
-        {/* Stats */}
-        {stats && (
-          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-4 mb-8">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="bg-card rounded-xl border border-border/50 p-4 shadow-card"
-            >
-              <p className="text-sm text-muted-foreground">Total Orders</p>
-              <p className="text-2xl font-bold text-foreground">{stats.total}</p>
-            </motion.div>
-            {Object.entries(statusConfig).map(([status, config], index) => (
-              <motion.div
-                key={status}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: (index + 1) * 0.05 }}
-                className="bg-card rounded-xl border border-border/50 p-4 shadow-card"
-              >
-                <p className="text-sm text-muted-foreground">{config.label}</p>
-                <p className={`text-2xl font-bold ${config.color}`}>
-                  {stats[status as keyof typeof stats]}
-                </p>
-              </motion.div>
-            ))}
-          </div>
-        )}
+        <Tabs defaultValue="sell-orders" className="space-y-6">
+          <TabsList className="grid w-full max-w-md grid-cols-2">
+            <TabsTrigger value="sell-orders" className="flex items-center gap-2">
+              <Package className="w-4 h-4" />
+              Sell Orders
+            </TabsTrigger>
+            <TabsTrigger value="purchase-orders" className="flex items-center gap-2">
+              <ShoppingCart className="w-4 h-4" />
+              Purchase Orders
+            </TabsTrigger>
+          </TabsList>
 
-        {/* Revenue Stats */}
-        {stats && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.4 }}
-              className="bg-card rounded-xl border border-border/50 p-6 shadow-card"
-            >
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
-                  <DollarSign className="w-6 h-6 text-primary" />
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">Total Paid Out</p>
-                  <p className="text-2xl font-bold text-foreground">${stats.paidValue.toFixed(2)}</p>
-                </div>
+          <TabsContent value="sell-orders" className="space-y-6">
+            {/* Stats */}
+            {stats && (
+              <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-4">
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="bg-card rounded-xl border border-border/50 p-4 shadow-card"
+                >
+                  <p className="text-sm text-muted-foreground">Total Orders</p>
+                  <p className="text-2xl font-bold text-foreground">{stats.total}</p>
+                </motion.div>
+                {Object.entries(statusConfig).map(([status, config], index) => (
+                  <motion.div
+                    key={status}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: (index + 1) * 0.05 }}
+                    className="bg-card rounded-xl border border-border/50 p-4 shadow-card"
+                  >
+                    <p className="text-sm text-muted-foreground">{config.label}</p>
+                    <p className={`text-2xl font-bold ${config.color}`}>
+                      {stats[status as keyof typeof stats]}
+                    </p>
+                  </motion.div>
+                ))}
               </div>
-            </motion.div>
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.45 }}
-              className="bg-card rounded-xl border border-border/50 p-6 shadow-card"
-            >
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-full bg-amber-100 flex items-center justify-center">
-                  <Clock className="w-6 h-6 text-amber-600" />
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">Pending Value</p>
-                  <p className="text-2xl font-bold text-foreground">
-                    ${(stats.totalValue - stats.paidValue).toFixed(2)}
-                  </p>
-                </div>
+            )}
+
+            {/* Revenue Stats */}
+            {stats && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.4 }}
+                  className="bg-card rounded-xl border border-border/50 p-6 shadow-card"
+                >
+                  <div className="flex items-center gap-4">
+                    <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
+                      <DollarSign className="w-6 h-6 text-primary" />
+                    </div>
+                    <div>
+                      <p className="text-sm text-muted-foreground">Total Paid Out</p>
+                      <p className="text-2xl font-bold text-foreground">${stats.paidValue.toFixed(2)}</p>
+                    </div>
+                  </div>
+                </motion.div>
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.45 }}
+                  className="bg-card rounded-xl border border-border/50 p-6 shadow-card"
+                >
+                  <div className="flex items-center gap-4">
+                    <div className="w-12 h-12 rounded-full bg-amber-100 flex items-center justify-center">
+                      <Clock className="w-6 h-6 text-amber-600" />
+                    </div>
+                    <div>
+                      <p className="text-sm text-muted-foreground">Pending Value</p>
+                      <p className="text-2xl font-bold text-foreground">
+                        ${(stats.totalValue - stats.paidValue).toFixed(2)}
+                      </p>
+                    </div>
+                  </div>
+                </motion.div>
               </div>
-            </motion.div>
-          </div>
-        )}
+            )}
 
-        {/* Filter */}
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="text-lg font-semibold text-foreground">All Orders</h2>
-          <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as OrderStatus | 'all')}>
-            <SelectTrigger className="w-40">
-              <SelectValue placeholder="Filter status" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Status</SelectItem>
-              {Object.entries(statusConfig).map(([status, config]) => (
-                <SelectItem key={status} value={status}>{config.label}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-
-        {/* Orders Table */}
-        <div className="bg-card rounded-2xl border border-border/50 shadow-card overflow-hidden">
-          {filteredOrders.length === 0 ? (
-            <div className="p-12 text-center">
-              <Package className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-              <p className="text-muted-foreground">No orders found</p>
+            {/* Filter */}
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-semibold text-foreground">All Sell Orders</h2>
+              <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as OrderStatus | 'all')}>
+                <SelectTrigger className="w-40">
+                  <SelectValue placeholder="Filter status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Status</SelectItem>
+                  {Object.entries(statusConfig).map(([status, config]) => (
+                    <SelectItem key={status} value={status}>{config.label}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead className="bg-muted/50">
-                  <tr>
-                    <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Device</th>
-                    <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Customer</th>
-                    <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Price</th>
-                    <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Status</th>
-                    <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Date</th>
-                    <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border/50">
-                  {filteredOrders.map((order) => {
-                    const status = statusConfig[order.status];
-                    const StatusIcon = status.icon;
-                    return (
-                      <tr key={order.id} className="hover:bg-muted/30 transition-colors">
-                        <td className="px-6 py-4">
-                          <div>
-                            <p className="font-medium text-foreground">{order.brand} {order.model}</p>
-                            <p className="text-sm text-muted-foreground">
-                              {order.storage && `${order.storage} • `}{order.condition}
-                            </p>
-                          </div>
-                        </td>
-                        <td className="px-6 py-4">
-                          <div>
-                            <p className="font-medium text-foreground">{order.profiles?.full_name || 'N/A'}</p>
-                            <p className="text-sm text-muted-foreground">{order.profiles?.email}</p>
-                          </div>
-                        </td>
-                        <td className="px-6 py-4">
-                          <p className="font-bold text-foreground">${order.quoted_price.toFixed(2)}</p>
-                        </td>
-                        <td className="px-6 py-4">
-                          <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium ${status.bg} ${status.color}`}>
-                            <StatusIcon className="w-4 h-4" />
-                            {status.label}
-                          </span>
-                        </td>
-                        <td className="px-6 py-4 text-sm text-muted-foreground">
-                          {new Date(order.created_at).toLocaleDateString()}
-                        </td>
-                        <td className="px-6 py-4">
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => {
-                              setSelectedOrder(order);
-                              setNotes(order.notes || '');
-                            }}
-                          >
-                            <Eye className="w-4 h-4 mr-1" />
-                            Manage
-                          </Button>
-                        </td>
+
+            {/* Orders Table */}
+            <div className="bg-card rounded-2xl border border-border/50 shadow-card overflow-hidden">
+              {filteredOrders.length === 0 ? (
+                <div className="p-12 text-center">
+                  <Package className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+                  <p className="text-muted-foreground">No orders found</p>
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full">
+                    <thead className="bg-muted/50">
+                      <tr>
+                        <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Device</th>
+                        <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Customer</th>
+                        <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Price</th>
+                        <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Status</th>
+                        <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Date</th>
+                        <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Actions</th>
                       </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+                    </thead>
+                    <tbody className="divide-y divide-border/50">
+                      {filteredOrders.map((order) => {
+                        const status = statusConfig[order.status];
+                        const StatusIcon = status.icon;
+                        return (
+                          <tr key={order.id} className="hover:bg-muted/30 transition-colors">
+                            <td className="px-6 py-4">
+                              <div>
+                                <p className="font-medium text-foreground">{order.brand} {order.model}</p>
+                                <p className="text-sm text-muted-foreground">
+                                  {order.storage && `${order.storage} • `}{order.condition}
+                                </p>
+                              </div>
+                            </td>
+                            <td className="px-6 py-4">
+                              <div>
+                                <p className="font-medium text-foreground">{order.profiles?.full_name || 'N/A'}</p>
+                                <p className="text-sm text-muted-foreground">{order.profiles?.email}</p>
+                              </div>
+                            </td>
+                            <td className="px-6 py-4">
+                              <p className="font-bold text-foreground">${order.quoted_price.toFixed(2)}</p>
+                            </td>
+                            <td className="px-6 py-4">
+                              <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium ${status.bg} ${status.color}`}>
+                                <StatusIcon className="w-4 h-4" />
+                                {status.label}
+                              </span>
+                            </td>
+                            <td className="px-6 py-4 text-sm text-muted-foreground">
+                              {new Date(order.created_at).toLocaleDateString()}
+                            </td>
+                            <td className="px-6 py-4">
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => {
+                                  setSelectedOrder(order);
+                                  setNotes(order.notes || '');
+                                }}
+                              >
+                                <Eye className="w-4 h-4 mr-1" />
+                                Manage
+                              </Button>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </div>
-          )}
-        </div>
+          </TabsContent>
+
+          <TabsContent value="purchase-orders">
+            <PurchaseOrderManagement />
+          </TabsContent>
+        </Tabs>
       </main>
 
       {/* Order Detail Dialog */}

@@ -13,6 +13,7 @@ export interface Product {
   price: number;
   description: string | null;
   image_url: string | null;
+  images: string[] | null;
   is_active: boolean;
   created_at: string;
   updated_at: string;
@@ -28,6 +29,7 @@ export interface CreateProductData {
   price: number;
   description?: string;
   image_url?: string;
+  images?: string[];
 }
 
 export const useProducts = (category?: string) => {

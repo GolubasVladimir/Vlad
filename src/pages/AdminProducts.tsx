@@ -1,7 +1,7 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Package, ArrowLeft, Trash2, Eye, EyeOff } from 'lucide-react';
+import { Package, ArrowLeft, Trash2, Eye, EyeOff, Images } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -12,18 +12,25 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import ProductForm from '@/components/admin/ProductForm';
 import { EditableCell, EditableImageCell } from '@/components/admin/EditableCell';
+import MultiImageUpload from '@/components/admin/MultiImageUpload';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAdmin } from '@/hooks/useAdmin';
-import { useAllProducts, useUpdateProduct, useDeleteProduct } from '@/hooks/useProducts';
+import { useAllProducts, useUpdateProduct, useDeleteProduct, type Product } from '@/hooks/useProducts';
 
 const conditionColors: Record<string, string> = {
   new: 'bg-primary/10 text-primary',
-  'like-new': 'bg-blue-100 text-blue-700',
-  used: 'bg-amber-100 text-amber-700',
+  'like-new': 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
+  used: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400',
 };
 
 const AdminProducts = () => {
@@ -33,6 +40,8 @@ const AdminProducts = () => {
   const updateProduct = useUpdateProduct();
   const deleteProduct = useDeleteProduct();
   const navigate = useNavigate();
+  
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
 
   useEffect(() => {
     if (!loading && !adminLoading && (!user || !isAdmin)) {
@@ -56,6 +65,14 @@ const AdminProducts = () => {
     if (window.confirm('Are you sure you want to remove this product?')) {
       await deleteProduct.mutateAsync(id);
     }
+  };
+
+  const getImageCount = (product: Product) => {
+    const images = [
+      ...(product.image_url ? [product.image_url] : []),
+      ...(product.images || []),
+    ].filter((img, idx, arr) => arr.indexOf(img) === idx);
+    return images.length;
   };
 
   return (
@@ -110,7 +127,23 @@ const AdminProducts = () => {
                     {products.map((product) => (
                       <TableRow key={product.id}>
                         <TableCell>
-                          <EditableImageCell product={product} />
+                          <div className="flex items-center gap-2">
+                            <EditableImageCell product={product} />
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8"
+                              onClick={() => setSelectedProduct(product)}
+                              title="Manage all images"
+                            >
+                              <Images className="w-4 h-4" />
+                              {getImageCount(product) > 1 && (
+                                <span className="absolute -top-1 -right-1 w-4 h-4 bg-primary text-primary-foreground text-xs rounded-full flex items-center justify-center">
+                                  {getImageCount(product)}
+                                </span>
+                              )}
+                            </Button>
+                          </div>
                         </TableCell>
                         <TableCell>
                           <EditableCell product={product} field="name" />
@@ -182,6 +215,21 @@ const AdminProducts = () => {
           </motion.div>
         </div>
       </main>
+
+      {/* Multi-Image Dialog */}
+      <Dialog open={!!selectedProduct} onOpenChange={() => setSelectedProduct(null)}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Manage Images - {selectedProduct?.name}</DialogTitle>
+          </DialogHeader>
+          {selectedProduct && (
+            <MultiImageUpload
+              product={selectedProduct}
+              onClose={() => setSelectedProduct(null)}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
 
       <Footer />
     </div>

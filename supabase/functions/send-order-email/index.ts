@@ -34,10 +34,12 @@ interface EmailRequest {
   trackingNumber?: string;
 }
 
-// Admin email - configure via ADMIN_EMAIL secret or use Resend testing email
-const ADMIN_EMAIL = Deno.env.get("ADMIN_EMAIL") || "delivered@resend.dev";
-// Use Resend's testing email for development, or configure your verified domain
-const FROM_EMAIL = "TechFlip <onboarding@resend.dev>";
+ // Testing mode: All emails go to your Resend account email during development
+ // To enable production emails, verify your domain at https://resend.com/domains
+ const TESTING_MODE = Deno.env.get("EMAIL_TESTING_MODE") !== "false";
+ const TESTING_EMAIL = "vladutzgolubas@gmail.com"; // Your Resend account email
+ const ADMIN_EMAIL = Deno.env.get("ADMIN_EMAIL") || TESTING_EMAIL;
+ const FROM_EMAIL = "TechFlip <onboarding@resend.dev>";
 
 async function sendEmail(to: string[], subject: string, html: string) {
   const res = await fetch("https://api.resend.com/emails", {

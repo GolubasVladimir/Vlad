@@ -99,18 +99,18 @@ const Hero = () => {
         >
           <div className="relative aspect-[16/9] rounded-2xl overflow-hidden shadow-card gradient-card border border-border/50">
             <div className="absolute inset-0 flex items-center justify-center">
-              <div className="grid grid-cols-3 gap-6 p-8">
-                {['📱', '📲', '💻'].map((emoji, index) => (
+              <div className="grid grid-cols-4 sm:grid-cols-7 gap-4 p-8">
+                {['📱', '📲', '💻', '🎮', '🎧', '📷', '⌚'].map((emoji, index) => (
                   <motion.div
                     key={index}
                     animate={{ y: [0, -10, 0] }}
                     transition={{
                       duration: 3,
-                      delay: index * 0.3,
+                      delay: index * 0.2,
                       repeat: Infinity,
                       repeatType: 'loop',
                     }}
-                    className="w-24 h-24 sm:w-32 sm:h-32 rounded-2xl bg-background shadow-card flex items-center justify-center text-4xl sm:text-5xl"
+                    className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-background shadow-card flex items-center justify-center text-2xl sm:text-3xl"
                   >
                     {emoji}
                   </motion.div>

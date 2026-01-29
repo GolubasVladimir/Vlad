@@ -29,16 +29,16 @@ const AuthModal = ({ isOpen, onClose, defaultMode = 'signin' }: AuthModalProps) 
       if (mode === 'signup') {
         const { error } = await signUp(email, password, fullName);
         if (error) throw error;
-        toast.success('Account created successfully!');
+        toast.success('Cont creat cu succes!');
         onClose();
       } else {
         const { error } = await signIn(email, password);
         if (error) throw error;
-        toast.success('Welcome back!');
+        toast.success('Bine ai revenit!');
         onClose();
       }
     } catch (error: any) {
-      toast.error(error.message || 'Authentication failed');
+      toast.error(error.message || 'Autentificare eșuată');
     } finally {
       setLoading(false);
     }
@@ -87,12 +87,12 @@ const AuthModal = ({ isOpen, onClose, defaultMode = 'signin' }: AuthModalProps) 
               {/* Header */}
               <div className="text-center mb-8">
                 <h2 className="text-2xl font-bold text-foreground mb-2">
-                  {mode === 'signin' ? 'Welcome Back' : 'Create Account'}
+                  {mode === 'signin' ? 'Bine Ai Revenit' : 'Creează Cont'}
                 </h2>
                 <p className="text-muted-foreground">
                   {mode === 'signin'
-                    ? 'Sign in to track your orders and payments'
-                    : 'Start selling your devices today'}
+                    ? 'Autentifică-te pentru a urmări comenzile și plățile'
+                    : 'Începe să vinzi dispozitivele tale astăzi'}
                 </p>
               </div>
 
@@ -100,13 +100,13 @@ const AuthModal = ({ isOpen, onClose, defaultMode = 'signin' }: AuthModalProps) 
               <form onSubmit={handleSubmit} className="space-y-4">
                 {mode === 'signup' && (
                   <div className="space-y-2">
-                    <Label htmlFor="fullName">Full Name</Label>
+                    <Label htmlFor="fullName">Nume Complet</Label>
                     <div className="relative">
                       <User className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
                       <Input
                         id="fullName"
                         type="text"
-                        placeholder="John Doe"
+                        placeholder="Ion Popescu"
                         value={fullName}
                         onChange={(e) => setFullName(e.target.value)}
                         className="pl-10"
@@ -123,7 +123,7 @@ const AuthModal = ({ isOpen, onClose, defaultMode = 'signin' }: AuthModalProps) 
                     <Input
                       id="email"
                       type="email"
-                      placeholder="you@example.com"
+                      placeholder="tu@exemplu.com"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       className="pl-10"
@@ -133,7 +133,7 @@ const AuthModal = ({ isOpen, onClose, defaultMode = 'signin' }: AuthModalProps) 
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="password">Password</Label>
+                  <Label htmlFor="password">Parolă</Label>
                   <div className="relative">
                     <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
                     <Input
@@ -159,9 +159,9 @@ const AuthModal = ({ isOpen, onClose, defaultMode = 'signin' }: AuthModalProps) 
                   {loading ? (
                     <Loader2 className="w-5 h-5 animate-spin" />
                   ) : mode === 'signin' ? (
-                    'Sign In'
+                    'Autentificare'
                   ) : (
-                    'Create Account'
+                    'Creează Cont'
                   )}
                 </Button>
               </form>
@@ -169,13 +169,13 @@ const AuthModal = ({ isOpen, onClose, defaultMode = 'signin' }: AuthModalProps) 
               {/* Footer */}
               <div className="mt-6 text-center">
                 <p className="text-muted-foreground">
-                  {mode === 'signin' ? "Don't have an account? " : 'Already have an account? '}
+                  {mode === 'signin' ? 'Nu ai cont? ' : 'Ai deja cont? '}
                   <button
                     type="button"
                     onClick={switchMode}
                     className="text-primary font-medium hover:underline"
                   >
-                    {mode === 'signin' ? 'Sign up' : 'Sign in'}
+                    {mode === 'signin' ? 'Înregistrează-te' : 'Autentifică-te'}
                   </button>
                 </p>
               </div>

@@ -550,32 +550,32 @@ export const storageOptions: StorageOption[] = [
 export const conditionOptions: ConditionOption[] = [
   {
     id: 'like-new',
-    label: 'Like New',
-    description: 'Perfect condition, no scratches or signs of use',
+    label: 'Ca Nou',
+    description: 'Stare perfectă, fără zgârieturi sau semne de utilizare',
     priceModifier: 1.0,
   },
   {
     id: 'excellent',
-    label: 'Excellent',
-    description: 'Minor signs of use, no visible scratches',
+    label: 'Excelent',
+    description: 'Semne minore de utilizare, fără zgârieturi vizibile',
     priceModifier: 0.9,
   },
   {
     id: 'good',
-    label: 'Good',
-    description: 'Light scratches, fully functional',
+    label: 'Bun',
+    description: 'Zgârieturi ușoare, complet funcțional',
     priceModifier: 0.75,
   },
   {
     id: 'fair',
-    label: 'Fair',
-    description: 'Visible scratches/dents, fully functional',
+    label: 'Acceptabil',
+    description: 'Zgârieturi/lovituri vizibile, complet funcțional',
     priceModifier: 0.55,
   },
   {
     id: 'poor',
-    label: 'Poor',
-    description: 'Heavy wear, cracked screen, or issues',
+    label: 'Slab',
+    description: 'Uzură avansată, ecran crăpat sau probleme',
     priceModifier: 0.3,
   },
 ];

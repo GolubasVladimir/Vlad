@@ -4,25 +4,25 @@ import { Star, Quote } from 'lucide-react';
 const Testimonials = () => {
   const testimonials = [
     {
-      name: 'Sarah M.',
-      role: 'Sold iPhone 14 Pro',
+      name: 'Maria P.',
+      role: 'A vândut iPhone 14 Pro',
       avatar: '👩‍💼',
       rating: 5,
-      text: 'Incredibly smooth process! Got $450 for my old iPhone and the money was in my account within 2 days. Highly recommend!',
+      text: 'Proces incredibil de simplu! Am primit 8.000 MDL pentru vechiul meu iPhone și banii au fost în cont în 2 zile. Recomand cu căldură!',
     },
     {
-      name: 'James K.',
-      role: 'Sold MacBook Pro',
+      name: 'Alexandru K.',
+      role: 'A vândut MacBook Pro',
       avatar: '👨‍💻',
       rating: 5,
-      text: 'Best price I found anywhere. Other buyback sites offered $200 less. The free shipping label made it super convenient.',
+      text: 'Cel mai bun preț pe care l-am găsit. Alte site-uri de buyback ofereau cu 4.000 MDL mai puțin. Eticheta de livrare gratuită a făcut totul super convenabil.',
     },
     {
-      name: 'Emily R.',
-      role: 'Sold Samsung S23',
+      name: 'Elena R.',
+      role: 'A vândut Samsung S23',
       avatar: '👩‍🎨',
       rating: 5,
-      text: 'I was skeptical at first, but they really delivered on their promise. Fair price, fast payment, great communication.',
+      text: 'Am fost sceptică la început, dar chiar și-au respectat promisiunea. Preț corect, plată rapidă, comunicare excelentă.',
     },
   ];
 
@@ -37,10 +37,10 @@ const Testimonials = () => {
           className="text-center mb-16"
         >
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-foreground mb-4">
-            What Our Sellers Say
+            Ce Spun Vânzătorii Noștri
           </h2>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Join thousands of satisfied sellers who trust TechFlip
+            Alătură-te miilor de vânzători mulțumiți care au încredere în TechFlip
           </p>
         </motion.div>
 
@@ -101,10 +101,10 @@ const Testimonials = () => {
           className="mt-20 grid grid-cols-2 md:grid-cols-4 gap-8 max-w-4xl mx-auto"
         >
           {[
-            { value: '100K+', label: 'Devices Sold' },
-            { value: '$50M+', label: 'Paid to Sellers' },
-            { value: '4.9', label: 'Average Rating' },
-            { value: '48h', label: 'Avg. Payment Time' },
+            { value: '100K+', label: 'Dispozitive Vândute' },
+            { value: '50M+ MDL', label: 'Plătiți Vânzătorilor' },
+            { value: '4.9', label: 'Rating Mediu' },
+            { value: '48h', label: 'Timp Mediu Plată' },
           ].map((stat, index) => (
             <div key={index} className="text-center">
               <p className="text-3xl sm:text-4xl font-bold text-gradient mb-2">

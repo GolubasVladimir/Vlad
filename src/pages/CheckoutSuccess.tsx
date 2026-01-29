@@ -25,7 +25,7 @@ const CheckoutSuccess = () => {
     const sessionId = searchParams.get('session_id');
     
     if (!sessionId) {
-      setError('No session ID found');
+      setError('Nu s-a găsit ID-ul sesiunii');
       setVerifying(false);
       return;
     }
@@ -46,11 +46,11 @@ const CheckoutSuccess = () => {
           });
           clearCart();
         } else {
-          setError(data.message || 'Payment verification failed');
+          setError(data.message || 'Verificarea plății a eșuat');
         }
       } catch (err: unknown) {
         console.error('Verification error:', err);
-        setError(err instanceof Error ? err.message : 'Failed to verify payment');
+        setError(err instanceof Error ? err.message : 'Eroare la verificarea plății');
       } finally {
         setVerifying(false);
       }
@@ -73,10 +73,10 @@ const CheckoutSuccess = () => {
             >
               <Loader2 className="w-16 h-16 text-primary mx-auto mb-4 animate-spin" />
               <h2 className="text-2xl font-bold text-foreground mb-2">
-                Verifying your payment...
+                Se verifică plata...
               </h2>
               <p className="text-muted-foreground">
-                Please wait while we confirm your order.
+                Te rugăm să aștepți în timp ce confirmăm comanda.
               </p>
             </motion.div>
           ) : error ? (
@@ -89,11 +89,11 @@ const CheckoutSuccess = () => {
                 <Package className="w-8 h-8 text-destructive" />
               </div>
               <h2 className="text-2xl font-bold text-foreground mb-2">
-                Something went wrong
+                Ceva nu a mers bine
               </h2>
               <p className="text-muted-foreground mb-6">{error}</p>
               <Button onClick={() => navigate('/products')}>
-                Return to Shop
+                Înapoi la Magazin
               </Button>
             </motion.div>
           ) : orderDetails ? (
@@ -107,16 +107,16 @@ const CheckoutSuccess = () => {
               </div>
               
               <h1 className="text-3xl font-bold text-foreground mb-2">
-                Order Confirmed! 🎉
+                Comandă Confirmată! 🎉
               </h1>
               <p className="text-lg text-muted-foreground mb-8">
-                Thank you for your purchase. We'll send you shipping updates via email.
+                Îți mulțumim pentru achiziție. Îți vom trimite actualizări despre livrare pe email.
               </p>
 
               <div className="bg-card border border-border/50 rounded-2xl p-6 mb-8 text-left">
-                <h3 className="font-semibold text-foreground mb-4">Order Summary</h3>
+                <h3 className="font-semibold text-foreground mb-4">Sumar Comandă</h3>
                 <p className="text-sm text-muted-foreground mb-4">
-                  Order ID: <span className="font-mono text-foreground">#{orderDetails.id.slice(0, 8).toUpperCase()}</span>
+                  ID Comandă: <span className="font-mono text-foreground">#{orderDetails.id.slice(0, 8).toUpperCase()}</span>
                 </p>
                 
                 <div className="space-y-3 mb-4">
@@ -146,14 +146,14 @@ const CheckoutSuccess = () => {
                   onClick={() => navigate('/dashboard')}
                   className="gap-2"
                 >
-                  View My Orders
+                  Vezi Comenzile Mele
                   <ArrowRight className="w-4 h-4" />
                 </Button>
                 <Button
                   variant="hero"
                   onClick={() => navigate('/products')}
                 >
-                  Continue Shopping
+                  Continuă Cumpărăturile
                 </Button>
               </div>
             </motion.div>

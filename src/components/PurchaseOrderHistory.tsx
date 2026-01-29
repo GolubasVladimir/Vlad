@@ -6,12 +6,12 @@ import { usePurchaseOrders, parseOrderItems } from '@/hooks/usePurchaseOrders';
 import { formatPrice } from '@/lib/currency';
 
 const statusConfig: Record<string, { icon: typeof Clock; color: string; bg: string; label: string }> = {
-  pending: { icon: Clock, color: 'text-amber-600', bg: 'bg-amber-100 dark:bg-amber-900/30', label: 'Pending' },
-  processing: { icon: Package, color: 'text-blue-600', bg: 'bg-blue-100 dark:bg-blue-900/30', label: 'Processing' },
-  shipped: { icon: Truck, color: 'text-purple-600', bg: 'bg-purple-100 dark:bg-purple-900/30', label: 'Shipped' },
-  delivered: { icon: CheckCircle, color: 'text-primary', bg: 'bg-primary/10', label: 'Delivered' },
-  paid: { icon: CreditCard, color: 'text-primary', bg: 'bg-primary/10', label: 'Paid' },
-  cancelled: { icon: XCircle, color: 'text-destructive', bg: 'bg-destructive/10', label: 'Cancelled' },
+  pending: { icon: Clock, color: 'text-amber-600', bg: 'bg-amber-100 dark:bg-amber-900/30', label: 'În Așteptare' },
+  processing: { icon: Package, color: 'text-blue-600', bg: 'bg-blue-100 dark:bg-blue-900/30', label: 'În Procesare' },
+  shipped: { icon: Truck, color: 'text-purple-600', bg: 'bg-purple-100 dark:bg-purple-900/30', label: 'Expediat' },
+  delivered: { icon: CheckCircle, color: 'text-primary', bg: 'bg-primary/10', label: 'Livrat' },
+  paid: { icon: CreditCard, color: 'text-primary', bg: 'bg-primary/10', label: 'Plătit' },
+  cancelled: { icon: XCircle, color: 'text-destructive', bg: 'bg-destructive/10', label: 'Anulat' },
 };
 
 const PurchaseOrderHistory = () => {
@@ -24,7 +24,7 @@ const PurchaseOrderHistory = () => {
         <div className="px-6 py-4 border-b border-border/50">
           <h2 className="text-lg font-semibold text-foreground flex items-center gap-2">
             <ShoppingBag className="w-5 h-5" />
-            Purchase History
+            Istoric Achiziții
           </h2>
         </div>
         <div className="p-12 text-center">
@@ -40,15 +40,15 @@ const PurchaseOrderHistory = () => {
         <div className="px-6 py-4 border-b border-border/50">
           <h2 className="text-lg font-semibold text-foreground flex items-center gap-2">
             <ShoppingBag className="w-5 h-5" />
-            Purchase History
+            Istoric Achiziții
           </h2>
         </div>
         <div className="p-12 text-center">
           <ShoppingBag className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-          <h3 className="text-lg font-medium text-foreground mb-2">No purchases yet</h3>
-          <p className="text-muted-foreground mb-6">Browse our shop to find great deals</p>
+          <h3 className="text-lg font-medium text-foreground mb-2">Nu ai achiziții încă</h3>
+          <p className="text-muted-foreground mb-6">Răsfoiește magazinul nostru pentru oferte excelente</p>
           <Button variant="hero" onClick={() => navigate('/products')}>
-            Browse Products
+            Răsfoiește Produsele
           </Button>
         </div>
       </div>
@@ -60,7 +60,7 @@ const PurchaseOrderHistory = () => {
       <div className="px-6 py-4 border-b border-border/50">
         <h2 className="text-lg font-semibold text-foreground flex items-center gap-2">
           <ShoppingBag className="w-5 h-5" />
-          Purchase History
+          Istoric Achiziții
         </h2>
       </div>
       <div className="divide-y divide-border/50">
@@ -85,10 +85,10 @@ const PurchaseOrderHistory = () => {
                   </div>
                   <div>
                     <h3 className="font-medium text-foreground">
-                      Order #{order.id.slice(0, 8).toUpperCase()}
+                      Comandă #{order.id.slice(0, 8).toUpperCase()}
                     </h3>
                     <p className="text-sm text-muted-foreground">
-                      {itemCount} item{itemCount !== 1 ? 's' : ''} • {new Date(order.created_at).toLocaleDateString()}
+                      {itemCount} {itemCount !== 1 ? 'articole' : 'articol'} • {new Date(order.created_at).toLocaleDateString('ro-RO')}
                     </p>
                     <div className="mt-2 flex flex-wrap gap-2">
                       {items.slice(0, 3).map((item, i) => (
@@ -98,7 +98,7 @@ const PurchaseOrderHistory = () => {
                       ))}
                       {items.length > 3 && (
                         <span className="text-xs bg-secondary px-2 py-1 rounded text-muted-foreground">
-                          +{items.length - 3} more
+                          +{items.length - 3} în plus
                         </span>
                       )}
                     </div>

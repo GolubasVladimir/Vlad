@@ -16,10 +16,10 @@ const Header = ({ onAuthClick }: HeaderProps) => {
   const navigate = useNavigate();
 
   const navLinks = [
-    { href: '#how-it-works', label: 'How It Works' },
-    { href: '#sell', label: 'Sell Device' },
-    { href: '/products', label: 'Shop', isRoute: true },
-    { href: '#faq', label: 'FAQ' },
+    { href: '#how-it-works', label: 'Cum Funcționează' },
+    { href: '#sell', label: 'Vinde Dispozitiv' },
+    { href: '/products', label: 'Magazin', isRoute: true },
+    { href: '#faq', label: 'Întrebări Frecvente' },
   ];
 
   return (
@@ -65,15 +65,15 @@ const Header = ({ onAuthClick }: HeaderProps) => {
             {user ? (
               <Button variant="hero" size="sm" onClick={() => navigate('/dashboard')}>
                 <User className="w-4 h-4 mr-2" />
-                Dashboard
+                Panou de Control
               </Button>
             ) : (
               <>
                 <Button variant="ghost" size="sm" onClick={onAuthClick}>
-                  Sign In
+                  Autentificare
                 </Button>
                 <Button variant="hero" size="sm" onClick={onAuthClick}>
-                  Get a Quote
+                  Obține Ofertă
                 </Button>
               </>
             )}
@@ -133,15 +133,15 @@ const Header = ({ onAuthClick }: HeaderProps) => {
                 {user ? (
                   <Button variant="hero" className="w-full justify-center" onClick={() => navigate('/dashboard')}>
                     <User className="w-4 h-4 mr-2" />
-                    Dashboard
+                    Panou de Control
                   </Button>
                 ) : (
                   <>
                     <Button variant="ghost" className="w-full justify-center" onClick={onAuthClick}>
-                      Sign In
+                      Autentificare
                     </Button>
                     <Button variant="hero" className="w-full justify-center" onClick={onAuthClick}>
-                      Get a Quote
+                      Obține Ofertă
                     </Button>
                   </>
                 )}

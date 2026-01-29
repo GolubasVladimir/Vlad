@@ -11,7 +11,22 @@ import { useProducts } from '@/hooks/useProducts';
 import AuthModal from '@/components/AuthModal';
 import { formatPrice } from '@/lib/currency';
 
-const categories = ['All', 'Smartphones', 'Tablets', 'Laptops', 'Accessories'];
+const categories = ['Toate', 'Smartphones', 'Tablets', 'Laptops', 'Accessories'];
+const categoryMap: Record<string, string | undefined> = {
+  'Toate': undefined,
+  'Smartphones': 'Smartphones',
+  'Tablets': 'Tablets',
+  'Laptops': 'Laptops',
+  'Accessories': 'Accessories',
+};
+
+const categoryLabels: Record<string, string> = {
+  'Toate': 'Toate',
+  'Smartphones': 'Telefoane',
+  'Tablets': 'Tablete',
+  'Laptops': 'Laptopuri',
+  'Accessories': 'Accesorii',
+};
 
 export interface FilterState {
   priceMin: number;
@@ -21,7 +36,7 @@ export interface FilterState {
 }
 
 const Products = () => {
-  const [selectedCategory, setSelectedCategory] = useState<string>('All');
+  const [selectedCategory, setSelectedCategory] = useState<string>('Toate');
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [showFilters, setShowFilters] = useState(false);
@@ -32,9 +47,7 @@ const Products = () => {
     conditions: [],
   });
 
-  const { data: products, isLoading } = useProducts(
-    selectedCategory === 'All' ? undefined : selectedCategory
-  );
+  const { data: products, isLoading } = useProducts(categoryMap[selectedCategory]);
 
   // Get unique brands and conditions for filters
   const availableBrands = useMemo(() => {
@@ -110,10 +123,10 @@ const Products = () => {
             className="text-center mb-8"
           >
             <h1 className="text-4xl font-bold text-foreground mb-4">
-              Browse Products
+              Răsfoiește Produsele
             </h1>
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-              Discover certified pre-owned and new devices at unbeatable prices
+              Descoperă dispozitive certificate pre-owned și noi la prețuri imbatabile
             </p>
           </motion.div>
 
@@ -127,7 +140,7 @@ const Products = () => {
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
               <Input
-                placeholder="Search products..."
+                placeholder="Caută produse..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="pl-10"
@@ -139,7 +152,7 @@ const Products = () => {
               className="gap-2"
             >
               <SlidersHorizontal className="w-4 h-4" />
-              Filters
+              Filtre
               {hasActiveFilters && (
                 <span className="bg-primary-foreground text-primary rounded-full w-5 h-5 text-xs flex items-center justify-center">
                   !
@@ -179,7 +192,7 @@ const Products = () => {
                 onClick={() => setSelectedCategory(category)}
                 className="rounded-full"
               >
-                {category}
+                {categoryLabels[category]}
               </Button>
             ))}
           </motion.div>
@@ -191,10 +204,10 @@ const Products = () => {
               animate={{ opacity: 1 }}
               className="flex flex-wrap items-center gap-2 mb-6"
             >
-              <span className="text-sm text-muted-foreground">Active filters:</span>
+              <span className="text-sm text-muted-foreground">Filtre active:</span>
               {searchQuery && (
                 <span className="bg-primary/10 text-primary px-3 py-1 rounded-full text-sm flex items-center gap-1">
-                  Search: "{searchQuery}"
+                  Căutare: "{searchQuery}"
                   <X
                     className="w-3 h-3 cursor-pointer"
                     onClick={() => setSearchQuery('')}
@@ -246,7 +259,7 @@ const Products = () => {
                 onClick={clearFilters}
                 className="text-muted-foreground"
               >
-                Clear all
+                Șterge tot
               </Button>
             </motion.div>
           )}
@@ -254,7 +267,7 @@ const Products = () => {
           {/* Results Count */}
           {!isLoading && products && (
             <p className="text-sm text-muted-foreground mb-4">
-              Showing {filteredProducts.length} of {products.length} products
+              Se afișează {filteredProducts.length} din {products.length} produse
             </p>
           )}
 
@@ -277,18 +290,18 @@ const Products = () => {
             >
               <Package className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
               <h3 className="text-xl font-medium text-foreground mb-2">
-                No products found
+                Nu s-au găsit produse
               </h3>
               <p className="text-muted-foreground mb-4">
                 {searchQuery || hasActiveFilters
-                  ? 'Try adjusting your search or filters'
-                  : selectedCategory === 'All'
-                  ? 'Check back soon for new arrivals!'
-                  : `No ${selectedCategory.toLowerCase()} available at the moment.`}
+                  ? 'Încearcă să ajustezi căutarea sau filtrele'
+                  : selectedCategory === 'Toate'
+                  ? 'Revino în curând pentru produse noi!'
+                  : `Nu sunt ${categoryLabels[selectedCategory].toLowerCase()} disponibile momentan.`}
               </p>
               {(searchQuery || hasActiveFilters) && (
                 <Button variant="outline" onClick={clearFilters}>
-                  Clear filters
+                  Șterge filtrele
                 </Button>
               )}
             </motion.div>

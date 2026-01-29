@@ -9,34 +9,34 @@ import {
 const FAQ = () => {
   const faqs = [
     {
-      question: 'How is the price for my device determined?',
+      question: 'Cum este determinat prețul pentru dispozitivul meu?',
       answer:
-        'Our pricing algorithm considers the device model, storage capacity, condition, and current market demand. We update prices daily to ensure you get a fair and competitive offer.',
+        'Algoritmul nostru de prețuri ia în considerare modelul dispozitivului, capacitatea de stocare, starea și cererea curentă pe piață. Actualizăm prețurile zilnic pentru a ne asigura că primești o ofertă corectă și competitivă.',
     },
     {
-      question: 'Is shipping really free?',
+      question: 'Livrarea este chiar gratuită?',
       answer:
-        'Yes! Once you accept our offer, we email you a prepaid shipping label. Just pack your device securely and drop it off at any authorized shipping location.',
+        'Da! După ce accepți oferta noastră, îți trimitem pe email o etichetă de expediere prepaid. Trebuie doar să împachetezi dispozitivul în siguranță și să-l predai la orice locație de curierat autorizată.',
     },
     {
-      question: 'How long does payment take?',
+      question: 'Cât durează să primesc plata?',
       answer:
-        'After we receive and verify your device, payment is typically processed within 1-2 business days. You can choose PayPal, bank transfer, or check.',
+        'După ce primim și verificăm dispozitivul tău, plata este procesată de obicei în 1-2 zile lucrătoare. Poți alege PayPal, transfer bancar sau cec.',
     },
     {
-      question: 'What if my device condition is different than stated?',
+      question: 'Ce se întâmplă dacă starea dispozitivului diferă de cea declarată?',
       answer:
-        "If the condition differs from what was described, we'll send you a revised offer. You can accept the new price or have us return your device free of charge.",
+        'Dacă starea diferă de cea descrisă, îți vom trimite o ofertă revizuită. Poți accepta noul preț sau să-ți returnăm dispozitivul gratuit.',
     },
     {
-      question: 'Do you accept devices with cracked screens?',
+      question: 'Acceptați dispozitive cu ecran crăpat?',
       answer:
-        "Yes! We accept devices in all conditions, including those with cracked screens. Just select 'Poor' condition when getting your quote, and we'll factor that into the price.",
+        'Da! Acceptăm dispozitive în toate stările, inclusiv cele cu ecrane crăpate. Selectează starea "Slabă" când ceri oferta și vom lua asta în considerare la preț.',
     },
     {
-      question: 'Should I factory reset my device before sending?',
+      question: 'Ar trebui să resetez dispozitivul înainte de trimitere?',
       answer:
-        'Yes, please back up your data and factory reset your device before shipping. Also, make sure to disable any activation locks (like Find My iPhone) and remove your SIM card.',
+        'Da, te rugăm să faci backup la date și să resetezi dispozitivul la setările din fabrică înainte de expediere. De asemenea, asigură-te că dezactivezi orice blocări de activare (cum ar fi Find My iPhone) și scoți cartela SIM.',
     },
   ];
 
@@ -51,10 +51,10 @@ const FAQ = () => {
           className="text-center mb-16"
         >
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-foreground mb-4">
-            Frequently Asked Questions
+            Întrebări Frecvente
           </h2>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Got questions? We've got answers
+            Ai întrebări? Avem răspunsuri
           </p>
         </motion.div>
 

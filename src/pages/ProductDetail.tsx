@@ -18,9 +18,9 @@ const conditionColors: Record<string, string> = {
 };
 
 const conditionLabels: Record<string, string> = {
-  new: 'Brand New',
-  'like-new': 'Like New',
-  used: 'Used - Good Condition',
+  new: 'Nou',
+  'like-new': 'Ca Nou',
+  used: 'Folosit - Stare Bună',
 };
 
 const ProductDetail = () => {
@@ -34,7 +34,7 @@ const ProductDetail = () => {
   const handleAddToCart = () => {
     if (!product) return;
     addToCart(product);
-    toast.success(`${product.name} added to cart!`);
+    toast.success(`${product.name} adăugat în coș!`);
   };
 
   if (isLoading) {
@@ -60,10 +60,10 @@ const ProductDetail = () => {
         <main className="pt-24 pb-16">
           <div className="container mx-auto px-4 text-center">
             <Package className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
-            <h1 className="text-2xl font-bold text-foreground mb-2">Product Not Found</h1>
-            <p className="text-muted-foreground mb-6">The product you're looking for doesn't exist or has been removed.</p>
+            <h1 className="text-2xl font-bold text-foreground mb-2">Produs Negăsit</h1>
+            <p className="text-muted-foreground mb-6">Produsul pe care îl cauți nu există sau a fost eliminat.</p>
             <Button variant="hero" onClick={() => navigate('/products')}>
-              Browse Products
+              Răsfoiește Produsele
             </Button>
           </div>
         </main>
@@ -85,7 +85,7 @@ const ProductDetail = () => {
             className="mb-6"
           >
             <ArrowLeft className="w-4 h-4 mr-2" />
-            Back
+            Înapoi
           </Button>
 
           <div className="grid lg:grid-cols-2 gap-8 lg:gap-12">
@@ -112,7 +112,7 @@ const ProductDetail = () => {
                 <Badge variant="secondary">{product.category}</Badge>
                 <Badge variant="secondary">{product.brand}</Badge>
                 <Badge className={conditionColors[product.condition] || 'bg-secondary text-secondary-foreground'}>
-                  {product.condition}
+                  {conditionLabels[product.condition] || product.condition}
                 </Badge>
               </div>
 
@@ -131,27 +131,27 @@ const ProductDetail = () => {
               {/* Specs */}
               <div className="grid grid-cols-2 gap-4 py-4 border-y border-border">
                 <div>
-                  <p className="text-sm text-muted-foreground">Brand</p>
+                  <p className="text-sm text-muted-foreground">Marcă</p>
                   <p className="font-medium text-foreground">{product.brand}</p>
                 </div>
                 <div>
-                  <p className="text-sm text-muted-foreground">Condition</p>
+                  <p className="text-sm text-muted-foreground">Stare</p>
                   <p className="font-medium text-foreground">{conditionLabels[product.condition] || product.condition}</p>
                 </div>
                 {product.storage && (
                   <div>
-                    <p className="text-sm text-muted-foreground">Storage</p>
+                    <p className="text-sm text-muted-foreground">Stocare</p>
                     <p className="font-medium text-foreground">{product.storage}</p>
                   </div>
                 )}
                 {product.color && (
                   <div>
-                    <p className="text-sm text-muted-foreground">Color</p>
+                    <p className="text-sm text-muted-foreground">Culoare</p>
                     <p className="font-medium text-foreground">{product.color}</p>
                   </div>
                 )}
                 <div>
-                  <p className="text-sm text-muted-foreground">Category</p>
+                  <p className="text-sm text-muted-foreground">Categorie</p>
                   <p className="font-medium text-foreground">{product.category}</p>
                 </div>
               </div>
@@ -159,7 +159,7 @@ const ProductDetail = () => {
               {/* Description */}
               {product.description && (
                 <div>
-                  <h3 className="font-semibold text-foreground mb-2">Description</h3>
+                  <h3 className="font-semibold text-foreground mb-2">Descriere</h3>
                   <p className="text-muted-foreground leading-relaxed">
                     {product.description}
                   </p>
@@ -176,12 +176,12 @@ const ProductDetail = () => {
                 {isInCart ? (
                   <>
                     <Check className="w-5 h-5 mr-2" />
-                    In Cart
+                    În Coș
                   </>
                 ) : (
                   <>
                     <ShoppingCart className="w-5 h-5 mr-2" />
-                    Add to Cart
+                    Adaugă în Coș
                   </>
                 )}
               </Button>

@@ -12,6 +12,12 @@ interface ProductFiltersProps {
   availableConditions: string[];
 }
 
+const conditionLabels: Record<string, string> = {
+  new: 'Nou',
+  'like-new': 'Ca Nou',
+  used: 'Folosit',
+};
+
 const ProductFilters = ({
   filters,
   onFiltersChange,
@@ -47,7 +53,7 @@ const ProductFilters = ({
           {/* Price Range */}
           <div>
             <Label className="text-sm font-medium mb-4 block">
-              Price Range: {formatPrice(filters.priceMin)} - {formatPrice(filters.priceMax)}
+              Interval Preț: {formatPrice(filters.priceMin)} - {formatPrice(filters.priceMax)}
             </Label>
             <Slider
               min={0}
@@ -59,13 +65,13 @@ const ProductFilters = ({
             />
             <div className="flex justify-between text-xs text-muted-foreground mt-1">
               <span>0 MDL</span>
-              <span>10,000 MDL</span>
+              <span>10.000 MDL</span>
             </div>
           </div>
 
           {/* Brands */}
           <div>
-            <Label className="text-sm font-medium mb-4 block">Brands</Label>
+            <Label className="text-sm font-medium mb-4 block">Mărci</Label>
             <div className="space-y-2 max-h-40 overflow-y-auto">
               {availableBrands.map((brand) => (
                 <div key={brand} className="flex items-center space-x-2">
@@ -83,14 +89,14 @@ const ProductFilters = ({
                 </div>
               ))}
               {availableBrands.length === 0 && (
-                <p className="text-sm text-muted-foreground">No brands available</p>
+                <p className="text-sm text-muted-foreground">Nu sunt mărci disponibile</p>
               )}
             </div>
           </div>
 
           {/* Conditions */}
           <div>
-            <Label className="text-sm font-medium mb-4 block">Condition</Label>
+            <Label className="text-sm font-medium mb-4 block">Stare</Label>
             <div className="space-y-2">
               {availableConditions.map((condition) => (
                 <div key={condition} className="flex items-center space-x-2">
@@ -103,12 +109,12 @@ const ProductFilters = ({
                     htmlFor={`condition-${condition}`}
                     className="text-sm font-normal cursor-pointer capitalize"
                   >
-                    {condition}
+                    {conditionLabels[condition] || condition}
                   </Label>
                 </div>
               ))}
               {availableConditions.length === 0 && (
-                <p className="text-sm text-muted-foreground">No conditions available</p>
+                <p className="text-sm text-muted-foreground">Nu sunt stări disponibile</p>
               )}
             </div>
           </div>

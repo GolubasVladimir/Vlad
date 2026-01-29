@@ -4,9 +4,9 @@ import { Button } from '@/components/ui/button';
 
 const Hero = () => {
   const features = [
-    { icon: Zap, text: 'Instant Quote' },
-    { icon: Shield, text: 'Free Shipping' },
-    { icon: Banknote, text: 'Fast Payment' },
+    { icon: Zap, text: 'Ofertă Instantă' },
+    { icon: Shield, text: 'Livrare Gratuită' },
+    { icon: Banknote, text: 'Plată Rapidă' },
   ];
 
   return (
@@ -28,7 +28,7 @@ const Hero = () => {
           >
             <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
             <span className="text-sm font-medium text-primary">
-              Trusted by 100,000+ sellers
+              Ales de peste 100.000 de vânzători
             </span>
           </motion.div>
 
@@ -39,8 +39,8 @@ const Hero = () => {
             transition={{ duration: 0.5, delay: 0.1 }}
             className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-foreground leading-tight mb-6"
           >
-            Turn Your Old Tech Into{' '}
-            <span className="text-gradient">Instant Cash</span>
+            Transformă Vechea Ta Tehnologie în{' '}
+            <span className="text-gradient">Bani Cash</span>
           </motion.h1>
 
           {/* Subtitle */}
@@ -50,8 +50,8 @@ const Hero = () => {
             transition={{ duration: 0.5, delay: 0.2 }}
             className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto mb-10"
           >
-            Sell your used smartphones, tablets, and laptops in minutes. Get the
-            best price, free shipping, and fast payment guaranteed.
+            Vinde-ți smartphone-urile, tabletele și laptopurile folosite în câteva minute. 
+            Primești cel mai bun preț, livrare gratuită și plată rapidă garantată.
           </motion.p>
 
           {/* CTA Buttons */}
@@ -62,11 +62,11 @@ const Hero = () => {
             className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-12"
           >
             <Button variant="hero" size="xl" className="group">
-              Sell My Device
+              Vinde Dispozitivul
               <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
             </Button>
             <Button variant="hero-outline" size="xl">
-              See How It Works
+              Vezi Cum Funcționează
             </Button>
           </motion.div>
 

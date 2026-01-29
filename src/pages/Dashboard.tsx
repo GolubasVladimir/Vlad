@@ -17,12 +17,12 @@ import type { Enums } from '@/integrations/supabase/types';
 type OrderStatus = Enums<'order_status'>;
 
 const statusConfig: Record<OrderStatus, { icon: typeof Clock; color: string; bg: string; label: string }> = {
-  pending: { icon: Clock, color: 'text-amber-600', bg: 'bg-amber-100', label: 'Pending' },
-  shipped: { icon: Truck, color: 'text-blue-600', bg: 'bg-blue-100', label: 'Shipped' },
-  received: { icon: Package, color: 'text-purple-600', bg: 'bg-purple-100', label: 'Received' },
-  verified: { icon: Search, color: 'text-cyan-600', bg: 'bg-cyan-100', label: 'Verified' },
-  paid: { icon: CheckCircle, color: 'text-primary', bg: 'bg-primary/10', label: 'Paid' },
-  cancelled: { icon: Clock, color: 'text-destructive', bg: 'bg-destructive/10', label: 'Cancelled' },
+  pending: { icon: Clock, color: 'text-amber-600', bg: 'bg-amber-100', label: 'În Așteptare' },
+  shipped: { icon: Truck, color: 'text-blue-600', bg: 'bg-blue-100', label: 'Expediat' },
+  received: { icon: Package, color: 'text-purple-600', bg: 'bg-purple-100', label: 'Primit' },
+  verified: { icon: Search, color: 'text-cyan-600', bg: 'bg-cyan-100', label: 'Verificat' },
+  paid: { icon: CheckCircle, color: 'text-primary', bg: 'bg-primary/10', label: 'Plătit' },
+  cancelled: { icon: Clock, color: 'text-destructive', bg: 'bg-destructive/10', label: 'Anulat' },
 };
 
 const Dashboard = () => {
@@ -64,8 +64,8 @@ const Dashboard = () => {
           {/* Header */}
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8">
             <div>
-              <h1 className="text-3xl font-bold text-foreground mb-2">My Dashboard</h1>
-              <p className="text-muted-foreground">Track your orders and activity</p>
+              <h1 className="text-3xl font-bold text-foreground mb-2">Panoul Meu</h1>
+              <p className="text-muted-foreground">Urmărește comenzile și activitatea ta</p>
             </div>
             <div className="flex flex-wrap gap-3">
               {isAdmin && (
@@ -76,15 +76,15 @@ const Dashboard = () => {
               )}
               <Button variant="outline" onClick={() => navigate('/settings')}>
                 <Settings className="w-4 h-4 mr-2" />
-                Settings
+                Setări
               </Button>
               <Button variant="hero" onClick={() => navigate('/')}>
                 <Plus className="w-4 h-4 mr-2" />
-                Sell Device
+                Vinde Dispozitiv
               </Button>
               <Button variant="ghost" onClick={signOut}>
                 <LogOut className="w-4 h-4 mr-2" />
-                Sign Out
+                Deconectare
               </Button>
             </div>
           </div>
@@ -101,7 +101,7 @@ const Dashboard = () => {
                   <DollarSign className="w-6 h-6 text-primary" />
                 </div>
                 <div>
-                  <p className="text-sm text-muted-foreground">Total Earnings</p>
+                  <p className="text-sm text-muted-foreground">Total Câștiguri</p>
                   <p className="text-2xl font-bold text-foreground">{formatPrice(totalEarnings)}</p>
                 </div>
               </div>
@@ -118,7 +118,7 @@ const Dashboard = () => {
                   <Package className="w-6 h-6 text-foreground" />
                 </div>
                 <div>
-                  <p className="text-sm text-muted-foreground">Sell Orders</p>
+                  <p className="text-sm text-muted-foreground">Comenzi Vânzare</p>
                   <p className="text-2xl font-bold text-foreground">{orders.length}</p>
                 </div>
               </div>
@@ -135,7 +135,7 @@ const Dashboard = () => {
                   <Clock className="w-6 h-6 text-foreground" />
                 </div>
                 <div>
-                  <p className="text-sm text-muted-foreground">In Progress</p>
+                  <p className="text-sm text-muted-foreground">În Procesare</p>
                   <p className="text-2xl font-bold text-foreground">{pendingOrders.length}</p>
                 </div>
               </div>
@@ -152,7 +152,7 @@ const Dashboard = () => {
                   <ShoppingBag className="w-6 h-6 text-blue-600 dark:text-blue-400" />
                 </div>
                 <div>
-                  <p className="text-sm text-muted-foreground">Total Spent</p>
+                  <p className="text-sm text-muted-foreground">Total Cheltuit</p>
                   <p className="text-2xl font-bold text-foreground">{formatPrice(totalSpent)}</p>
                 </div>
               </div>
@@ -164,11 +164,11 @@ const Dashboard = () => {
             <TabsList className="bg-muted/50">
               <TabsTrigger value="sell" className="flex items-center gap-2">
                 <Package className="w-4 h-4" />
-                Sell Orders
+                Comenzi Vânzare
               </TabsTrigger>
               <TabsTrigger value="purchase" className="flex items-center gap-2">
                 <ShoppingBag className="w-4 h-4" />
-                Purchase History
+                Istoric Achiziții
               </TabsTrigger>
             </TabsList>
 
@@ -176,7 +176,7 @@ const Dashboard = () => {
               {/* Sell Orders List */}
               <div className="bg-card rounded-2xl border border-border/50 shadow-card overflow-hidden">
                 <div className="px-6 py-4 border-b border-border/50">
-                  <h2 className="text-lg font-semibold text-foreground">Recent Sell Orders</h2>
+                  <h2 className="text-lg font-semibold text-foreground">Comenzi Recente de Vânzare</h2>
                 </div>
 
                 {isLoading ? (
@@ -186,10 +186,10 @@ const Dashboard = () => {
                 ) : orders.length === 0 ? (
                   <div className="p-12 text-center">
                     <Package className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-                    <h3 className="text-lg font-medium text-foreground mb-2">No sell orders yet</h3>
-                    <p className="text-muted-foreground mb-6">Start selling your devices to see them here</p>
+                    <h3 className="text-lg font-medium text-foreground mb-2">Nu ai comenzi de vânzare</h3>
+                    <p className="text-muted-foreground mb-6">Începe să vinzi dispozitivele pentru a le vedea aici</p>
                     <Button variant="hero" onClick={() => navigate('/')}>
-                      Sell Your First Device
+                      Vinde Primul Dispozitiv
                     </Button>
                   </div>
                 ) : (
@@ -216,7 +216,7 @@ const Dashboard = () => {
                                 </h3>
                                 <p className="text-sm text-muted-foreground">
                                   {order.storage && `${order.storage} • `}
-                                  {order.condition} condition
+                                  stare {order.condition}
                                 </p>
                               </div>
                             </div>
@@ -226,7 +226,7 @@ const Dashboard = () => {
                                   {formatPrice(order.quoted_price)}
                                 </p>
                                 <p className="text-sm text-muted-foreground">
-                                  {new Date(order.created_at).toLocaleDateString()}
+                                  {new Date(order.created_at).toLocaleDateString('ro-RO')}
                                 </p>
                               </div>
                               <span className={`px-3 py-1 rounded-full text-sm font-medium ${status.bg} ${status.color}`}>

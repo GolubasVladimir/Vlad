@@ -24,7 +24,7 @@ const CartDrawer = () => {
 
   const handleCheckout = async () => {
     if (items.length === 0) {
-      toast.error('Your cart is empty');
+      toast.error('Coșul tău este gol');
       return;
     }
 
@@ -52,11 +52,11 @@ const CartDrawer = () => {
         // Open Stripe Checkout in new tab
         window.open(data.url, '_blank');
       } else {
-        throw new Error('No checkout URL returned');
+        throw new Error('Nu s-a primit URL-ul de checkout');
       }
     } catch (error: unknown) {
       console.error('Checkout error:', error);
-      toast.error(error instanceof Error ? error.message : 'Failed to start checkout');
+      toast.error(error instanceof Error ? error.message : 'Eroare la inițierea plății');
     } finally {
       setIsLoading(false);
     }
@@ -81,7 +81,7 @@ const CartDrawer = () => {
         <SheetHeader>
           <SheetTitle className="flex items-center gap-2">
             <ShoppingCart className="w-5 h-5" />
-            Shopping Cart ({totalItems})
+            Coș de Cumpărături ({totalItems})
           </SheetTitle>
         </SheetHeader>
 
@@ -89,8 +89,8 @@ const CartDrawer = () => {
           {items.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-full text-center">
               <Package className="w-16 h-16 text-muted-foreground mb-4" />
-              <h3 className="text-lg font-medium text-foreground mb-2">Your cart is empty</h3>
-              <p className="text-muted-foreground">Browse products and add items to your cart</p>
+              <h3 className="text-lg font-medium text-foreground mb-2">Coșul tău este gol</h3>
+              <p className="text-muted-foreground">Răsfoiește produsele și adaugă articole în coș</p>
             </div>
           ) : (
             <div className="space-y-4">
@@ -158,7 +158,7 @@ const CartDrawer = () => {
             </div>
             <div className="flex gap-3 w-full">
               <Button variant="outline" className="flex-1" onClick={clearCart}>
-                Clear Cart
+                Golește Coșul
               </Button>
               <Button
                 variant="hero"
@@ -169,10 +169,10 @@ const CartDrawer = () => {
                 {isLoading ? (
                   <>
                     <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    Processing...
+                    Se procesează...
                   </>
                 ) : (
-                  'Checkout'
+                  'Finalizează Comanda'
                 )}
               </Button>
             </div>

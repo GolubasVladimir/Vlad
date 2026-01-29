@@ -3,21 +3,21 @@ import { Smartphone, Mail, Phone, MapPin } from 'lucide-react';
 const Footer = () => {
   const links = {
     company: [
-      { label: 'About Us', href: '#' },
-      { label: 'Careers', href: '#' },
-      { label: 'Press', href: '#' },
+      { label: 'Despre Noi', href: '#' },
+      { label: 'Cariere', href: '#' },
+      { label: 'Presă', href: '#' },
       { label: 'Blog', href: '#' },
     ],
     support: [
-      { label: 'Help Center', href: '#' },
-      { label: 'Contact Us', href: '#' },
-      { label: 'Shipping Info', href: '#' },
-      { label: 'Track Order', href: '#' },
+      { label: 'Centru de Ajutor', href: '#' },
+      { label: 'Contactează-ne', href: '#' },
+      { label: 'Info Livrare', href: '#' },
+      { label: 'Urmărește Comanda', href: '#' },
     ],
     legal: [
-      { label: 'Privacy Policy', href: '#' },
-      { label: 'Terms of Service', href: '#' },
-      { label: 'Cookie Policy', href: '#' },
+      { label: 'Politica de Confidențialitate', href: '#' },
+      { label: 'Termeni și Condiții', href: '#' },
+      { label: 'Politica Cookie', href: '#' },
     ],
   };
 
@@ -36,34 +36,34 @@ const Footer = () => {
               </span>
             </a>
             <p className="text-muted-foreground mb-6 max-w-sm">
-              The easiest way to sell your used electronics. Get instant quotes,
-              free shipping, and fast payment.
+              Cel mai simplu mod de a vinde electronicele folosite. Primești oferte instant,
+              livrare gratuită și plată rapidă.
             </p>
             <div className="space-y-3">
               <a
-                href="mailto:hello@techflip.com"
+                href="mailto:contact@techflip.md"
                 className="flex items-center gap-3 text-muted-foreground hover:text-primary transition-colors"
               >
                 <Mail className="w-5 h-5" />
-                hello@techflip.com
+                contact@techflip.md
               </a>
               <a
-                href="tel:+1234567890"
+                href="tel:+37360123456"
                 className="flex items-center gap-3 text-muted-foreground hover:text-primary transition-colors"
               >
                 <Phone className="w-5 h-5" />
-                +1 (234) 567-890
+                +373 60 123 456
               </a>
               <p className="flex items-center gap-3 text-muted-foreground">
                 <MapPin className="w-5 h-5" />
-                San Francisco, CA
+                Chișinău, Moldova
               </p>
             </div>
           </div>
 
           {/* Company Links */}
           <div>
-            <h4 className="font-semibold mb-4">Company</h4>
+            <h4 className="font-semibold mb-4">Companie</h4>
             <ul className="space-y-3">
               {links.company.map((link) => (
                 <li key={link.label}>
@@ -80,7 +80,7 @@ const Footer = () => {
 
           {/* Support Links */}
           <div>
-            <h4 className="font-semibold mb-4">Support</h4>
+            <h4 className="font-semibold mb-4">Suport</h4>
             <ul className="space-y-3">
               {links.support.map((link) => (
                 <li key={link.label}>
@@ -117,10 +117,10 @@ const Footer = () => {
         <div className="mt-16 pt-8 border-t border-muted-foreground/20">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
             <p className="text-muted-foreground text-sm">
-              © 2024 TechFlip. All rights reserved.
+              © 2024 TechFlip. Toate drepturile rezervate.
             </p>
             <div className="flex items-center gap-6">
-              {['🔒 Secure', '✓ Verified', '⚡ Fast'].map((badge, index) => (
+              {['🔒 Securizat', '✓ Verificat', '⚡ Rapid'].map((badge, index) => (
                 <span
                   key={index}
                   className="text-sm text-muted-foreground flex items-center gap-1"

@@ -37,6 +37,16 @@ interface DeviceSelectorProps {
   onAuthRequired: () => void;
 }
 
+const categoryLabels: Record<string, string> = {
+  'Smartphones': 'Telefoane',
+  'Tablets': 'Tablete',
+  'Laptops': 'Laptopuri',
+  'Gaming Consoles': 'Console de Jocuri',
+  'Headphones': 'Căști',
+  'Cameras': 'Camere',
+  'Smartwatches': 'Ceasuri Inteligente',
+};
+
 const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
   const [step, setStep] = useState<Step>('category');
   const [selection, setSelection] = useState<Selection>({});
@@ -128,7 +138,7 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
   const validatePhoneNumber = (phone: string): boolean => {
     const cleaned = phone.replace(/\D/g, '');
     if (cleaned.length < 10) {
-      setPhoneError('Please enter a valid phone number (at least 10 digits)');
+      setPhoneError('Te rugăm să introduci un număr de telefon valid (minim 10 cifre)');
       return false;
     }
     setPhoneError('');
@@ -147,13 +157,13 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
 
     // Validate photo is uploaded
     if (devicePhotos.length === 0) {
-      setPhotoError('Please upload at least one photo of your device');
+      setPhotoError('Te rugăm să încarci cel puțin o fotografie a dispozitivului');
       return;
     }
     setPhotoError('');
 
     if (!phoneNumber.trim()) {
-      setPhoneError('Phone number is required');
+      setPhoneError('Numărul de telefon este obligatoriu');
       return;
     }
 
@@ -172,10 +182,10 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
         images: devicePhotos,
         sellerPhone: phoneNumber.trim(),
       });
-      toast.success('Offer submitted! Check your dashboard for next steps.');
+      toast.success('Ofertă trimisă! Verifică panoul de control pentru pașii următori.');
       navigate('/dashboard');
     } catch (error: any) {
-      toast.error(error.message || 'Failed to submit offer');
+      toast.error(error.message || 'Eroare la trimiterea ofertei');
     }
   };
 
@@ -190,12 +200,12 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
       : 0;
 
   const stepTitles: Record<Step, string> = {
-    category: 'Select Category',
-    brand: 'Select Your Brand',
-    model: 'Choose Your Model',
-    storage: 'Select Storage',
-    condition: 'Device Condition',
-    offer: 'Your Offer',
+    category: 'Selectează Categoria',
+    brand: 'Selectează Marca',
+    model: 'Alege Modelul',
+    storage: 'Selectează Stocare',
+    condition: 'Starea Dispozitivului',
+    offer: 'Oferta Ta',
   };
 
   const totalSteps = selection.category?.hasStorage ? 6 : 5;
@@ -215,10 +225,10 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
           className="text-center mb-12"
         >
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-foreground mb-4">
-            Get Your Instant Quote
+            Primește Oferta Instantă
           </h2>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Select your device details to see how much you can get
+            Selectează detaliile dispozitivului pentru a vedea cât poți primi
           </p>
         </motion.div>
 
@@ -234,7 +244,7 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
             <div className="px-8 pt-8">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-sm font-medium text-muted-foreground">
-                  Step {progress} of {totalSteps}
+                  Pasul {progress} din {totalSteps}
                 </span>
                 <span className="text-sm font-medium text-primary">
                   {Math.round((progress / totalSteps) * 100)}%
@@ -289,7 +299,7 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
                           {category.icon}
                         </span>
                         <span className="font-medium text-foreground text-sm text-center">
-                          {category.name}
+                          {categoryLabels[category.name] || category.name}
                         </span>
                       </button>
                     ))}
@@ -334,7 +344,7 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
                     {/* Minimum supported model notice */}
                     {selection.brand.minSupportedModel && (
                       <div className="p-3 rounded-lg bg-primary/5 border border-primary/20 text-sm">
-                        <span className="font-medium text-primary">Supported models: </span>
+                        <span className="font-medium text-primary">Modele suportate: </span>
                         <span className="text-foreground">{selection.brand.minSupportedModel}</span>
                       </div>
                     )}
@@ -362,11 +372,11 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
                             </span>
                             {supported ? (
                               <span className="block text-sm text-muted-foreground mt-1">
-                                Up to {formatPrice(model.basePrice)}
+                                Până la {formatPrice(model.basePrice)}
                               </span>
                             ) : (
                               <span className="block text-xs text-destructive/80 mt-1">
-                                {model.unsupportedMessage || 'Not supported'}
+                                {model.unsupportedMessage || 'Nu este suportat'}
                               </span>
                             )}
                           </button>
@@ -449,7 +459,7 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
                       <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 mb-6">
                         <Sparkles className="w-4 h-4 text-primary" />
                         <span className="text-sm font-medium text-primary">
-                          Your Quote is Ready!
+                          Oferta Ta Este Gata!
                         </span>
                       </div>
 
@@ -473,7 +483,7 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
                           {formatPrice(calculatedPrice)}
                         </motion.div>
                         <p className="text-muted-foreground">
-                          Estimated value for your device
+                          Valoarea estimată pentru dispozitivul tău
                         </p>
                       </div>
                     </div>
@@ -492,7 +502,7 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
                           <p className="text-sm text-destructive mt-2">{photoError}</p>
                         )}
                         <p className="text-xs text-muted-foreground mt-2">
-                          <span className="text-destructive">*</span> At least one photo is required
+                          <span className="text-destructive">*</span> Cel puțin o fotografie este obligatorie
                         </p>
                       </div>
                     )}
@@ -502,12 +512,12 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
                       <div className="bg-muted/30 rounded-xl p-4 border border-border/50 space-y-2">
                         <Label htmlFor="phone" className="flex items-center gap-2 text-foreground font-medium">
                           <Phone className="w-4 h-4" />
-                          Phone Number <span className="text-destructive">*</span>
+                          Număr de Telefon <span className="text-destructive">*</span>
                         </Label>
                         <Input
                           id="phone"
                           type="tel"
-                          placeholder="Enter your phone number"
+                          placeholder="Introduceți numărul de telefon"
                           value={phoneNumber}
                           onChange={(e) => {
                             setPhoneNumber(e.target.value);
@@ -519,7 +529,7 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
                           <p className="text-sm text-destructive">{phoneError}</p>
                         )}
                         <p className="text-xs text-muted-foreground">
-                          We'll use this to contact you for verification and logistics
+                          Îl vom folosi pentru a te contacta pentru verificare și logistică
                         </p>
                       </div>
                     )}
@@ -535,12 +545,12 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
                         {user ? (
                           <>
                             <Check className="w-5 h-5" />
-                            Accept Offer
+                            Acceptă Oferta
                           </>
                         ) : (
                           <>
                             <LogIn className="w-5 h-5" />
-                            Sign In to Accept
+                            Autentifică-te pentru a Accepta
                           </>
                         )}
                       </Button>
@@ -549,7 +559,7 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
                         size="lg"
                         onClick={handleStartOver}
                       >
-                        Try Another Device
+                        Încearcă Alt Dispozitiv
                       </Button>
                     </div>
                   </motion.div>

@@ -5,26 +5,26 @@ const HowItWorks = () => {
   const steps = [
     {
       icon: Smartphone,
-      title: 'Select Your Device',
-      description: 'Tell us about your device brand, model, storage, and condition.',
+      title: 'Selectează Dispozitivul',
+      description: 'Spune-ne despre marca, modelul, capacitatea și starea dispozitivului tău.',
       color: 'from-blue-500 to-cyan-500',
     },
     {
       icon: DollarSign,
-      title: 'Get Instant Quote',
-      description: 'Receive a fair, competitive offer in seconds. No haggling required.',
+      title: 'Primește Oferta Instant',
+      description: 'Primești o ofertă corectă și competitivă în câteva secunde. Fără negocieri.',
       color: 'from-emerald-500 to-teal-500',
     },
     {
       icon: Truck,
-      title: 'Ship for Free',
-      description: 'We send you a prepaid shipping label. Just pack and drop off.',
+      title: 'Livrare Gratuită',
+      description: 'Îți trimitem o etichetă de expediere prepaid. Doar împachetează și predă coletul.',
       color: 'from-violet-500 to-purple-500',
     },
     {
       icon: CreditCard,
-      title: 'Get Paid Fast',
-      description: 'Once verified, receive payment within 1-2 business days.',
+      title: 'Primești Banii Rapid',
+      description: 'După verificare, primești plata în 1-2 zile lucrătoare.',
       color: 'from-orange-500 to-amber-500',
     },
   ];
@@ -40,10 +40,10 @@ const HowItWorks = () => {
           className="text-center mb-16"
         >
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-foreground mb-4">
-            How It Works
+            Cum Funcționează
           </h2>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Selling your device is as easy as 1-2-3-4. No complicated process, no hidden fees.
+            Vânzarea dispozitivului tău este ușoară ca 1-2-3-4. Fără procese complicate, fără taxe ascunse.
           </p>
         </motion.div>
 

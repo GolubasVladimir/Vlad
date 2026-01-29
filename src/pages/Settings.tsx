@@ -52,9 +52,9 @@ const Settings = () => {
         full_name: fullName,
         phone: phone || null,
       });
-      toast.success('Profile updated successfully!');
+      toast.success('Profil actualizat cu succes!');
     } catch (error: any) {
-      toast.error(error.message || 'Failed to update profile');
+      toast.error(error.message || 'Eroare la actualizarea profilului');
     }
   };
 
@@ -66,9 +66,9 @@ const Settings = () => {
         bank_name: paymentMethod === 'bank' ? bankName : null,
         bank_account_last4: paymentMethod === 'bank' ? bankAccountLast4 : null,
       });
-      toast.success('Payout preferences saved!');
+      toast.success('Preferințe de plată salvate!');
     } catch (error: any) {
-      toast.error(error.message || 'Failed to save payout preferences');
+      toast.error(error.message || 'Eroare la salvarea preferințelor de plată');
     }
   };
 
@@ -91,8 +91,8 @@ const Settings = () => {
               <ArrowLeft className="w-5 h-5" />
             </Button>
             <div>
-              <h1 className="text-3xl font-bold text-foreground">Settings</h1>
-              <p className="text-muted-foreground">Manage your profile and payout preferences</p>
+              <h1 className="text-3xl font-bold text-foreground">Setări</h1>
+              <p className="text-muted-foreground">Gestionează profilul și preferințele de plată</p>
             </div>
           </div>
 
@@ -106,7 +106,7 @@ const Settings = () => {
               <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
                 <User className="w-5 h-5 text-primary" />
               </div>
-              <h2 className="text-xl font-semibold text-foreground">Profile Information</h2>
+              <h2 className="text-xl font-semibold text-foreground">Informații Profil</h2>
             </div>
 
             <div className="space-y-4">
@@ -122,17 +122,17 @@ const Settings = () => {
                     disabled
                   />
                 </div>
-                <p className="text-xs text-muted-foreground">Email cannot be changed</p>
+                <p className="text-xs text-muted-foreground">Email-ul nu poate fi schimbat</p>
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="fullName">Full Name</Label>
+                <Label htmlFor="fullName">Nume Complet</Label>
                 <div className="relative">
                   <User className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
                   <Input
                     id="fullName"
                     type="text"
-                    placeholder="John Doe"
+                    placeholder="Ion Popescu"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     className="pl-10"
@@ -141,13 +141,13 @@ const Settings = () => {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="phone">Phone Number</Label>
+                <Label htmlFor="phone">Număr de Telefon</Label>
                 <div className="relative">
                   <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
                   <Input
                     id="phone"
                     type="tel"
-                    placeholder="+1 (555) 000-0000"
+                    placeholder="+373 60 123 456"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     className="pl-10"
@@ -157,7 +157,7 @@ const Settings = () => {
 
               <Button onClick={handleSaveProfile} disabled={isUpdating} className="w-full sm:w-auto">
                 {isUpdating ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
-                Save Profile
+                Salvează Profilul
               </Button>
             </div>
           </motion.div>
@@ -173,12 +173,12 @@ const Settings = () => {
               <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
                 <DollarSign className="w-5 h-5 text-primary" />
               </div>
-              <h2 className="text-xl font-semibold text-foreground">Payout Preferences</h2>
+              <h2 className="text-xl font-semibold text-foreground">Preferințe Plată</h2>
             </div>
 
             <div className="space-y-6">
               <div className="space-y-3">
-                <Label>Payment Method</Label>
+                <Label>Metodă de Plată</Label>
                 <RadioGroup
                   value={paymentMethod}
                   onValueChange={(value) => setPaymentMethod(value as 'paypal' | 'bank')}
@@ -210,7 +210,7 @@ const Settings = () => {
                     <RadioGroupItem value="bank" id="bank" />
                     <div className="flex items-center gap-2">
                       <Building className="w-5 h-5 text-primary" />
-                      <span className="font-medium">Bank Transfer</span>
+                      <span className="font-medium">Transfer Bancar</span>
                     </div>
                     {paymentMethod === 'bank' && (
                       <Check className="w-4 h-4 text-primary ml-auto" />
@@ -226,13 +226,13 @@ const Settings = () => {
                   exit={{ opacity: 0, height: 0 }}
                   className="space-y-2"
                 >
-                  <Label htmlFor="paypalEmail">PayPal Email</Label>
+                  <Label htmlFor="paypalEmail">Email PayPal</Label>
                   <div className="relative">
                     <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
                     <Input
                       id="paypalEmail"
                       type="email"
-                      placeholder="your@paypal.com"
+                      placeholder="adresa@paypal.com"
                       value={paypalEmail}
                       onChange={(e) => setPaypalEmail(e.target.value)}
                       className="pl-10"
@@ -249,13 +249,13 @@ const Settings = () => {
                   className="space-y-4"
                 >
                   <div className="space-y-2">
-                    <Label htmlFor="bankName">Bank Name</Label>
+                    <Label htmlFor="bankName">Numele Băncii</Label>
                     <div className="relative">
                       <Building className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
                       <Input
                         id="bankName"
                         type="text"
-                        placeholder="Chase, Bank of America, etc."
+                        placeholder="Moldova Agroindbank, Victoriabank, etc."
                         value={bankName}
                         onChange={(e) => setBankName(e.target.value)}
                         className="pl-10"
@@ -263,7 +263,7 @@ const Settings = () => {
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="bankAccount">Account Number (last 4 digits)</Label>
+                    <Label htmlFor="bankAccount">Număr Cont (ultimele 4 cifre)</Label>
                     <Input
                       id="bankAccount"
                       type="text"
@@ -273,7 +273,7 @@ const Settings = () => {
                       onChange={(e) => setBankAccountLast4(e.target.value.replace(/\D/g, ''))}
                     />
                     <p className="text-xs text-muted-foreground">
-                      For security, we only store the last 4 digits. Full details will be collected during payout.
+                      Din motive de securitate, stocăm doar ultimele 4 cifre. Detaliile complete vor fi colectate la momentul plății.
                     </p>
                   </div>
                 </motion.div>
@@ -281,7 +281,7 @@ const Settings = () => {
 
               <Button onClick={handleSavePayout} disabled={isUpdating} className="w-full sm:w-auto">
                 {isUpdating ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
-                Save Payout Preferences
+                Salvează Preferințele de Plată
               </Button>
             </div>
           </motion.div>

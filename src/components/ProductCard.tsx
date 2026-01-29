@@ -21,6 +21,12 @@ const conditionColors: Record<string, string> = {
   used: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400',
 };
 
+const conditionLabels: Record<string, string> = {
+  new: 'Nou',
+  'like-new': 'Ca Nou',
+  used: 'Folosit',
+};
+
 const ProductCard = ({ product, index = 0 }: ProductCardProps) => {
   const { addToCart, items } = useCart();
   const isInCart = items.some((item) => item.product.id === product.id);
@@ -37,7 +43,7 @@ const ProductCard = ({ product, index = 0 }: ProductCardProps) => {
     e.preventDefault();
     e.stopPropagation();
     addToCart(product);
-    toast.success(`${product.name} added to cart!`);
+    toast.success(`${product.name} adăugat în coș!`);
   };
 
   const handlePrevImage = (e: React.MouseEvent) => {
@@ -117,7 +123,7 @@ const ProductCard = ({ product, index = 0 }: ProductCardProps) => {
               {product.brand}
             </Badge>
             <Badge className={`text-xs ${conditionColors[product.condition] || 'bg-secondary text-secondary-foreground'}`}>
-              {product.condition}
+              {conditionLabels[product.condition] || product.condition}
             </Badge>
           </div>
 
@@ -147,12 +153,12 @@ const ProductCard = ({ product, index = 0 }: ProductCardProps) => {
               {isInCart ? (
                 <>
                   <Check className="w-4 h-4 mr-2" />
-                  In Cart
+                  În Coș
                 </>
               ) : (
                 <>
                   <ShoppingCart className="w-4 h-4 mr-2" />
-                  Add to Cart
+                  Adaugă
                 </>
               )}
             </Button>

@@ -5,8 +5,9 @@ import {
   Package, Clock, CheckCircle, DollarSign, Truck, Search,
   ArrowLeft, Loader2, Users, ShieldCheck, XCircle, Eye,
   ChevronDown, Mail, Phone, CreditCard, Building, ShoppingBag, ShoppingCart,
-  Image, Check, X
+  Check, X
 } from 'lucide-react';
+import AdminPhotoGallery from '@/components/admin/AdminPhotoGallery';
 import { Button } from '@/components/ui/button';
 import {
   Select,
@@ -240,28 +241,13 @@ const Admin = () => {
                       {filteredOrders.map((order) => {
                         const status = statusConfig[order.status];
                         const StatusIcon = status.icon;
-                        const firstImage = order.images && order.images.length > 0 ? order.images[0] : null;
                         return (
                           <tr key={order.id} className="hover:bg-muted/30 transition-colors">
                             <td className="px-6 py-4">
-                              {firstImage ? (
-                                <div className="relative w-12 h-12 rounded-lg overflow-hidden border border-border">
-                                  <img 
-                                    src={firstImage} 
-                                    alt="Device" 
-                                    className="w-full h-full object-cover"
-                                  />
-                                  {order.images && order.images.length > 1 && (
-                                    <span className="absolute bottom-0 right-0 bg-background/80 text-xs px-1 rounded-tl">
-                                      +{order.images.length - 1}
-                                    </span>
-                                  )}
-                                </div>
-                              ) : (
-                                <div className="w-12 h-12 rounded-lg bg-muted flex items-center justify-center">
-                                  <Image className="w-5 h-5 text-muted-foreground" />
-                                </div>
-                              )}
+                              <AdminPhotoGallery 
+                                imagePaths={order.images || []} 
+                                compact 
+                              />
                             </td>
                             <td className="px-6 py-4">
                               <div>
@@ -366,34 +352,7 @@ const Admin = () => {
           {selectedOrder && (
             <div className="space-y-6 max-h-[70vh] overflow-y-auto">
               {/* Device Photos */}
-              {selectedOrder.images && selectedOrder.images.length > 0 && (
-                <div className="bg-muted/50 rounded-xl p-4">
-                  <h3 className="font-semibold text-foreground mb-3 flex items-center gap-2">
-                    <Image className="w-4 h-4" />
-                    Device Photos ({selectedOrder.images.length})
-                  </h3>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                    {selectedOrder.images.map((img, idx) => (
-                      <a
-                        key={idx}
-                        href={img}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="relative aspect-square rounded-lg overflow-hidden border border-border hover:border-primary transition-colors group"
-                      >
-                        <img
-                          src={img}
-                          alt={`Device photo ${idx + 1}`}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform"
-                        />
-                        <span className="absolute bottom-1 right-1 bg-background/80 text-xs px-2 py-0.5 rounded">
-                          {idx + 1}/{selectedOrder.images!.length}
-                        </span>
-                      </a>
-                    ))}
-                  </div>
-                </div>
-              )}
+              <AdminPhotoGallery imagePaths={selectedOrder.images || []} />
 
               {/* Device Info */}
               <div className="bg-muted/50 rounded-xl p-4">

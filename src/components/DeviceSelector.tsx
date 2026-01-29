@@ -9,6 +9,7 @@ import { useOrders } from '@/hooks/useOrders';
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
 import DevicePhotoUpload from '@/components/DevicePhotoUpload';
+import { formatPrice } from '@/lib/currency';
 import {
   deviceCategories,
   storageOptions,
@@ -361,7 +362,7 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
                             </span>
                             {supported ? (
                               <span className="block text-sm text-muted-foreground mt-1">
-                                Up to ${model.basePrice}
+                                Up to {formatPrice(model.basePrice)}
                               </span>
                             ) : (
                               <span className="block text-xs text-destructive/80 mt-1">
@@ -469,7 +470,7 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
                           transition={{ delay: 0.2, type: 'spring', stiffness: 200 }}
                           className="text-6xl sm:text-7xl font-bold text-gradient mb-2"
                         >
-                          ${calculatedPrice}
+                          {formatPrice(calculatedPrice)}
                         </motion.div>
                         <p className="text-muted-foreground">
                           Estimated value for your device

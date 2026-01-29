@@ -89,16 +89,16 @@ serve(async (req) => {
       customerId = customers.data[0].id;
     }
 
-    // Create line items for Stripe
+    // Create line items for Stripe (MDL currency)
     const lineItems = items.map((item) => ({
       price_data: {
-        currency: "usd",
+        currency: "mdl",
         product_data: {
           name: item.product.name,
           description: item.product.brand,
           images: item.product.image_url ? [item.product.image_url] : [],
         },
-        unit_amount: Math.round(item.product.price * 100), // Convert to cents
+        unit_amount: Math.round(item.product.price * 100), // Convert to bani (MDL cents)
       },
       quantity: item.quantity,
     }));
@@ -116,7 +116,7 @@ serve(async (req) => {
       line_items: lineItems,
       mode: "payment",
       shipping_address_collection: {
-        allowed_countries: ["US", "CA", "GB", "AU"],
+        allowed_countries: ["MD", "RO", "UA"],
       },
       success_url: `${req.headers.get("origin")}/checkout-success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${req.headers.get("origin")}/products`,

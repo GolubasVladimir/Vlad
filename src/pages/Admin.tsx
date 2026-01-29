@@ -4,7 +4,8 @@ import { motion } from 'framer-motion';
 import {
   Package, Clock, CheckCircle, DollarSign, Truck, Search,
   ArrowLeft, Loader2, Users, ShieldCheck, XCircle, Eye,
-  ChevronDown, Mail, Phone, CreditCard, Building, ShoppingBag, ShoppingCart
+  ChevronDown, Mail, Phone, CreditCard, Building, ShoppingBag, ShoppingCart,
+  Image, Check, X
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -225,6 +226,7 @@ const Admin = () => {
                   <table className="w-full">
                     <thead className="bg-muted/50">
                       <tr>
+                        <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Photo</th>
                         <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Device</th>
                         <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Seller</th>
                         <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Phone</th>
@@ -238,8 +240,29 @@ const Admin = () => {
                       {filteredOrders.map((order) => {
                         const status = statusConfig[order.status];
                         const StatusIcon = status.icon;
+                        const firstImage = order.images && order.images.length > 0 ? order.images[0] : null;
                         return (
                           <tr key={order.id} className="hover:bg-muted/30 transition-colors">
+                            <td className="px-6 py-4">
+                              {firstImage ? (
+                                <div className="relative w-12 h-12 rounded-lg overflow-hidden border border-border">
+                                  <img 
+                                    src={firstImage} 
+                                    alt="Device" 
+                                    className="w-full h-full object-cover"
+                                  />
+                                  {order.images && order.images.length > 1 && (
+                                    <span className="absolute bottom-0 right-0 bg-background/80 text-xs px-1 rounded-tl">
+                                      +{order.images.length - 1}
+                                    </span>
+                                  )}
+                                </div>
+                              ) : (
+                                <div className="w-12 h-12 rounded-lg bg-muted flex items-center justify-center">
+                                  <Image className="w-5 h-5 text-muted-foreground" />
+                                </div>
+                              )}
+                            </td>
                             <td className="px-6 py-4">
                               <div>
                                 <p className="font-medium text-foreground">{order.brand} {order.model}</p>
@@ -280,17 +303,43 @@ const Admin = () => {
                               {new Date(order.created_at).toLocaleDateString()}
                             </td>
                             <td className="px-6 py-4">
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => {
-                                  setSelectedOrder(order);
-                                  setNotes(order.notes || '');
-                                }}
-                              >
-                                <Eye className="w-4 h-4 mr-1" />
-                                Manage
-                              </Button>
+                              <div className="flex items-center gap-2">
+                                {order.status === 'pending' && (
+                                  <>
+                                    <Button
+                                      variant="default"
+                                      size="sm"
+                                      onClick={() => handleStatusChange(order.id, 'verified')}
+                                      disabled={isUpdating}
+                                      className="bg-primary hover:bg-primary/90"
+                                    >
+                                      <Check className="w-4 h-4 mr-1" />
+                                      Accept
+                                    </Button>
+                                    <Button
+                                      variant="outline"
+                                      size="sm"
+                                      onClick={() => handleStatusChange(order.id, 'cancelled')}
+                                      disabled={isUpdating}
+                                      className="text-destructive border-destructive hover:bg-destructive hover:text-destructive-foreground"
+                                    >
+                                      <X className="w-4 h-4 mr-1" />
+                                      Reject
+                                    </Button>
+                                  </>
+                                )}
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => {
+                                    setSelectedOrder(order);
+                                    setNotes(order.notes || '');
+                                  }}
+                                >
+                                  <Eye className="w-4 h-4 mr-1" />
+                                  View
+                                </Button>
+                              </div>
                             </td>
                           </tr>
                         );
@@ -315,7 +364,37 @@ const Admin = () => {
             <DialogTitle>Order Details</DialogTitle>
           </DialogHeader>
           {selectedOrder && (
-            <div className="space-y-6">
+            <div className="space-y-6 max-h-[70vh] overflow-y-auto">
+              {/* Device Photos */}
+              {selectedOrder.images && selectedOrder.images.length > 0 && (
+                <div className="bg-muted/50 rounded-xl p-4">
+                  <h3 className="font-semibold text-foreground mb-3 flex items-center gap-2">
+                    <Image className="w-4 h-4" />
+                    Device Photos ({selectedOrder.images.length})
+                  </h3>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    {selectedOrder.images.map((img, idx) => (
+                      <a
+                        key={idx}
+                        href={img}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="relative aspect-square rounded-lg overflow-hidden border border-border hover:border-primary transition-colors group"
+                      >
+                        <img
+                          src={img}
+                          alt={`Device photo ${idx + 1}`}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                        />
+                        <span className="absolute bottom-1 right-1 bg-background/80 text-xs px-2 py-0.5 rounded">
+                          {idx + 1}/{selectedOrder.images!.length}
+                        </span>
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               {/* Device Info */}
               <div className="bg-muted/50 rounded-xl p-4">
                 <h3 className="font-semibold text-foreground mb-3">Device Information</h3>
@@ -339,9 +418,9 @@ const Admin = () => {
                 </div>
               </div>
 
-              {/* Customer Info */}
+              {/* Seller Contact Info */}
               <div className="bg-muted/50 rounded-xl p-4">
-                <h3 className="font-semibold text-foreground mb-3">Customer Information</h3>
+                <h3 className="font-semibold text-foreground mb-3">Seller Contact Information</h3>
                 <div className="space-y-2 text-sm">
                   <div className="flex items-center gap-2">
                     <Users className="w-4 h-4 text-muted-foreground" />
@@ -349,12 +428,16 @@ const Admin = () => {
                   </div>
                   <div className="flex items-center gap-2">
                     <Mail className="w-4 h-4 text-muted-foreground" />
-                    <span>{selectedOrder.profiles?.email}</span>
+                    <a href={`mailto:${selectedOrder.profiles?.email}`} className="text-primary hover:underline">
+                      {selectedOrder.profiles?.email}
+                    </a>
                   </div>
                   {selectedOrder.profiles?.phone && (
                     <div className="flex items-center gap-2">
                       <Phone className="w-4 h-4 text-muted-foreground" />
-                      <span>{selectedOrder.profiles.phone}</span>
+                      <a href={`tel:${selectedOrder.profiles.phone}`} className="text-primary hover:underline font-medium">
+                        {selectedOrder.profiles.phone}
+                      </a>
                     </div>
                   )}
                 </div>
@@ -379,6 +462,32 @@ const Admin = () => {
                         </span>
                       </div>
                     )}
+                  </div>
+                </div>
+              )}
+
+              {/* Quick Accept/Reject for Pending Orders */}
+              {selectedOrder.status === 'pending' && (
+                <div className="bg-primary/5 border border-primary/20 rounded-xl p-4">
+                  <h3 className="font-semibold text-foreground mb-3">Quick Actions</h3>
+                  <div className="flex gap-3">
+                    <Button
+                      onClick={() => handleStatusChange(selectedOrder.id, 'verified')}
+                      disabled={isUpdating}
+                      className="flex-1 bg-primary hover:bg-primary/90"
+                    >
+                      <Check className="w-4 h-4 mr-2" />
+                      Accept Offer
+                    </Button>
+                    <Button
+                      variant="outline"
+                      onClick={() => handleStatusChange(selectedOrder.id, 'cancelled')}
+                      disabled={isUpdating}
+                      className="flex-1 text-destructive border-destructive hover:bg-destructive hover:text-destructive-foreground"
+                    >
+                      <X className="w-4 h-4 mr-2" />
+                      Reject Offer
+                    </Button>
                   </div>
                 </div>
               )}

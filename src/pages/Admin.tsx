@@ -35,12 +35,12 @@ import type { Enums } from '@/integrations/supabase/types';
 type OrderStatus = Enums<'order_status'>;
 
 const statusConfig: Record<OrderStatus, { icon: typeof Clock; color: string; bg: string; label: string }> = {
-  pending: { icon: Clock, color: 'text-amber-600', bg: 'bg-amber-100', label: 'Pending' },
-  shipped: { icon: Truck, color: 'text-blue-600', bg: 'bg-blue-100', label: 'Shipped' },
-  received: { icon: Package, color: 'text-purple-600', bg: 'bg-purple-100', label: 'Received' },
-  verified: { icon: Search, color: 'text-cyan-600', bg: 'bg-cyan-100', label: 'Verified' },
-  paid: { icon: CheckCircle, color: 'text-primary', bg: 'bg-primary/10', label: 'Paid' },
-  cancelled: { icon: XCircle, color: 'text-destructive', bg: 'bg-destructive/10', label: 'Cancelled' },
+  pending: { icon: Clock, color: 'text-amber-600', bg: 'bg-amber-100', label: 'În așteptare' },
+  shipped: { icon: Truck, color: 'text-blue-600', bg: 'bg-blue-100', label: 'Expediat' },
+  received: { icon: Package, color: 'text-purple-600', bg: 'bg-purple-100', label: 'Primit' },
+  verified: { icon: Search, color: 'text-cyan-600', bg: 'bg-cyan-100', label: 'Verificat' },
+  paid: { icon: CheckCircle, color: 'text-primary', bg: 'bg-primary/10', label: 'Plătit' },
+  cancelled: { icon: XCircle, color: 'text-destructive', bg: 'bg-destructive/10', label: 'Anulat' },
 };
 
 const statusOrder: OrderStatus[] = ['pending', 'shipped', 'received', 'verified', 'paid'];
@@ -107,12 +107,12 @@ const Admin = () => {
               </Button>
               <div className="flex items-center gap-2">
                 <ShieldCheck className="w-6 h-6 text-primary" />
-                <h1 className="text-xl font-bold text-foreground">Admin Dashboard</h1>
+                <h1 className="text-xl font-bold text-foreground">Panou Admin</h1>
               </div>
             </div>
             <Button variant="outline" onClick={() => navigate('/admin/products')}>
               <ShoppingBag className="w-4 h-4 mr-2" />
-              Manage Products
+              Gestionează Produse
             </Button>
           </div>
         </div>
@@ -123,11 +123,11 @@ const Admin = () => {
           <TabsList className="grid w-full max-w-md grid-cols-2">
             <TabsTrigger value="seller-offers" className="flex items-center gap-2">
               <Phone className="w-4 h-4" />
-              Seller Offers
+              Oferte Vânzători
             </TabsTrigger>
             <TabsTrigger value="purchase-orders" className="flex items-center gap-2">
               <ShoppingCart className="w-4 h-4" />
-              Purchase Orders
+              Comenzi Cumpărare
             </TabsTrigger>
           </TabsList>
 
@@ -140,7 +140,7 @@ const Admin = () => {
                   animate={{ opacity: 1, y: 0 }}
                   className="bg-card rounded-xl border border-border/50 p-4 shadow-card"
                 >
-                  <p className="text-sm text-muted-foreground">Total Orders</p>
+                  <p className="text-sm text-muted-foreground">Total Comenzi</p>
                   <p className="text-2xl font-bold text-foreground">{stats.total}</p>
                 </motion.div>
                 {Object.entries(statusConfig).map(([status, config], index) => (
@@ -174,7 +174,7 @@ const Admin = () => {
                       <DollarSign className="w-6 h-6 text-primary" />
                     </div>
                     <div>
-                      <p className="text-sm text-muted-foreground">Total Paid Out</p>
+                      <p className="text-sm text-muted-foreground">Total Plătit</p>
                       <p className="text-2xl font-bold text-foreground">{formatPrice(stats.paidValue)}</p>
                     </div>
                   </div>
@@ -190,7 +190,7 @@ const Admin = () => {
                       <Clock className="w-6 h-6 text-amber-600" />
                     </div>
                     <div>
-                      <p className="text-sm text-muted-foreground">Pending Value</p>
+                      <p className="text-sm text-muted-foreground">Valoare în Așteptare</p>
                       <p className="text-2xl font-bold text-foreground">
                         {formatPrice(stats.totalValue - stats.paidValue)}
                       </p>
@@ -202,13 +202,13 @@ const Admin = () => {
 
             {/* Filter */}
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-foreground">All Seller Offers</h2>
+              <h2 className="text-lg font-semibold text-foreground">Toate Ofertele</h2>
               <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as OrderStatus | 'all')}>
                 <SelectTrigger className="w-40">
-                  <SelectValue placeholder="Filter status" />
+                  <SelectValue placeholder="Filtrează status" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Status</SelectItem>
+                  <SelectItem value="all">Toate Statusurile</SelectItem>
                   {Object.entries(statusConfig).map(([status, config]) => (
                     <SelectItem key={status} value={status}>{config.label}</SelectItem>
                   ))}
@@ -221,21 +221,22 @@ const Admin = () => {
               {filteredOrders.length === 0 ? (
                 <div className="p-12 text-center">
                   <Package className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-                  <p className="text-muted-foreground">No orders found</p>
+                  <p className="text-muted-foreground">Nu s-au găsit comenzi</p>
                 </div>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full">
                     <thead className="bg-muted/50">
                       <tr>
-                        <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Photo</th>
-                        <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Device</th>
-                        <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Seller</th>
-                        <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Phone</th>
-                        <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Offer</th>
+                        <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Foto</th>
+                        <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Dispozitiv</th>
+                        <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Culoare</th>
+                        <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Vânzător</th>
+                        <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Telefon</th>
+                        <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Ofertă</th>
                         <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Status</th>
-                        <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Date</th>
-                        <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Actions</th>
+                        <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Data</th>
+                        <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Acțiuni</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border/50">
@@ -259,6 +260,13 @@ const Admin = () => {
                               </div>
                             </td>
                             <td className="px-6 py-4">
+                              {(order as any).color ? (
+                                <span className="text-sm font-medium text-foreground">{(order as any).color}</span>
+                              ) : (
+                                <span className="text-sm text-muted-foreground">-</span>
+                              )}
+                            </td>
+                            <td className="px-6 py-4">
                               <div>
                                 <p className="font-medium text-foreground">{order.profiles?.full_name || 'N/A'}</p>
                                 <p className="text-sm text-muted-foreground">{order.profiles?.email}</p>
@@ -274,7 +282,7 @@ const Admin = () => {
                                   {order.profiles.phone}
                                 </a>
                               ) : (
-                                <span className="text-muted-foreground text-sm">Not provided</span>
+                                <span className="text-muted-foreground text-sm">Nespecificat</span>
                               )}
                             </td>
                             <td className="px-6 py-4">
@@ -301,7 +309,7 @@ const Admin = () => {
                                       className="bg-primary hover:bg-primary/90"
                                     >
                                       <Check className="w-4 h-4 mr-1" />
-                                      Accept
+                                      Acceptă
                                     </Button>
                                     <Button
                                       variant="outline"
@@ -311,7 +319,7 @@ const Admin = () => {
                                       className="text-destructive border-destructive hover:bg-destructive hover:text-destructive-foreground"
                                     >
                                       <X className="w-4 h-4 mr-1" />
-                                      Reject
+                                      Respinge
                                     </Button>
                                   </>
                                 )}
@@ -324,7 +332,7 @@ const Admin = () => {
                                   }}
                                 >
                                   <Eye className="w-4 h-4 mr-1" />
-                                  View
+                                  Vizualizează
                                 </Button>
                               </div>
                             </td>
@@ -348,7 +356,7 @@ const Admin = () => {
       <Dialog open={!!selectedOrder} onOpenChange={(open) => !open && setSelectedOrder(null)}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle>Order Details</DialogTitle>
+            <DialogTitle>Detalii Comandă</DialogTitle>
           </DialogHeader>
           {selectedOrder && (
             <div className="space-y-6 max-h-[70vh] overflow-y-auto">
@@ -357,22 +365,26 @@ const Admin = () => {
 
               {/* Device Info */}
               <div className="bg-muted/50 rounded-xl p-4">
-                <h3 className="font-semibold text-foreground mb-3">Device Information</h3>
+                <h3 className="font-semibold text-foreground mb-3">Informații Dispozitiv</h3>
                 <div className="grid grid-cols-2 gap-4 text-sm">
                   <div>
-                    <p className="text-muted-foreground">Device</p>
+                    <p className="text-muted-foreground">Dispozitiv</p>
                     <p className="font-medium">{selectedOrder.brand} {selectedOrder.model}</p>
                   </div>
                   <div>
-                    <p className="text-muted-foreground">Storage</p>
+                    <p className="text-muted-foreground">Stocare</p>
                     <p className="font-medium">{selectedOrder.storage || 'N/A'}</p>
                   </div>
                   <div>
-                    <p className="text-muted-foreground">Condition</p>
+                    <p className="text-muted-foreground">Stare</p>
                     <p className="font-medium">{selectedOrder.condition}</p>
                   </div>
                   <div>
-                    <p className="text-muted-foreground">Quoted Price</p>
+                    <p className="text-muted-foreground">Culoare</p>
+                    <p className="font-medium">{(selectedOrder as any).color || 'N/A'}</p>
+                  </div>
+                  <div>
+                    <p className="text-muted-foreground">Preț Oferit</p>
                     <p className="font-bold text-primary">{formatPrice(selectedOrder.quoted_price)}</p>
                   </div>
                 </div>
@@ -380,7 +392,7 @@ const Admin = () => {
 
               {/* Seller Contact Info */}
               <div className="bg-muted/50 rounded-xl p-4">
-                <h3 className="font-semibold text-foreground mb-3">Seller Contact Information</h3>
+                <h3 className="font-semibold text-foreground mb-3">Informații Contact Vânzător</h3>
                 <div className="space-y-2 text-sm">
                   <div className="flex items-center gap-2">
                     <Users className="w-4 h-4 text-muted-foreground" />
@@ -406,7 +418,7 @@ const Admin = () => {
               {/* Payout Info */}
               {selectedOrder.payout_info && selectedOrder.payout_info.length > 0 && (
                 <div className="bg-muted/50 rounded-xl p-4">
-                  <h3 className="font-semibold text-foreground mb-3">Payout Information</h3>
+                  <h3 className="font-semibold text-foreground mb-3">Informații Plată</h3>
                   <div className="space-y-2 text-sm">
                     {selectedOrder.payout_info[0].payment_method === 'paypal' ? (
                       <div className="flex items-center gap-2">
@@ -417,7 +429,7 @@ const Admin = () => {
                       <div className="flex items-center gap-2">
                         <Building className="w-4 h-4 text-muted-foreground" />
                         <span>
-                          Bank: {selectedOrder.payout_info[0].bank_name} 
+                          Bancă: {selectedOrder.payout_info[0].bank_name} 
                           (****{selectedOrder.payout_info[0].bank_account_last4})
                         </span>
                       </div>
@@ -429,7 +441,7 @@ const Admin = () => {
               {/* Quick Accept/Reject for Pending Orders */}
               {selectedOrder.status === 'pending' && (
                 <div className="bg-primary/5 border border-primary/20 rounded-xl p-4">
-                  <h3 className="font-semibold text-foreground mb-3">Quick Actions</h3>
+                  <h3 className="font-semibold text-foreground mb-3">Acțiuni Rapide</h3>
                   <div className="flex gap-3">
                     <Button
                       onClick={() => handleStatusChange(selectedOrder.id, 'verified')}
@@ -437,7 +449,7 @@ const Admin = () => {
                       className="flex-1 bg-primary hover:bg-primary/90"
                     >
                       <Check className="w-4 h-4 mr-2" />
-                      Accept Offer
+                      Acceptă Oferta
                     </Button>
                     <Button
                       variant="outline"
@@ -446,7 +458,7 @@ const Admin = () => {
                       className="flex-1 text-destructive border-destructive hover:bg-destructive hover:text-destructive-foreground"
                     >
                       <X className="w-4 h-4 mr-2" />
-                      Reject Offer
+                      Respinge Oferta
                     </Button>
                   </div>
                 </div>
@@ -454,7 +466,7 @@ const Admin = () => {
 
               {/* Status Update */}
               <div className="space-y-4">
-                <h3 className="font-semibold text-foreground">Update Status</h3>
+                <h3 className="font-semibold text-foreground">Actualizare Status</h3>
                 <div className="flex flex-wrap gap-2">
                   {statusOrder.map((status) => {
                     const config = statusConfig[status];
@@ -482,14 +494,14 @@ const Admin = () => {
                     className="text-destructive border-destructive hover:bg-destructive hover:text-destructive-foreground"
                   >
                     <XCircle className="w-4 h-4 mr-1" />
-                    Cancel
+                    Anulează
                   </Button>
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-sm font-medium text-foreground">Notes</label>
+                  <label className="text-sm font-medium text-foreground">Note</label>
                   <Textarea
-                    placeholder="Add internal notes about this order..."
+                    placeholder="Adaugă note interne despre această comandă..."
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     rows={3}

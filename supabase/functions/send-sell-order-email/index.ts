@@ -100,12 +100,15 @@ serve(async (req) => {
     let html: string;
     let to: string[];
 
+    // Format price in MDL
+    const formatMDL = (amount: number) => `${amount.toLocaleString('ro-MD', { minimumFractionDigits: 0, maximumFractionDigits: 0 })} MDL`;
+
     const deviceTable = `
       <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
         <thead>
           <tr style="background: #f5f5f5;">
-            <th style="padding: 12px; text-align: left; border-bottom: 2px solid #ddd;">Detail</th>
-            <th style="padding: 12px; text-align: left; border-bottom: 2px solid #ddd;">Value</th>
+            <th style="padding: 12px; text-align: left; border-bottom: 2px solid #ddd;">Detaliu</th>
+            <th style="padding: 12px; text-align: left; border-bottom: 2px solid #ddd;">Valoare</th>
           </tr>
         </thead>
         <tbody>
@@ -119,17 +122,17 @@ serve(async (req) => {
           </tr>
           ${deviceInfo.storage ? `
           <tr>
-            <td style="padding: 12px; border-bottom: 1px solid #eee;">Storage</td>
+            <td style="padding: 12px; border-bottom: 1px solid #eee;">Stocare</td>
             <td style="padding: 12px; border-bottom: 1px solid #eee;">${deviceInfo.storage}</td>
           </tr>
           ` : ''}
           <tr>
-            <td style="padding: 12px; border-bottom: 1px solid #eee;">Condition</td>
+            <td style="padding: 12px; border-bottom: 1px solid #eee;">Stare</td>
             <td style="padding: 12px; border-bottom: 1px solid #eee;">${deviceInfo.condition}</td>
           </tr>
           <tr style="background: #f0fdf4;">
-            <td style="padding: 12px; font-weight: bold;">Quoted Price</td>
-            <td style="padding: 12px; font-weight: bold; color: #22c55e; font-size: 1.2em;">$${deviceInfo.quotedPrice.toFixed(2)}</td>
+            <td style="padding: 12px; font-weight: bold;">Preț Oferit</td>
+            <td style="padding: 12px; font-weight: bold; color: #22c55e; font-size: 1.2em;">${formatMDL(deviceInfo.quotedPrice)}</td>
           </tr>
         </tbody>
       </table>
@@ -221,7 +224,7 @@ serve(async (req) => {
 
       case "admin_notification":
         to = [ADMIN_EMAIL];
-        subject = `🔔 New Device Sale - ${deviceInfo.brand} ${deviceInfo.model} - $${deviceInfo.quotedPrice.toFixed(2)}`;
+        subject = `🔔 Vânzare Nouă - ${deviceInfo.brand} ${deviceInfo.model} - ${formatMDL(deviceInfo.quotedPrice)}`;
         html = `
           <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
             <div style="background: #1f2937; padding: 30px; text-align: center; border-radius: 12px 12px 0 0;">
@@ -290,7 +293,7 @@ serve(async (req) => {
                   <li style="margin-bottom: 8px;">Pack your device securely in its original box if available</li>
                   <li style="margin-bottom: 8px;">Include all accessories (charger, cables, etc.)</li>
                   <li style="margin-bottom: 8px;">Ship the device using the provided shipping label (we'll send it shortly)</li>
-                  <li style="margin-bottom: 8px;">Once we receive and verify the device, your payment of <strong style="color: #22c55e;">$${deviceInfo.quotedPrice.toFixed(2)}</strong> will be processed</li>
+                  <li style="margin-bottom: 8px;">Once we receive and verify the device, your payment of <strong style="color: #22c55e;">${formatMDL(deviceInfo.quotedPrice)}</strong> will be processed</li>
                 </ol>
               </div>
               

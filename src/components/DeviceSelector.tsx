@@ -137,12 +137,20 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
 
   const validatePhoneNumber = (phone: string): boolean => {
     const cleaned = phone.replace(/\D/g, '');
-    if (cleaned.length < 10) {
-      setPhoneError('Te rugăm să introduci un număr de telefon valid (minim 10 cifre)');
+    if (cleaned.length !== 9) {
+      setPhoneError('Numărul de telefon trebuie să aibă exact 9 cifre');
       return false;
     }
     setPhoneError('');
     return true;
+  };
+
+  const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value.replace(/\D/g, ''); // Only allow digits
+    if (value.length <= 9) {
+      setPhoneNumber(value);
+      if (phoneError) setPhoneError('');
+    }
   };
 
   const handleAcceptOffer = async () => {
@@ -517,19 +525,18 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
                         <Input
                           id="phone"
                           type="tel"
-                          placeholder="Introduceți numărul de telefon"
+                          inputMode="numeric"
+                          placeholder="Introduceți 9 cifre"
                           value={phoneNumber}
-                          onChange={(e) => {
-                            setPhoneNumber(e.target.value);
-                            if (phoneError) setPhoneError('');
-                          }}
+                          onChange={handlePhoneChange}
+                          maxLength={9}
                           className={phoneError ? 'border-destructive' : ''}
                         />
                         {phoneError && (
                           <p className="text-sm text-destructive">{phoneError}</p>
                         )}
                         <p className="text-xs text-muted-foreground">
-                          Îl vom folosi pentru a te contacta pentru verificare și logistică
+                          {phoneNumber.length}/9 cifre • Îl vom folosi pentru a te contacta
                         </p>
                       </div>
                     )}

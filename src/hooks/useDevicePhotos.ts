@@ -13,15 +13,10 @@ export const useDevicePhotos = () => {
   const [uploading, setUploading] = useState(false);
 
   const uploadPhotos = async (files: File[]): Promise<UploadResult> => {
-    console.log('[useDevicePhotos] uploadPhotos called with', files.length, 'files');
-    
     if (!user) {
-      console.log('[useDevicePhotos] No user, aborting upload');
       toast.error('You must be logged in to upload photos');
       return { paths: [], signedUrls: [] };
     }
-
-    console.log('[useDevicePhotos] User authenticated:', user.id);
 
     setUploading(true);
     const paths: string[] = [];

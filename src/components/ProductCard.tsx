@@ -8,6 +8,7 @@ import { useCart } from '@/contexts/CartContext';
 import { toast } from 'sonner';
 import type { Product } from '@/hooks/useProducts';
 import { cn } from '@/lib/utils';
+import { formatPrice } from '@/lib/currency';
 
 interface ProductCardProps {
   product: Product;
@@ -136,7 +137,7 @@ const ProductCard = ({ product, index = 0 }: ProductCardProps) => {
 
           <div className="flex items-center justify-between">
             <span className="text-2xl font-bold text-foreground">
-              ${product.price.toFixed(2)}
+              {formatPrice(product.price)}
             </span>
             <Button 
               size="sm" 

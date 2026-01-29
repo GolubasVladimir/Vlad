@@ -3,6 +3,7 @@ import { Package, Clock, CheckCircle, Truck, CreditCard, XCircle, ShoppingBag } 
 import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
 import { usePurchaseOrders, parseOrderItems } from '@/hooks/usePurchaseOrders';
+import { formatPrice } from '@/lib/currency';
 
 const statusConfig: Record<string, { icon: typeof Clock; color: string; bg: string; label: string }> = {
   pending: { icon: Clock, color: 'text-amber-600', bg: 'bg-amber-100 dark:bg-amber-900/30', label: 'Pending' },
@@ -111,7 +112,7 @@ const PurchaseOrderHistory = () => {
                 <div className="flex items-center gap-6">
                   <div className="text-right">
                     <p className="text-lg font-bold text-foreground">
-                      ${Number(order.total_amount).toFixed(2)}
+                      {formatPrice(Number(order.total_amount))}
                     </p>
                   </div>
                   <span className={`px-3 py-1 rounded-full text-sm font-medium whitespace-nowrap ${status.bg} ${status.color}`}>

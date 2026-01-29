@@ -32,6 +32,7 @@ export const useOrders = () => {
       condition: string;
       quoted_price: number;
       images?: string[];
+      sellerPhone: string;
       shippingInfo?: {
         address?: string;
         city?: string;
@@ -41,6 +42,16 @@ export const useOrders = () => {
       };
     }) => {
       if (!user) throw new Error('Must be logged in');
+      
+      // First update the user's profile with their phone number
+      const { error: profileError } = await supabase
+        .from('profiles')
+        .update({ phone: order.sellerPhone })
+        .eq('id', user.id);
+      
+      if (profileError) {
+        console.error('Failed to update profile phone:', profileError);
+      }
       
       // Get user profile for email notifications
       const { data: profile } = await supabase

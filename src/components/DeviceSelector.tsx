@@ -13,6 +13,7 @@ import { formatPrice } from '@/lib/currency';
 import {
   deviceCategories,
   storageOptions,
+  colorOptions,
   conditionOptions,
   calculatePrice,
   isModelSupported,
@@ -20,16 +21,18 @@ import {
   type DeviceBrand,
   type DeviceModel,
   type StorageOption,
+  type ColorOption,
   type ConditionOption,
 } from '@/data/devices';
 
-type Step = 'category' | 'brand' | 'model' | 'storage' | 'condition' | 'offer';
+type Step = 'category' | 'brand' | 'model' | 'storage' | 'color' | 'condition' | 'offer';
 
 interface Selection {
   category?: DeviceCategory;
   brand?: DeviceBrand;
   model?: DeviceModel;
   storage?: StorageOption;
+  color?: ColorOption;
   condition?: ConditionOption;
 }
 
@@ -73,12 +76,17 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
     if (selection.category?.hasStorage) {
       setStep('storage');
     } else {
-      setStep('condition');
+      setStep('color');
     }
   };
 
   const handleStorageSelect = (storage: StorageOption) => {
     setSelection((prev) => ({ ...prev, storage }));
+    setStep('color');
+  };
+
+  const handleColorSelect = (color: ColorOption) => {
+    setSelection((prev) => ({ ...prev, color }));
     setStep('condition');
   };
 
@@ -101,7 +109,7 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
         setStep('model');
         setSelection((prev) => ({ category: prev.category, brand: prev.brand }));
         break;
-      case 'condition':
+      case 'color':
         if (selection.category?.hasStorage) {
           setStep('storage');
           setSelection((prev) => ({
@@ -114,6 +122,15 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
           setSelection((prev) => ({ category: prev.category, brand: prev.brand }));
         }
         break;
+      case 'condition':
+        setStep('color');
+        setSelection((prev) => ({
+          category: prev.category,
+          brand: prev.brand,
+          model: prev.model,
+          storage: prev.storage,
+        }));
+        break;
       case 'offer':
         setStep('condition');
         setSelection((prev) => ({
@@ -121,6 +138,7 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
           brand: prev.brand,
           model: prev.model,
           storage: prev.storage,
+          color: prev.color,
         }));
         break;
     }
@@ -212,14 +230,15 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
     brand: 'Selectează Marca',
     model: 'Alege Modelul',
     storage: 'Selectează Stocare',
+    color: 'Selectează Culoarea',
     condition: 'Starea Dispozitivului',
     offer: 'Oferta Ta',
   };
 
-  const totalSteps = selection.category?.hasStorage ? 6 : 5;
+  const totalSteps = selection.category?.hasStorage ? 7 : 6;
   const stepOrder = selection.category?.hasStorage
-    ? ['category', 'brand', 'model', 'storage', 'condition', 'offer']
-    : ['category', 'brand', 'model', 'condition', 'offer'];
+    ? ['category', 'brand', 'model', 'storage', 'color', 'condition', 'offer']
+    : ['category', 'brand', 'model', 'color', 'condition', 'offer'];
   const progress = stepOrder.indexOf(step) + 1;
 
   return (
@@ -417,6 +436,33 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
                   </motion.div>
                 )}
 
+                {step === 'color' && (
+                  <motion.div
+                    key="color"
+                    initial={{ opacity: 0, x: 20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -20 }}
+                    transition={{ duration: 0.2 }}
+                    className="grid grid-cols-3 sm:grid-cols-4 gap-4"
+                  >
+                    {colorOptions.map((color) => (
+                      <button
+                        key={color.id}
+                        onClick={() => handleColorSelect(color)}
+                        className="p-4 rounded-xl border-2 border-border hover:border-primary bg-background hover:bg-primary/5 transition-all duration-200 flex flex-col items-center gap-3 group"
+                      >
+                        <div 
+                          className="w-10 h-10 rounded-full border-2 border-border group-hover:border-primary transition-colors shadow-sm"
+                          style={{ backgroundColor: color.hex }}
+                        />
+                        <span className="font-medium text-sm text-foreground group-hover:text-primary transition-colors text-center">
+                          {color.name}
+                        </span>
+                      </button>
+                    ))}
+                  </motion.div>
+                )}
+
                 {step === 'condition' && (
                   <motion.div
                     key="condition"
@@ -475,8 +521,17 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
                         <p className="text-muted-foreground mb-2">
                           {selection.brand?.name} {selection.model?.name}
                         </p>
-                        <p className="text-sm text-muted-foreground">
+                        <p className="text-sm text-muted-foreground flex items-center justify-center gap-2">
                           {selection.storage ? `${selection.storage.size} • ` : ''}
+                          {selection.color && (
+                            <>
+                              <span 
+                                className="inline-block w-3 h-3 rounded-full border border-border"
+                                style={{ backgroundColor: selection.color.hex }}
+                              />
+                              {selection.color.name} • 
+                            </>
+                          )}
                           {selection.condition?.label}
                         </p>
                       </div>

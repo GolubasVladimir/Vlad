@@ -35,14 +35,34 @@ serve(async (req) => {
       throw new Error("Session ID is required");
     }
 
+    // Validate sessionId format to prevent injection
+    if (typeof sessionId !== 'string' || !sessionId.startsWith('cs_')) {
+      throw new Error("Invalid session ID format");
+    }
+
     const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY") || "", {
       apiVersion: "2025-08-27.basil",
     });
 
-    // Retrieve session from Stripe
+    // Retrieve session from Stripe - this validates the session exists
     const session = await stripe.checkout.sessions.retrieve(sessionId, {
       expand: ["payment_intent", "customer"],
     });
+
+    // Additional validation: session must be completed
+    if (session.status !== 'complete') {
+      return new Response(
+        JSON.stringify({ 
+          success: false, 
+          status: session.status,
+          message: "Session not completed" 
+        }),
+        {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+          status: 200,
+        }
+      );
+    }
 
     console.log("Session status:", session.payment_status);
 
@@ -65,6 +85,39 @@ serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
     );
 
+    // Verify that an order exists with this session ID (prevents arbitrary session lookups)
+    const { data: existingOrder, error: lookupError } = await supabaseAdmin
+      .from("purchase_orders")
+      .select("id, status")
+      .eq("stripe_session_id", sessionId)
+      .single();
+
+    if (lookupError || !existingOrder) {
+      console.error("Order not found for session:", sessionId);
+      throw new Error("Order not found for this session");
+    }
+
+    // If already processed, return success without reprocessing
+    if (existingOrder.status === 'paid') {
+      const { data: order } = await supabaseAdmin
+        .from("purchase_orders")
+        .select("*")
+        .eq("id", existingOrder.id)
+        .single();
+      
+      return new Response(
+        JSON.stringify({ 
+          success: true, 
+          order,
+          message: "Order already confirmed" 
+        }),
+        {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+          status: 200,
+        }
+      );
+    }
+
     // Get payment intent ID
     const paymentIntentId = typeof session.payment_intent === 'string' 
       ? session.payment_intent 
@@ -86,6 +139,7 @@ serve(async (req) => {
         } : null,
       })
       .eq("stripe_session_id", sessionId)
+      .eq("status", "pending") // Only update if still pending (idempotency)
       .select()
       .single();
 

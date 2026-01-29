@@ -42,6 +42,7 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
   const [devicePhotos, setDevicePhotos] = useState<string[]>([]);
   const [phoneNumber, setPhoneNumber] = useState('');
   const [phoneError, setPhoneError] = useState('');
+  const [photoError, setPhotoError] = useState('');
   const { user } = useAuth();
   const { createOrder, isCreating } = useOrders();
   const navigate = useNavigate();
@@ -120,6 +121,7 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
     setDevicePhotos([]);
     setPhoneNumber('');
     setPhoneError('');
+    setPhotoError('');
   };
 
   const validatePhoneNumber = (phone: string): boolean => {
@@ -141,6 +143,13 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
     if (!selection.category || !selection.brand || !selection.model || !selection.condition) {
       return;
     }
+
+    // Validate photo is uploaded
+    if (devicePhotos.length === 0) {
+      setPhotoError('Please upload at least one photo of your device');
+      return;
+    }
+    setPhotoError('');
 
     if (!phoneNumber.trim()) {
       setPhoneError('Phone number is required');
@@ -468,13 +477,22 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
                       </div>
                     </div>
 
-                    {/* Photo Upload Section */}
+                    {/* Photo Upload Section - Required */}
                     {user && (
-                      <div className="bg-muted/30 rounded-xl p-4 border border-border/50">
+                      <div className={`bg-muted/30 rounded-xl p-4 border ${photoError ? 'border-destructive' : 'border-border/50'}`}>
                         <DevicePhotoUpload
-                          onPhotosUploaded={(urls) => setDevicePhotos(urls)}
+                          onPhotosUploaded={(urls) => {
+                            setDevicePhotos(urls);
+                            if (urls.length > 0) setPhotoError('');
+                          }}
                           maxPhotos={5}
                         />
+                        {photoError && (
+                          <p className="text-sm text-destructive mt-2">{photoError}</p>
+                        )}
+                        <p className="text-xs text-muted-foreground mt-2">
+                          <span className="text-destructive">*</span> At least one photo is required
+                        </p>
                       </div>
                     )}
 

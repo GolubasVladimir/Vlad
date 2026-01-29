@@ -33,6 +33,7 @@ export const useOrders = () => {
       quoted_price: number;
       images?: string[];
       sellerPhone: string;
+      color?: string | null;
       shippingInfo?: {
         address?: string;
         city?: string;
@@ -71,7 +72,8 @@ export const useOrders = () => {
           quoted_price: order.quoted_price,
           images: order.images || [],
           user_id: user.id,
-        })
+          color: order.color,
+        } as any)
         .select()
         .single();
       if (error) throw error;

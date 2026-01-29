@@ -191,6 +191,7 @@ export type Database = {
         Row: {
           brand: string
           category: string
+          color: string | null
           condition: string
           created_at: string
           id: string
@@ -207,6 +208,7 @@ export type Database = {
         Insert: {
           brand: string
           category: string
+          color?: string | null
           condition: string
           created_at?: string
           id?: string
@@ -223,6 +225,7 @@ export type Database = {
         Update: {
           brand?: string
           category?: string
+          color?: string | null
           condition?: string
           created_at?: string
           id?: string

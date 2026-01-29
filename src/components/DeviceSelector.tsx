@@ -207,6 +207,7 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
         quoted_price: calculatedPrice,
         images: devicePhotos,
         sellerPhone: phoneNumber.trim(),
+        color: selection.color?.name ?? null,
       });
       toast.success('Ofertă trimisă! Verifică panoul de control pentru pașii următori.');
       navigate('/dashboard');

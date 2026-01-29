@@ -24,6 +24,12 @@ export interface StorageOption {
   priceModifier: number;
 }
 
+export interface ColorOption {
+  id: string;
+  name: string;
+  hex: string;
+}
+
 export interface ConditionOption {
   id: string;
   label: string;
@@ -545,6 +551,22 @@ export const storageOptions: StorageOption[] = [
   { id: '512gb', size: '512 GB', priceModifier: 1.3 },
   { id: '1tb', size: '1 TB', priceModifier: 1.5 },
   { id: '2tb', size: '2 TB', priceModifier: 1.7 },
+];
+
+export const colorOptions: ColorOption[] = [
+  { id: 'black', name: 'Negru', hex: '#000000' },
+  { id: 'white', name: 'Alb', hex: '#FFFFFF' },
+  { id: 'silver', name: 'Argintiu', hex: '#C0C0C0' },
+  { id: 'gold', name: 'Auriu', hex: '#FFD700' },
+  { id: 'rose-gold', name: 'Roz Auriu', hex: '#B76E79' },
+  { id: 'blue', name: 'Albastru', hex: '#0066CC' },
+  { id: 'red', name: 'Roșu', hex: '#CC0000' },
+  { id: 'green', name: 'Verde', hex: '#228B22' },
+  { id: 'purple', name: 'Violet', hex: '#800080' },
+  { id: 'space-gray', name: 'Gri Spațial', hex: '#4A4A4A' },
+  { id: 'midnight', name: 'Midnight', hex: '#1C1C1E' },
+  { id: 'starlight', name: 'Starlight', hex: '#F5F5DC' },
+  { id: 'other', name: 'Altă culoare', hex: '#808080' },
 ];
 
 export const conditionOptions: ConditionOption[] = [

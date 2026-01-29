@@ -45,6 +45,21 @@ type ProductFormData = z.infer<typeof productSchema>;
 
 const categories = ['Smartphones', 'Tablets', 'Laptops', 'Accessories'];
 const conditions = ['new', 'like-new', 'used'];
+const colors = [
+  { value: 'Negru', label: 'Negru' },
+  { value: 'Alb', label: 'Alb' },
+  { value: 'Argintiu', label: 'Argintiu' },
+  { value: 'Auriu', label: 'Auriu' },
+  { value: 'Roz Auriu', label: 'Roz Auriu' },
+  { value: 'Albastru', label: 'Albastru' },
+  { value: 'Roșu', label: 'Roșu' },
+  { value: 'Verde', label: 'Verde' },
+  { value: 'Violet', label: 'Violet' },
+  { value: 'Gri Spațial', label: 'Gri Spațial' },
+  { value: 'Midnight', label: 'Midnight' },
+  { value: 'Starlight', label: 'Starlight' },
+  { value: 'Altă culoare', label: 'Altă culoare' },
+];
 
 const ProductForm = () => {
   const [open, setOpen] = useState(false);
@@ -212,10 +227,21 @@ const ProductForm = () => {
                 name="color"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Color (optional)</FormLabel>
-                    <FormControl>
-                      <Input placeholder="Space Gray" {...field} />
-                    </FormControl>
+                    <FormLabel>Culoare (opțional)</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Selectează culoarea" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {colors.map((color) => (
+                          <SelectItem key={color.value} value={color.value}>
+                            {color.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                     <FormMessage />
                   </FormItem>
                 )}

@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronLeft, Check, Sparkles, LogIn } from 'lucide-react';
+import { ChevronLeft, Check, Sparkles, LogIn, Phone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { useAuth } from '@/contexts/AuthContext';
 import { useOrders } from '@/hooks/useOrders';
 import { toast } from 'sonner';
@@ -38,6 +40,8 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
   const [step, setStep] = useState<Step>('category');
   const [selection, setSelection] = useState<Selection>({});
   const [devicePhotos, setDevicePhotos] = useState<string[]>([]);
+  const [phoneNumber, setPhoneNumber] = useState('');
+  const [phoneError, setPhoneError] = useState('');
   const { user } = useAuth();
   const { createOrder, isCreating } = useOrders();
   const navigate = useNavigate();
@@ -114,6 +118,18 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
     setStep('category');
     setSelection({});
     setDevicePhotos([]);
+    setPhoneNumber('');
+    setPhoneError('');
+  };
+
+  const validatePhoneNumber = (phone: string): boolean => {
+    const cleaned = phone.replace(/\D/g, '');
+    if (cleaned.length < 10) {
+      setPhoneError('Please enter a valid phone number (at least 10 digits)');
+      return false;
+    }
+    setPhoneError('');
+    return true;
   };
 
   const handleAcceptOffer = async () => {
@@ -126,6 +142,15 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
       return;
     }
 
+    if (!phoneNumber.trim()) {
+      setPhoneError('Phone number is required');
+      return;
+    }
+
+    if (!validatePhoneNumber(phoneNumber)) {
+      return;
+    }
+
     try {
       await createOrder({
         category: selection.category.name,
@@ -135,11 +160,12 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
         condition: selection.condition.label,
         quoted_price: calculatedPrice,
         images: devicePhotos,
+        sellerPhone: phoneNumber.trim(),
       });
-      toast.success('Order created! Check your dashboard for next steps.');
+      toast.success('Offer submitted! Check your dashboard for next steps.');
       navigate('/dashboard');
     } catch (error: any) {
-      toast.error(error.message || 'Failed to create order');
+      toast.error(error.message || 'Failed to submit offer');
     }
   };
 
@@ -449,6 +475,33 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
                           onPhotosUploaded={(urls) => setDevicePhotos(urls)}
                           maxPhotos={5}
                         />
+                      </div>
+                    )}
+
+                    {/* Phone Number Field - Required */}
+                    {user && (
+                      <div className="bg-muted/30 rounded-xl p-4 border border-border/50 space-y-2">
+                        <Label htmlFor="phone" className="flex items-center gap-2 text-foreground font-medium">
+                          <Phone className="w-4 h-4" />
+                          Phone Number <span className="text-destructive">*</span>
+                        </Label>
+                        <Input
+                          id="phone"
+                          type="tel"
+                          placeholder="Enter your phone number"
+                          value={phoneNumber}
+                          onChange={(e) => {
+                            setPhoneNumber(e.target.value);
+                            if (phoneError) setPhoneError('');
+                          }}
+                          className={phoneError ? 'border-destructive' : ''}
+                        />
+                        {phoneError && (
+                          <p className="text-sm text-destructive">{phoneError}</p>
+                        )}
+                        <p className="text-xs text-muted-foreground">
+                          We'll use this to contact you for verification and logistics
+                        </p>
                       </div>
                     )}
 

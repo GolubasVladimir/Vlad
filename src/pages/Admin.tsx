@@ -116,11 +116,11 @@ const Admin = () => {
       </header>
 
       <main className="container mx-auto px-4 py-8">
-        <Tabs defaultValue="sell-orders" className="space-y-6">
+        <Tabs defaultValue="seller-offers" className="space-y-6">
           <TabsList className="grid w-full max-w-md grid-cols-2">
-            <TabsTrigger value="sell-orders" className="flex items-center gap-2">
-              <Package className="w-4 h-4" />
-              Sell Orders
+            <TabsTrigger value="seller-offers" className="flex items-center gap-2">
+              <Phone className="w-4 h-4" />
+              Seller Offers
             </TabsTrigger>
             <TabsTrigger value="purchase-orders" className="flex items-center gap-2">
               <ShoppingCart className="w-4 h-4" />
@@ -128,7 +128,7 @@ const Admin = () => {
             </TabsTrigger>
           </TabsList>
 
-          <TabsContent value="sell-orders" className="space-y-6">
+          <TabsContent value="seller-offers" className="space-y-6">
             {/* Stats */}
             {stats && (
               <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-4">
@@ -199,7 +199,7 @@ const Admin = () => {
 
             {/* Filter */}
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-foreground">All Sell Orders</h2>
+              <h2 className="text-lg font-semibold text-foreground">All Seller Offers</h2>
               <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as OrderStatus | 'all')}>
                 <SelectTrigger className="w-40">
                   <SelectValue placeholder="Filter status" />
@@ -226,8 +226,9 @@ const Admin = () => {
                     <thead className="bg-muted/50">
                       <tr>
                         <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Device</th>
-                        <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Customer</th>
-                        <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Price</th>
+                        <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Seller</th>
+                        <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Phone</th>
+                        <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Offer</th>
                         <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Status</th>
                         <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Date</th>
                         <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Actions</th>
@@ -252,6 +253,19 @@ const Admin = () => {
                                 <p className="font-medium text-foreground">{order.profiles?.full_name || 'N/A'}</p>
                                 <p className="text-sm text-muted-foreground">{order.profiles?.email}</p>
                               </div>
+                            </td>
+                            <td className="px-6 py-4">
+                              {order.profiles?.phone ? (
+                                <a 
+                                  href={`tel:${order.profiles.phone}`}
+                                  className="inline-flex items-center gap-1.5 text-primary hover:underline font-medium"
+                                >
+                                  <Phone className="w-4 h-4" />
+                                  {order.profiles.phone}
+                                </a>
+                              ) : (
+                                <span className="text-muted-foreground text-sm">Not provided</span>
+                              )}
                             </td>
                             <td className="px-6 py-4">
                               <p className="font-bold text-foreground">${order.quoted_price.toFixed(2)}</p>

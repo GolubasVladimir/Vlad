@@ -12,6 +12,7 @@ import {
   storageOptions,
   conditionOptions,
   calculatePrice,
+  isModelSupported,
   type DeviceCategory,
   type DeviceBrand,
   type DeviceModel,
@@ -292,22 +293,50 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0, x: -20 }}
                     transition={{ duration: 0.2 }}
-                    className="grid grid-cols-1 sm:grid-cols-2 gap-3"
+                    className="space-y-4"
                   >
-                    {selection.brand.models.map((model) => (
-                      <button
-                        key={model.id}
-                        onClick={() => handleModelSelect(model)}
-                        className="p-4 rounded-xl border-2 border-border hover:border-primary bg-background hover:bg-primary/5 transition-all duration-200 text-left group"
-                      >
-                        <span className="font-medium text-foreground group-hover:text-primary transition-colors">
-                          {model.name}
-                        </span>
-                        <span className="block text-sm text-muted-foreground mt-1">
-                          Up to ${model.basePrice}
-                        </span>
-                      </button>
-                    ))}
+                    {/* Minimum supported model notice */}
+                    {selection.brand.minSupportedModel && (
+                      <div className="p-3 rounded-lg bg-primary/5 border border-primary/20 text-sm">
+                        <span className="font-medium text-primary">Supported models: </span>
+                        <span className="text-foreground">{selection.brand.minSupportedModel}</span>
+                      </div>
+                    )}
+                    
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {selection.brand.models.map((model) => {
+                        const supported = isModelSupported(model);
+                        return (
+                          <button
+                            key={model.id}
+                            onClick={() => supported && handleModelSelect(model)}
+                            disabled={!supported}
+                            className={`p-4 rounded-xl border-2 transition-all duration-200 text-left group ${
+                              supported
+                                ? 'border-border hover:border-primary bg-background hover:bg-primary/5 cursor-pointer'
+                                : 'border-border/50 bg-muted/30 cursor-not-allowed opacity-60'
+                            }`}
+                          >
+                            <span className={`font-medium transition-colors ${
+                              supported
+                                ? 'text-foreground group-hover:text-primary'
+                                : 'text-muted-foreground'
+                            }`}>
+                              {model.name}
+                            </span>
+                            {supported ? (
+                              <span className="block text-sm text-muted-foreground mt-1">
+                                Up to ${model.basePrice}
+                              </span>
+                            ) : (
+                              <span className="block text-xs text-destructive/80 mt-1">
+                                {model.unsupportedMessage || 'Not supported'}
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </motion.div>
                 )}
 

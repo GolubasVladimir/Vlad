@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useProducts } from '@/hooks/useProducts';
 import AuthModal from '@/components/AuthModal';
+import { formatPrice } from '@/lib/currency';
 
 const categories = ['All', 'Smartphones', 'Tablets', 'Laptops', 'Accessories'];
 
@@ -236,7 +237,7 @@ const Products = () => {
               ))}
               {(filters.priceMin > 0 || filters.priceMax < 10000) && (
                 <span className="bg-primary/10 text-primary px-3 py-1 rounded-full text-sm">
-                  ${filters.priceMin} - ${filters.priceMax}
+                  {formatPrice(filters.priceMin)} - {formatPrice(filters.priceMax)}
                 </span>
               )}
               <Button

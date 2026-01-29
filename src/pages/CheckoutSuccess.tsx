@@ -7,6 +7,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { supabase } from '@/integrations/supabase/client';
 import { useCart } from '@/contexts/CartContext';
+import { formatPrice } from '@/lib/currency';
 
 const CheckoutSuccess = () => {
   const [searchParams] = useSearchParams();
@@ -125,7 +126,7 @@ const CheckoutSuccess = () => {
                         {item.name} × {item.quantity}
                       </span>
                       <span className="font-medium text-foreground">
-                        ${(item.price * item.quantity).toFixed(2)}
+                        {formatPrice(item.price * item.quantity)}
                       </span>
                     </div>
                   ))}
@@ -134,7 +135,7 @@ const CheckoutSuccess = () => {
                 <div className="border-t border-border pt-4 flex justify-between">
                   <span className="font-semibold text-foreground">Total</span>
                   <span className="text-xl font-bold text-foreground">
-                    ${orderDetails.total.toFixed(2)}
+                    {formatPrice(orderDetails.total)}
                   </span>
                 </div>
               </div>

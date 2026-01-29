@@ -8,6 +8,7 @@ import {
   Check, X
 } from 'lucide-react';
 import AdminPhotoGallery from '@/components/admin/AdminPhotoGallery';
+import { formatPrice } from '@/lib/currency';
 import { Button } from '@/components/ui/button';
 import {
   Select,
@@ -174,7 +175,7 @@ const Admin = () => {
                     </div>
                     <div>
                       <p className="text-sm text-muted-foreground">Total Paid Out</p>
-                      <p className="text-2xl font-bold text-foreground">${stats.paidValue.toFixed(2)}</p>
+                      <p className="text-2xl font-bold text-foreground">{formatPrice(stats.paidValue)}</p>
                     </div>
                   </div>
                 </motion.div>
@@ -191,7 +192,7 @@ const Admin = () => {
                     <div>
                       <p className="text-sm text-muted-foreground">Pending Value</p>
                       <p className="text-2xl font-bold text-foreground">
-                        ${(stats.totalValue - stats.paidValue).toFixed(2)}
+                        {formatPrice(stats.totalValue - stats.paidValue)}
                       </p>
                     </div>
                   </div>
@@ -277,7 +278,7 @@ const Admin = () => {
                               )}
                             </td>
                             <td className="px-6 py-4">
-                              <p className="font-bold text-foreground">${order.quoted_price.toFixed(2)}</p>
+                              <p className="font-bold text-foreground">{formatPrice(order.quoted_price)}</p>
                             </td>
                             <td className="px-6 py-4">
                               <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium ${status.bg} ${status.color}`}>
@@ -372,7 +373,7 @@ const Admin = () => {
                   </div>
                   <div>
                     <p className="text-muted-foreground">Quoted Price</p>
-                    <p className="font-bold text-primary">${selectedOrder.quoted_price.toFixed(2)}</p>
+                    <p className="font-bold text-primary">{formatPrice(selectedOrder.quoted_price)}</p>
                   </div>
                 </div>
               </div>

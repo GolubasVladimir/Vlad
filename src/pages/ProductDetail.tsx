@@ -9,6 +9,7 @@ import ImageGallery from '@/components/ImageGallery';
 import { useProduct } from '@/hooks/useProduct';
 import { useCart } from '@/contexts/CartContext';
 import { toast } from 'sonner';
+import { formatPrice } from '@/lib/currency';
 
 const conditionColors: Record<string, string> = {
   new: 'bg-primary/10 text-primary',
@@ -123,7 +124,7 @@ const ProductDetail = () => {
               {/* Price */}
               <div className="flex items-baseline gap-2">
                 <span className="text-4xl font-bold text-primary">
-                  ${product.price.toFixed(2)}
+                  {formatPrice(product.price)}
                 </span>
               </div>
 

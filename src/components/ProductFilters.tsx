@@ -3,6 +3,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent } from '@/components/ui/card';
 import type { FilterState } from '@/pages/Products';
+import { formatPrice } from '@/lib/currency';
 
 interface ProductFiltersProps {
   filters: FilterState;
@@ -46,7 +47,7 @@ const ProductFilters = ({
           {/* Price Range */}
           <div>
             <Label className="text-sm font-medium mb-4 block">
-              Price Range: ${filters.priceMin} - ${filters.priceMax}
+              Price Range: {formatPrice(filters.priceMin)} - {formatPrice(filters.priceMax)}
             </Label>
             <Slider
               min={0}
@@ -57,8 +58,8 @@ const ProductFilters = ({
               className="mt-2"
             />
             <div className="flex justify-between text-xs text-muted-foreground mt-1">
-              <span>$0</span>
-              <span>$10,000</span>
+              <span>0 MDL</span>
+              <span>10,000 MDL</span>
             </div>
           </div>
 

@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Package, Clock, CheckCircle, DollarSign, Truck, Search, LogOut, Plus, Settings, ShieldCheck, ShoppingBag } from 'lucide-react';
+import { formatPrice } from '@/lib/currency';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAuth } from '@/contexts/AuthContext';
@@ -101,7 +102,7 @@ const Dashboard = () => {
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Total Earnings</p>
-                  <p className="text-2xl font-bold text-foreground">${totalEarnings.toFixed(2)}</p>
+                  <p className="text-2xl font-bold text-foreground">{formatPrice(totalEarnings)}</p>
                 </div>
               </div>
             </motion.div>
@@ -152,7 +153,7 @@ const Dashboard = () => {
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Total Spent</p>
-                  <p className="text-2xl font-bold text-foreground">${totalSpent.toFixed(2)}</p>
+                  <p className="text-2xl font-bold text-foreground">{formatPrice(totalSpent)}</p>
                 </div>
               </div>
             </motion.div>
@@ -222,7 +223,7 @@ const Dashboard = () => {
                             <div className="flex items-center gap-6">
                               <div className="text-right">
                                 <p className="text-lg font-bold text-foreground">
-                                  ${order.quoted_price.toFixed(2)}
+                                  {formatPrice(order.quoted_price)}
                                 </p>
                                 <p className="text-sm text-muted-foreground">
                                   {new Date(order.created_at).toLocaleDateString()}

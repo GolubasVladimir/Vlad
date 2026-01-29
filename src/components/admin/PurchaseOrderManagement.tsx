@@ -4,6 +4,7 @@ import {
   Package, Clock, Truck, CheckCircle, XCircle, Eye,
   Mail, MapPin, Send, Loader2, ShoppingCart, DollarSign
 } from 'lucide-react';
+import { formatPrice } from '@/lib/currency';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -108,7 +109,7 @@ const PurchaseOrderManagement = () => {
             className="bg-card rounded-xl border border-border/50 p-4 shadow-card"
           >
             <p className="text-sm text-muted-foreground">Revenue</p>
-            <p className="text-2xl font-bold text-primary">${stats.totalRevenue.toFixed(2)}</p>
+            <p className="text-2xl font-bold text-primary">{formatPrice(stats.totalRevenue)}</p>
           </motion.div>
         </div>
       )}
@@ -173,7 +174,7 @@ const PurchaseOrderManagement = () => {
                         </p>
                       </td>
                       <td className="px-6 py-4">
-                        <p className="font-bold text-foreground">${Number(order.total_amount).toFixed(2)}</p>
+                        <p className="font-bold text-foreground">{formatPrice(Number(order.total_amount))}</p>
                       </td>
                       <td className="px-6 py-4">
                         <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium ${status.bg} ${status.color}`}>
@@ -234,12 +235,12 @@ const PurchaseOrderManagement = () => {
                         <p className="font-medium text-foreground">{item.name}</p>
                         <p className="text-sm text-muted-foreground">Qty: {item.quantity}</p>
                       </div>
-                      <p className="font-bold text-foreground">${(item.price * item.quantity).toFixed(2)}</p>
+                      <p className="font-bold text-foreground">{formatPrice(item.price * item.quantity)}</p>
                     </div>
                   ))}
                   <div className="border-t border-border pt-3 flex justify-between">
                     <span className="font-semibold">Total</span>
-                    <span className="font-bold text-primary">${Number(selectedOrder.total_amount).toFixed(2)}</span>
+                    <span className="font-bold text-primary">{formatPrice(Number(selectedOrder.total_amount))}</span>
                   </div>
                 </div>
               </div>

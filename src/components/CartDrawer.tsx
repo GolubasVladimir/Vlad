@@ -15,6 +15,7 @@ import { useCart } from '@/contexts/CartContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { formatPrice } from '@/lib/currency';
 
 const CartDrawer = () => {
   const { items, removeFromCart, updateQuantity, clearCart, totalItems, totalPrice } = useCart();
@@ -110,7 +111,7 @@ const CartDrawer = () => {
                     <h4 className="font-medium text-foreground truncate">{item.product.name}</h4>
                     <p className="text-sm text-muted-foreground">{item.product.brand}</p>
                     <p className="font-semibold text-foreground mt-1">
-                      ${item.product.price.toFixed(2)}
+                      {formatPrice(item.product.price)}
                     </p>
                   </div>
                   <div className="flex flex-col items-end gap-2">
@@ -153,7 +154,7 @@ const CartDrawer = () => {
             <Separator />
             <div className="flex justify-between items-center w-full">
               <span className="text-lg font-medium text-foreground">Total:</span>
-              <span className="text-2xl font-bold text-foreground">${totalPrice.toFixed(2)}</span>
+              <span className="text-2xl font-bold text-foreground">{formatPrice(totalPrice)}</span>
             </div>
             <div className="flex gap-3 w-full">
               <Button variant="outline" className="flex-1" onClick={clearCart}>

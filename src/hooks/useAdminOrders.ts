@@ -62,10 +62,30 @@ export const useAdminOrders = () => {
   });
 
   const updateStatusMutation = useMutation({
-    mutationFn: async ({ id, status, notes }: { id: string; status: OrderStatus; notes?: string }) => {
+    mutationFn: async ({ 
+      id, 
+      status, 
+      notes,
+      sendEmail = true 
+    }: { 
+      id: string; 
+      status: OrderStatus; 
+      notes?: string;
+      sendEmail?: boolean;
+    }) => {
       const updates: { status: OrderStatus; notes?: string } = { status };
       if (notes !== undefined) updates.notes = notes;
       
+      // First get the order details for email
+      const { data: orderData, error: orderError } = await supabase
+        .from('sell_orders')
+        .select(`*, profiles (*)`)
+        .eq('id', id)
+        .single();
+      
+      if (orderError) throw orderError;
+      
+      // Update the order status
       const { data, error } = await supabase
         .from('sell_orders')
         .update(updates)
@@ -73,6 +93,37 @@ export const useAdminOrders = () => {
         .select()
         .single();
       if (error) throw error;
+
+      // Send email notification if status changed to verified (accepted) or cancelled (rejected)
+      if (sendEmail && (status === 'verified' || status === 'cancelled')) {
+        try {
+          const emailPayload = {
+            orderId: id,
+            sellerEmail: orderData.profiles?.email,
+            sellerName: orderData.profiles?.full_name || 'Customer',
+            sellerPhone: orderData.profiles?.phone,
+            deviceInfo: {
+              brand: orderData.brand,
+              model: orderData.model,
+              storage: orderData.storage,
+              condition: orderData.condition,
+              quotedPrice: orderData.quoted_price,
+            },
+            type: status === 'verified' ? 'offer_accepted' : 'offer_rejected',
+            rejectionReason: status === 'cancelled' ? notes : undefined,
+          };
+
+          await supabase.functions.invoke('send-sell-order-email', {
+            body: emailPayload,
+          });
+          
+          console.log(`Status update email sent for order ${id}`);
+        } catch (emailError) {
+          console.error('Failed to send status update email:', emailError);
+          // Don't fail the status update if email fails
+        }
+      }
+
       return data;
     },
     onSuccess: () => {

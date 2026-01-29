@@ -34,7 +34,8 @@ interface SellOrderEmailRequest {
     country?: string;
     estimatedMethod?: string;
   };
-  type: "seller_confirmation" | "admin_notification";
+  type: "seller_confirmation" | "admin_notification" | "offer_accepted" | "offer_rejected";
+  rejectionReason?: string;
 }
 
 // Testing mode: All emails go to your Resend account email during development
@@ -90,6 +91,7 @@ serve(async (req) => {
       deviceInfo,
       shippingInfo,
       type,
+      rejectionReason,
     }: SellOrderEmailRequest = await req.json();
 
     console.log(`Sending ${type} email for sell order ${orderId}`);
@@ -258,6 +260,86 @@ serve(async (req) => {
               <div style="margin-top: 25px;">
                 <a href="/admin" style="display: inline-block; background: #6366f1; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: 500;">View in Admin Dashboard</a>
               </div>
+            </div>
+          </div>
+        `;
+        break;
+
+      case "offer_accepted":
+        // In testing mode, send to your email; in production, send to actual seller
+        to = TESTING_MODE ? [TESTING_EMAIL] : [sellerEmail];
+        subject = `🎉 Great News! Your ${deviceInfo.brand} ${deviceInfo.model} Offer Has Been Accepted`;
+        html = `
+          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+            <div style="background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%); padding: 30px; text-align: center; border-radius: 12px 12px 0 0;">
+              <h1 style="color: white; margin: 0;">Offer Accepted! 🎉</h1>
+            </div>
+            <div style="padding: 30px; background: white; border: 1px solid #eee; border-top: none; border-radius: 0 0 12px 12px;">
+              ${TESTING_MODE ? '<div style="background: #fef3c7; border: 2px solid #f59e0b; padding: 12px; border-radius: 8px; margin-bottom: 20px;"><strong>⚠️ TESTING MODE:</strong> This email was sent to your Resend account email for testing. Seller: ' + sellerEmail + '</div>' : ''}
+              <p style="font-size: 16px;">Hi ${sellerName || 'there'},</p>
+              <p style="font-size: 16px; color: #444;">Great news! We've reviewed your device and accepted your offer. Here are the details:</p>
+              
+              <p style="font-size: 14px; color: #666; margin-top: 20px;"><strong>Order ID:</strong> #${orderId.slice(0, 8).toUpperCase()}</p>
+              
+              <h3 style="color: #333; margin-top: 25px;">Device Details</h3>
+              ${deviceTable}
+              
+              <div style="background: #f0fdf4; padding: 20px; border-radius: 8px; margin: 20px 0; border: 2px solid #22c55e;">
+                <h3 style="margin: 0 0 10px 0; color: #166534;">✅ Next Steps</h3>
+                <ol style="margin: 0; padding-left: 20px; color: #444;">
+                  <li style="margin-bottom: 8px;">Pack your device securely in its original box if available</li>
+                  <li style="margin-bottom: 8px;">Include all accessories (charger, cables, etc.)</li>
+                  <li style="margin-bottom: 8px;">Ship the device using the provided shipping label (we'll send it shortly)</li>
+                  <li style="margin-bottom: 8px;">Once we receive and verify the device, your payment of <strong style="color: #22c55e;">$${deviceInfo.quotedPrice.toFixed(2)}</strong> will be processed</li>
+                </ol>
+              </div>
+              
+              <p style="color: #666; font-size: 14px;">If you have any questions, please don't hesitate to reach out to our support team.</p>
+              
+              <p style="margin-top: 30px;">Best regards,<br><strong>The TechFlip Team</strong></p>
+            </div>
+          </div>
+        `;
+        break;
+
+      case "offer_rejected":
+        // In testing mode, send to your email; in production, send to actual seller
+        to = TESTING_MODE ? [TESTING_EMAIL] : [sellerEmail];
+        subject = `Update on Your ${deviceInfo.brand} ${deviceInfo.model} Offer`;
+        html = `
+          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+            <div style="background: #1f2937; padding: 30px; text-align: center; border-radius: 12px 12px 0 0;">
+              <h1 style="color: white; margin: 0;">Offer Update</h1>
+            </div>
+            <div style="padding: 30px; background: white; border: 1px solid #eee; border-top: none; border-radius: 0 0 12px 12px;">
+              ${TESTING_MODE ? '<div style="background: #fef3c7; border: 2px solid #f59e0b; padding: 12px; border-radius: 8px; margin-bottom: 20px;"><strong>⚠️ TESTING MODE:</strong> This email was sent to your Resend account email for testing. Seller: ' + sellerEmail + '</div>' : ''}
+              <p style="font-size: 16px;">Hi ${sellerName || 'there'},</p>
+              <p style="font-size: 16px; color: #444;">Thank you for your interest in selling your device. After careful review, we're unable to proceed with your offer at this time.</p>
+              
+              <p style="font-size: 14px; color: #666; margin-top: 20px;"><strong>Order ID:</strong> #${orderId.slice(0, 8).toUpperCase()}</p>
+              
+              <h3 style="color: #333; margin-top: 25px;">Device Details</h3>
+              ${deviceTable}
+              
+              ${rejectionReason ? `
+              <div style="background: #fef2f2; padding: 20px; border-radius: 8px; margin: 20px 0; border: 1px solid #fecaca;">
+                <h3 style="margin: 0 0 10px 0; color: #991b1b;">Reason</h3>
+                <p style="margin: 0; color: #444;">${rejectionReason}</p>
+              </div>
+              ` : ''}
+              
+              <div style="background: #eff6ff; padding: 20px; border-radius: 8px; margin: 20px 0;">
+                <h3 style="margin: 0 0 10px 0; color: #1e40af;">💡 What You Can Do</h3>
+                <ul style="margin: 0; padding-left: 20px; color: #444;">
+                  <li style="margin-bottom: 8px;">Submit a new offer with updated device details</li>
+                  <li style="margin-bottom: 8px;">Try a different device category</li>
+                  <li style="margin-bottom: 8px;">Contact our support team for more information</li>
+                </ul>
+              </div>
+              
+              <p style="color: #666; font-size: 14px;">We appreciate your understanding and hope to work with you in the future!</p>
+              
+              <p style="margin-top: 30px;">Best regards,<br><strong>The TechFlip Team</strong></p>
             </div>
           </div>
         `;

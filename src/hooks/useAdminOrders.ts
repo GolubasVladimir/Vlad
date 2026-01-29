@@ -20,16 +20,43 @@ export const useAdminOrders = () => {
   const ordersQuery = useQuery({
     queryKey: ['adminOrders'],
     queryFn: async () => {
-      const { data, error } = await supabase
+      // First get sell orders with profiles
+      const { data: orders, error: ordersError } = await supabase
         .from('sell_orders')
         .select(`
           *,
-          profiles (*),
-          payout_info:payout_info(*)
+          profiles (*)
         `)
         .order('created_at', { ascending: false });
-      if (error) throw error;
-      return data as unknown as OrderWithDetails[];
+      if (ordersError) throw ordersError;
+      
+      // Get unique user IDs to fetch payout info
+      const userIds = [...new Set(orders.map(o => o.user_id))];
+      
+      // Fetch payout info for all users
+      const { data: payoutData, error: payoutError } = await supabase
+        .from('payout_info')
+        .select('*')
+        .in('user_id', userIds);
+      
+      if (payoutError) {
+        console.error('Failed to fetch payout info:', payoutError);
+      }
+      
+      // Map payout info to orders by user_id
+      const payoutByUser = (payoutData || []).reduce((acc, payout) => {
+        if (!acc[payout.user_id]) acc[payout.user_id] = [];
+        acc[payout.user_id].push(payout);
+        return acc;
+      }, {} as Record<string, PayoutInfo[]>);
+      
+      // Combine orders with payout info
+      const ordersWithPayout = orders.map(order => ({
+        ...order,
+        payout_info: payoutByUser[order.user_id] || null,
+      }));
+      
+      return ordersWithPayout as unknown as OrderWithDetails[];
     },
     enabled: isAdmin,
   });

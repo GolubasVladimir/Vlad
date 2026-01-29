@@ -18,16 +18,28 @@ const DevicePhotoUpload = ({ onPhotosUploaded, maxPhotos = 5 }: DevicePhotoUploa
   }, [uploadedPaths, onPhotosUploaded]);
 
   const handleFileSelect = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
+    console.log('[DevicePhotoUpload] File input changed');
     const files = Array.from(e.target.files || []);
-    if (files.length === 0) return;
+    console.log('[DevicePhotoUpload] Files selected:', files.length);
+    
+    if (files.length === 0) {
+      console.log('[DevicePhotoUpload] No files, returning');
+      return;
+    }
 
     const remainingSlots = maxPhotos - uploadedPaths.length;
     const filesToUpload = files.slice(0, remainingSlots);
+    console.log('[DevicePhotoUpload] Files to upload:', filesToUpload.length);
 
-    if (filesToUpload.length === 0) return;
+    if (filesToUpload.length === 0) {
+      console.log('[DevicePhotoUpload] No slots remaining');
+      return;
+    }
 
     // Auto-upload immediately when files are selected
+    console.log('[DevicePhotoUpload] Starting upload...');
     const result = await uploadPhotos(filesToUpload);
+    console.log('[DevicePhotoUpload] Upload result:', result);
 
     if (result.paths.length > 0) {
       setUploadedPaths((prev) => [...prev, ...result.paths]);

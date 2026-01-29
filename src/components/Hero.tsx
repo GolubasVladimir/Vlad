@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import { ArrowRight, Shield, Zap, Banknote } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-
+import heroBanner from '@/assets/hero-banner.png';
 const Hero = () => {
   const features = [
     { icon: Zap, text: 'Ofertă Instantă' },
@@ -90,33 +90,19 @@ const Hero = () => {
           </motion.div>
         </div>
 
-        {/* Floating Device Cards */}
+        {/* Promotional Banner */}
         <motion.div
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.8, delay: 0.5 }}
           className="mt-16 relative max-w-5xl mx-auto"
         >
-          <div className="relative aspect-[16/9] rounded-2xl overflow-hidden shadow-card gradient-card border border-border/50">
-            <div className="absolute inset-0 flex items-center justify-center">
-              <div className="grid grid-cols-4 sm:grid-cols-7 gap-4 p-8">
-                {['📱', '📲', '💻', '🎮', '🎧', '📷', '⌚'].map((emoji, index) => (
-                  <motion.div
-                    key={index}
-                    animate={{ y: [0, -10, 0] }}
-                    transition={{
-                      duration: 3,
-                      delay: index * 0.2,
-                      repeat: Infinity,
-                      repeatType: 'loop',
-                    }}
-                    className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-background shadow-card flex items-center justify-center text-2xl sm:text-3xl"
-                  >
-                    {emoji}
-                  </motion.div>
-                ))}
-              </div>
-            </div>
+          <div className="relative rounded-2xl overflow-hidden shadow-card border border-border/50">
+            <img 
+              src={heroBanner} 
+              alt="Reduceri de Iarnă - Smart înseamnă mai bun, nu mai scump!" 
+              className="w-full h-auto object-cover"
+            />
           </div>
         </motion.div>
       </div>

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Loader2, Plus, X } from 'lucide-react';
+import { Loader2, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -29,21 +29,21 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { useCreateProduct, type CreateProductData } from '@/hooks/useProducts';
+import { productCategories, getCategoryLabel } from '@/data/categories';
 
 const productSchema = z.object({
-  name: z.string().min(1, 'Product name is required').max(100),
-  brand: z.string().min(1, 'Brand is required').max(50),
-  category: z.string().min(1, 'Category is required'),
-  condition: z.string().min(1, 'Condition is required'),
+  name: z.string().min(1, 'Numele produsului este obligatoriu').max(100),
+  brand: z.string().min(1, 'Marca este obligatorie').max(50),
+  category: z.string().min(1, 'Categoria este obligatorie'),
+  condition: z.string().min(1, 'Starea este obligatorie'),
   storage: z.string().optional(),
   color: z.string().optional(),
-  price: z.coerce.number().min(0.01, 'Price must be greater than 0'),
+  price: z.coerce.number().min(0.01, 'Prețul trebuie să fie mai mare ca 0'),
   description: z.string().max(500).optional(),
 });
 
 type ProductFormData = z.infer<typeof productSchema>;
 
-const categories = ['Smartphones', 'Tablets', 'Laptops', 'Accessories'];
 const conditionLabels: Record<string, string> = {
   'new': 'Nou',
   'like-new': 'Ca Nou',
@@ -158,9 +158,9 @@ const ProductForm = () => {
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        {categories.map((cat) => (
-                          <SelectItem key={cat} value={cat}>
-                            {cat}
+                        {productCategories.map((cat) => (
+                          <SelectItem key={cat.id} value={cat.name}>
+                            {cat.label}
                           </SelectItem>
                         ))}
                       </SelectContent>

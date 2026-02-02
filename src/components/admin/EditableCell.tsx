@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import { useUpdateProduct, type Product } from '@/hooks/useProducts';
 import { useProductImageUpload } from '@/hooks/useProductImageUpload';
 import { toast } from 'sonner';
+import { productCategories } from '@/data/categories';
 
 interface EditableCellProps {
   product: Product;
@@ -22,7 +23,6 @@ interface EditableCellProps {
   options?: { value: string; label: string }[];
 }
 
-const categories = ['Smartphones', 'Tablets', 'Laptops', 'Accessories'];
 const conditions = [
   { value: 'new', label: 'Nou' },
   { value: 'like-new', label: 'Ca Nou' },
@@ -90,7 +90,7 @@ export const EditableCell = ({ product, field, type = 'text', options }: Editabl
 
   if (type === 'select') {
     const selectOptions = field === 'category' 
-      ? categories.map(c => ({ value: c, label: c }))
+      ? productCategories.map(c => ({ value: c.name, label: c.label }))
       : field === 'condition'
       ? conditions
       : options || [];

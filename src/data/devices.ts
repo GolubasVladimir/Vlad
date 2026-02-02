@@ -1,3 +1,21 @@
+// Import category images
+import smartphonesImg from '@/assets/categories/smartphones.png';
+import tabletsImg from '@/assets/categories/tablets.png';
+import laptopsImg from '@/assets/categories/laptops.png';
+import gamingConsolesImg from '@/assets/categories/gaming-consoles.png';
+import headphonesImg from '@/assets/categories/headphones.png';
+import camerasImg from '@/assets/categories/cameras.png';
+import smartwatchesImg from '@/assets/categories/smartwatches.png';
+
+// Import brand logos
+import appleLogo from '@/assets/brands/apple.svg';
+import googleLogo from '@/assets/brands/google.svg';
+import xiaomiLogo from '@/assets/brands/xiaomi.svg';
+import dellLogo from '@/assets/brands/dell.svg';
+import lenovoLogo from '@/assets/brands/lenovo.png';
+import sonyLogo from '@/assets/brands/sony.svg';
+import nintendoLogo from '@/assets/brands/nintendo.svg';
+
 export interface DeviceModel {
   id: string;
   name: string;
@@ -40,16 +58,38 @@ export interface ConditionOption {
 export interface DeviceCategory {
   id: string;
   name: string;
-  icon: string;
+  icon: string; // Now stores image path instead of emoji
   brands: DeviceBrand[];
   hasStorage: boolean;
 }
+
+// Brand logo mapping - used to replace emojis with actual logos
+export const brandLogos: Record<string, string> = {
+  'apple': appleLogo,
+  'apple-tablet': appleLogo,
+  'apple-laptop': appleLogo,
+  'apple-audio': appleLogo,
+  'apple-watch': appleLogo,
+  'google': googleLogo,
+  'xiaomi': xiaomiLogo,
+  'dell': dellLogo,
+  'lenovo': lenovoLogo,
+  'sony': sonyLogo,
+  'sony-camera': sonyLogo,
+  'sony-audio': sonyLogo,
+  'nintendo': nintendoLogo,
+};
+
+// Get brand logo (returns logo path or null for text fallback)
+export const getBrandLogo = (brandId: string): string | null => {
+  return brandLogos[brandId] || null;
+};
 
 export const deviceCategories: DeviceCategory[] = [
   {
     id: 'smartphones',
     name: 'Smartphones',
-    icon: '📱',
+    icon: smartphonesImg,
     hasStorage: true,
     brands: [
       {
@@ -197,7 +237,7 @@ export const deviceCategories: DeviceCategory[] = [
   {
     id: 'tablets',
     name: 'Tablets',
-    icon: '📲',
+    icon: tabletsImg,
     hasStorage: true,
     brands: [
       {
@@ -236,7 +276,7 @@ export const deviceCategories: DeviceCategory[] = [
   {
     id: 'laptops',
     name: 'Laptops',
-    icon: '💻',
+    icon: laptopsImg,
     hasStorage: true,
     brands: [
       {
@@ -311,7 +351,7 @@ export const deviceCategories: DeviceCategory[] = [
   {
     id: 'gaming-consoles',
     name: 'Gaming Consoles',
-    icon: '🎮',
+    icon: gamingConsolesImg,
     hasStorage: false,
     brands: [
       {
@@ -371,7 +411,7 @@ export const deviceCategories: DeviceCategory[] = [
   {
     id: 'headphones',
     name: 'Headphones',
-    icon: '🎧',
+    icon: headphonesImg,
     hasStorage: false,
     brands: [
       {
@@ -434,7 +474,7 @@ export const deviceCategories: DeviceCategory[] = [
   {
     id: 'cameras',
     name: 'Cameras',
-    icon: '📷',
+    icon: camerasImg,
     hasStorage: false,
     brands: [
       {
@@ -492,7 +532,7 @@ export const deviceCategories: DeviceCategory[] = [
   {
     id: 'smartwatches',
     name: 'Smartwatches',
-    icon: '⌚',
+    icon: smartwatchesImg,
     hasStorage: false,
     brands: [
       {

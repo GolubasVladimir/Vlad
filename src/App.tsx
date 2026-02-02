@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { CartProvider } from "@/contexts/CartContext";
+import TawkToChat from "@/components/TawkToChat";
 import Index from "./pages/Index";
 import Dashboard from "./pages/Dashboard";
 import Settings from "./pages/Settings";
@@ -15,6 +16,11 @@ import AdminProducts from "./pages/AdminProducts";
 import CheckoutSuccess from "./pages/CheckoutSuccess";
 import NotFound from "./pages/NotFound";
 
+// TODO: Replace with your Tawk.to Property ID and Widget ID
+// Get these from: https://dashboard.tawk.to → Administration → Channels → Chat Widget
+const TAWKTO_PROPERTY_ID = "YOUR_PROPERTY_ID";
+const TAWKTO_WIDGET_ID = "YOUR_WIDGET_ID";
+
 const queryClient = new QueryClient();
 
 const App = () => (
@@ -24,6 +30,7 @@ const App = () => (
         <TooltipProvider>
           <Toaster />
           <Sonner />
+          <TawkToChat propertyId={TAWKTO_PROPERTY_ID} widgetId={TAWKTO_WIDGET_ID} />
           <BrowserRouter>
             <Routes>
               <Route path="/" element={<Index />} />

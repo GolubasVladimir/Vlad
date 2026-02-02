@@ -16,10 +16,8 @@ import AdminProducts from "./pages/AdminProducts";
 import CheckoutSuccess from "./pages/CheckoutSuccess";
 import NotFound from "./pages/NotFound";
 
-// TODO: Replace with your Tawk.to Property ID and Widget ID
-// Get these from: https://dashboard.tawk.to → Administration → Channels → Chat Widget
-const TAWKTO_PROPERTY_ID = "YOUR_PROPERTY_ID";
-const TAWKTO_WIDGET_ID = "YOUR_WIDGET_ID";
+const TAWKTO_PROPERTY_ID = "6980be2ee66171c383f91f7";
+const TAWKTO_WIDGET_ID = "1jgfedqo6";
 
 const queryClient = new QueryClient();
 

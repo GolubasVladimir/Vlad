@@ -14,26 +14,31 @@ interface TawkToChatProps {
 
 const TawkToChat = ({ propertyId, widgetId }: TawkToChatProps) => {
   useEffect(() => {
-    // Prevent multiple script loads
-    if (window.Tawk_API) return;
-
+    // Initialize Tawk_API
     window.Tawk_API = window.Tawk_API || {};
     window.Tawk_LoadStart = new Date();
 
-    const script = document.createElement('script');
-    script.async = true;
-    script.src = `https://embed.tawk.to/${propertyId}/${widgetId}`;
-    script.charset = 'UTF-8';
-    script.setAttribute('crossorigin', '*');
+    // Check if script already exists
+    const existingScript = document.querySelector(`script[src*="embed.tawk.to"]`);
+    if (existingScript) return;
 
-    document.head.appendChild(script);
+    // Create and insert script exactly like the original Tawk.to code
+    const s1 = document.createElement("script");
+    const s0 = document.getElementsByTagName("script")[0];
+    
+    s1.async = true;
+    s1.src = `https://embed.tawk.to/${propertyId}/${widgetId}`;
+    s1.charset = 'UTF-8';
+    s1.setAttribute('crossorigin', '*');
+    
+    if (s0 && s0.parentNode) {
+      s0.parentNode.insertBefore(s1, s0);
+    } else {
+      document.head.appendChild(s1);
+    }
 
     return () => {
-      // Cleanup on unmount
-      const tawkScript = document.querySelector(`script[src*="embed.tawk.to"]`);
-      if (tawkScript) {
-        tawkScript.remove();
-      }
+      // Don't remove on cleanup to prevent flickering during React re-renders
     };
   }, [propertyId, widgetId]);
 

@@ -29,7 +29,12 @@ const TawkToChat = ({ propertyId, widgetId }: TawkToChatProps) => {
     s1.async = true;
     s1.src = `https://embed.tawk.to/${propertyId}/${widgetId}`;
     s1.charset = 'UTF-8';
-    s1.setAttribute('crossorigin', '*');
+    // NOTE: Setting `crossorigin` can cause the script to be blocked if the provider
+    // doesn't return Access-Control-Allow-Origin. Tawk.to doesn't require it.
+
+    // Lightweight debug signals (safe in prod; helpful if adblock blocks it)
+    s1.onload = () => console.info('[Tawk.to] script loaded');
+    s1.onerror = () => console.error('[Tawk.to] failed to load script');
     
     if (s0 && s0.parentNode) {
       s0.parentNode.insertBefore(s1, s0);

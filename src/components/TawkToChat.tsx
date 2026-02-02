@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { useAdmin } from '@/hooks/useAdmin';
 
 declare global {
   interface Window {
@@ -13,14 +14,31 @@ interface TawkToChatProps {
 }
 
 const TawkToChat = ({ propertyId, widgetId }: TawkToChatProps) => {
+  const { isAdmin, isLoading } = useAdmin();
+
   useEffect(() => {
+    // Don't load chat for admins
+    if (isLoading || isAdmin) {
+      // Hide existing widget if user becomes admin
+      if (window.Tawk_API?.hideWidget) {
+        window.Tawk_API.hideWidget();
+      }
+      return;
+    }
+
     // Initialize Tawk_API
     window.Tawk_API = window.Tawk_API || {};
     window.Tawk_LoadStart = new Date();
 
     // Check if script already exists
     const existingScript = document.querySelector(`script[src*="embed.tawk.to"]`);
-    if (existingScript) return;
+    if (existingScript) {
+      // Show widget if it was hidden
+      if (window.Tawk_API?.showWidget) {
+        window.Tawk_API.showWidget();
+      }
+      return;
+    }
 
     // Create and insert script exactly like the original Tawk.to code
     const s1 = document.createElement("script");
@@ -29,8 +47,6 @@ const TawkToChat = ({ propertyId, widgetId }: TawkToChatProps) => {
     s1.async = true;
     s1.src = `https://embed.tawk.to/${propertyId}/${widgetId}`;
     s1.charset = 'UTF-8';
-    // NOTE: Setting `crossorigin` can cause the script to be blocked if the provider
-    // doesn't return Access-Control-Allow-Origin. Tawk.to doesn't require it.
 
     // Lightweight debug signals (safe in prod; helpful if adblock blocks it)
     s1.onload = () => console.info('[Tawk.to] script loaded');
@@ -45,7 +61,7 @@ const TawkToChat = ({ propertyId, widgetId }: TawkToChatProps) => {
     return () => {
       // Don't remove on cleanup to prevent flickering during React re-renders
     };
-  }, [propertyId, widgetId]);
+  }, [propertyId, widgetId, isAdmin, isLoading]);
 
   return null;
 };

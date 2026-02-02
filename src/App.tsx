@@ -16,7 +16,8 @@ import AdminProducts from "./pages/AdminProducts";
 import CheckoutSuccess from "./pages/CheckoutSuccess";
 import NotFound from "./pages/NotFound";
 
-const TAWKTO_PROPERTY_ID = "6980be2ee66171c383f91f7";
+// From your widget code: https://embed.tawk.to/6980be2fee66171c383f91f7/1jgfedqo6
+const TAWKTO_PROPERTY_ID = "6980be2fee66171c383f91f7";
 const TAWKTO_WIDGET_ID = "1jgfedqo6";
 
 const queryClient = new QueryClient();

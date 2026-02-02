@@ -1,6 +1,7 @@
 import { useState, useRef } from 'react';
 import { Check, X, Upload, Loader2 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
+import { formatPrice } from '@/lib/currency';
 import { Textarea } from '@/components/ui/textarea';
 import {
   Select,
@@ -23,9 +24,9 @@ interface EditableCellProps {
 
 const categories = ['Smartphones', 'Tablets', 'Laptops', 'Accessories'];
 const conditions = [
-  { value: 'new', label: 'New' },
-  { value: 'like-new', label: 'Like New' },
-  { value: 'used', label: 'Used' },
+  { value: 'new', label: 'Nou' },
+  { value: 'like-new', label: 'Ca Nou' },
+  { value: 'used', label: 'Folosit' },
 ];
 
 export const EditableCell = ({ product, field, type = 'text', options }: EditableCellProps) => {
@@ -79,7 +80,7 @@ export const EditableCell = ({ product, field, type = 'text', options }: Editabl
         title="Click to edit"
       >
         {type === 'number' && field === 'price' ? (
-          `$${Number(product[field]).toFixed(2)}`
+          formatPrice(Number(product[field]))
         ) : (
           String(product[field] ?? '-')
         )}
@@ -156,7 +157,7 @@ export const EditableCell = ({ product, field, type = 'text', options }: Editabl
             ) : (
               <Check className="w-4 h-4 mr-1" />
             )}
-            Save
+            Salvează
           </Button>
           <Button
             size="sm"
@@ -164,7 +165,7 @@ export const EditableCell = ({ product, field, type = 'text', options }: Editabl
             className="h-8 text-muted-foreground"
             onClick={handleCancel}
           >
-            Cancel
+            Anulează
           </Button>
         </div>
       </div>
@@ -224,7 +225,7 @@ export const EditableImageCell = ({ product }: EditableImageCellProps) => {
     try {
       const imageUrl = await uploadImage(file);
       await updateProduct.mutateAsync({ id: product.id, image_url: imageUrl });
-      toast.success('Image updated!');
+      toast.success('Imaginea a fost actualizată!');
     } catch (error) {
       console.error('Failed to upload image:', error);
     }
@@ -245,7 +246,7 @@ export const EditableImageCell = ({ product }: EditableImageCellProps) => {
         />
       ) : (
         <div className="w-10 h-10 bg-muted rounded flex items-center justify-center">
-          <span className="text-xs text-muted-foreground">No img</span>
+          <span className="text-xs text-muted-foreground">Fără</span>
         </div>
       )}
       <input

@@ -44,6 +44,11 @@ const productSchema = z.object({
 type ProductFormData = z.infer<typeof productSchema>;
 
 const categories = ['Smartphones', 'Tablets', 'Laptops', 'Accessories'];
+const conditionLabels: Record<string, string> = {
+  'new': 'Nou',
+  'like-new': 'Ca Nou',
+  'used': 'Folosit',
+};
 const conditions = ['new', 'like-new', 'used'];
 const colors = [
   { value: 'Negru', label: 'Negru' },
@@ -101,12 +106,12 @@ const ProductForm = () => {
       <DialogTrigger asChild>
         <Button variant="hero">
           <Plus className="w-4 h-4 mr-2" />
-          Add Product
+          Adaugă Produs
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Add New Product</DialogTitle>
+          <DialogTitle>Adaugă Produs Nou</DialogTitle>
         </DialogHeader>
 
         <Form {...form}>
@@ -116,7 +121,7 @@ const ProductForm = () => {
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Product Name</FormLabel>
+                  <FormLabel>Nume Produs</FormLabel>
                   <FormControl>
                     <Input placeholder="iPhone 15 Pro Max" {...field} />
                   </FormControl>
@@ -145,11 +150,11 @@ const ProductForm = () => {
                 name="category"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Category</FormLabel>
+                    <FormLabel>Categorie</FormLabel>
                     <Select onValueChange={field.onChange} value={field.value}>
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue placeholder="Select category" />
+                          <SelectValue placeholder="Selectează categoria" />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
@@ -172,17 +177,17 @@ const ProductForm = () => {
                 name="condition"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Condition</FormLabel>
+                    <FormLabel>Stare</FormLabel>
                     <Select onValueChange={field.onChange} value={field.value}>
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue placeholder="Select condition" />
+                          <SelectValue placeholder="Selectează starea" />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
                         {conditions.map((cond) => (
                           <SelectItem key={cond} value={cond}>
-                            {cond.charAt(0).toUpperCase() + cond.slice(1)}
+                            {conditionLabels[cond]}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -197,9 +202,9 @@ const ProductForm = () => {
                 name="price"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Price ($)</FormLabel>
+                    <FormLabel>Preț (MDL)</FormLabel>
                     <FormControl>
-                      <Input type="number" step="0.01" min="0" {...field} />
+                      <Input type="number" step="1" min="0" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -213,7 +218,7 @@ const ProductForm = () => {
                 name="storage"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Storage (optional)</FormLabel>
+                    <FormLabel>Stocare (opțional)</FormLabel>
                     <FormControl>
                       <Input placeholder="256GB" {...field} />
                     </FormControl>
@@ -253,10 +258,10 @@ const ProductForm = () => {
               name="description"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Description (optional)</FormLabel>
+                  <FormLabel>Descriere (opțional)</FormLabel>
                   <FormControl>
                     <Textarea
-                      placeholder="Brief product description..."
+                      placeholder="Descriere scurtă a produsului..."
                       className="resize-none"
                       rows={3}
                       {...field}
@@ -273,7 +278,7 @@ const ProductForm = () => {
                 variant="outline"
                 onClick={() => setOpen(false)}
               >
-                Cancel
+                Anulează
               </Button>
               <Button
                 type="submit"
@@ -283,7 +288,7 @@ const ProductForm = () => {
                 {createProduct.isPending && (
                   <Loader2 className="w-4 h-4 mr-2 animate-spin" />
                 )}
-                Add Product
+                Adaugă Produs
               </Button>
             </div>
           </form>

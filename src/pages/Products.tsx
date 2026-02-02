@@ -42,7 +42,7 @@ const Products = () => {
   const [showFilters, setShowFilters] = useState(false);
   const [filters, setFilters] = useState<FilterState>({
     priceMin: 0,
-    priceMax: 10000,
+    priceMax: 100000,
     brands: [],
     conditions: [],
   });
@@ -98,12 +98,12 @@ const Products = () => {
     filters.brands.length > 0 || 
     filters.conditions.length > 0 || 
     filters.priceMin > 0 || 
-    filters.priceMax < 10000;
+    filters.priceMax < 100000;
 
   const clearFilters = () => {
     setFilters({
       priceMin: 0,
-      priceMax: 10000,
+      priceMax: 100000,
       brands: [],
       conditions: [],
     });
@@ -248,7 +248,7 @@ const Products = () => {
                   />
                 </span>
               ))}
-              {(filters.priceMin > 0 || filters.priceMax < 10000) && (
+              {(filters.priceMin > 0 || filters.priceMax < 100000) && (
                 <span className="bg-primary/10 text-primary px-3 py-1 rounded-full text-sm">
                   {formatPrice(filters.priceMin)} - {formatPrice(filters.priceMax)}
                 </span>

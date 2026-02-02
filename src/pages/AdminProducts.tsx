@@ -88,8 +88,8 @@ const AdminProducts = () => {
                 <ArrowLeft className="w-5 h-5" />
               </Button>
               <div>
-                <h1 className="text-3xl font-bold text-foreground">Product Management</h1>
-                <p className="text-muted-foreground">Click any cell to edit inline</p>
+                <h1 className="text-3xl font-bold text-foreground">Gestionare Produse</h1>
+                <p className="text-muted-foreground">Apasă pe orice celulă pentru a edita</p>
               </div>
             </div>
             <ProductForm />
@@ -110,17 +110,17 @@ const AdminProducts = () => {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead className="w-[80px]">Image</TableHead>
-                      <TableHead className="min-w-[150px]">Name</TableHead>
+                      <TableHead className="w-[80px]">Imagine</TableHead>
+                      <TableHead className="min-w-[150px]">Nume</TableHead>
                       <TableHead>Brand</TableHead>
-                      <TableHead>Category</TableHead>
-                      <TableHead>Condition</TableHead>
-                      <TableHead>Storage</TableHead>
-                      <TableHead>Color</TableHead>
-                      <TableHead>Price</TableHead>
-                      <TableHead className="min-w-[200px]">Description</TableHead>
+                      <TableHead>Categorie</TableHead>
+                      <TableHead>Stare</TableHead>
+                      <TableHead>Stocare</TableHead>
+                      <TableHead>Culoare</TableHead>
+                      <TableHead>Preț</TableHead>
+                      <TableHead className="min-w-[200px]">Descriere</TableHead>
                       <TableHead>Status</TableHead>
-                      <TableHead className="text-right">Actions</TableHead>
+                      <TableHead className="text-right">Acțiuni</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -134,7 +134,7 @@ const AdminProducts = () => {
                               size="icon"
                               className="h-8 w-8"
                               onClick={() => setSelectedProduct(product)}
-                              title="Manage all images"
+                              title="Gestionează toate imaginile"
                             >
                               <Images className="w-4 h-4" />
                               {getImageCount(product) > 1 && (
@@ -171,7 +171,7 @@ const AdminProducts = () => {
                         </TableCell>
                         <TableCell>
                           <Badge variant={product.is_active ? 'default' : 'outline'}>
-                            {product.is_active ? 'Active' : 'Inactive'}
+                            {product.is_active ? 'Activ' : 'Inactiv'}
                           </Badge>
                         </TableCell>
                         <TableCell className="text-right">
@@ -180,7 +180,7 @@ const AdminProducts = () => {
                               variant="ghost"
                               size="icon"
                               onClick={() => handleToggleActive(product.id, product.is_active)}
-                              title={product.is_active ? 'Hide product' : 'Show product'}
+                              title={product.is_active ? 'Ascunde produsul' : 'Afișează produsul'}
                             >
                               {product.is_active ? (
                                 <EyeOff className="w-4 h-4" />
@@ -206,9 +206,9 @@ const AdminProducts = () => {
             ) : (
               <div className="p-12 text-center">
                 <Package className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-                <h3 className="text-lg font-medium text-foreground mb-2">No products yet</h3>
+                <h3 className="text-lg font-medium text-foreground mb-2">Niciun produs încă</h3>
                 <p className="text-muted-foreground mb-6">
-                  Start by adding your first product
+                  Începe prin adăugarea primului produs
                 </p>
               </div>
             )}
@@ -220,7 +220,7 @@ const AdminProducts = () => {
       <Dialog open={!!selectedProduct} onOpenChange={() => setSelectedProduct(null)}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle>Manage Images - {selectedProduct?.name}</DialogTitle>
+            <DialogTitle>Gestionare Imagini - {selectedProduct?.name}</DialogTitle>
           </DialogHeader>
           {selectedProduct && (
             <MultiImageUpload

@@ -57,15 +57,15 @@ const ProductFilters = ({
             </Label>
             <Slider
               min={0}
-              max={10000}
-              step={50}
+              max={100000}
+              step={500}
               value={[filters.priceMin, filters.priceMax]}
               onValueChange={handlePriceChange}
               className="mt-2"
             />
             <div className="flex justify-between text-xs text-muted-foreground mt-1">
               <span>0 MDL</span>
-              <span>10.000 MDL</span>
+              <span>100.000 MDL</span>
             </div>
           </div>
 

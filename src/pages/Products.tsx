@@ -10,22 +10,17 @@ import { Input } from '@/components/ui/input';
 import { useProducts } from '@/hooks/useProducts';
 import AuthModal from '@/components/AuthModal';
 import { formatPrice } from '@/lib/currency';
+import { productCategories, getCategoryLabel } from '@/data/categories';
 
-const categories = ['Toate', 'Smartphones', 'Tablets', 'Laptops', 'Accessories'];
-const categoryMap: Record<string, string | undefined> = {
-  'Toate': undefined,
-  'Smartphones': 'Smartphones',
-  'Tablets': 'Tablets',
-  'Laptops': 'Laptops',
-  'Accessories': 'Accessories',
-};
+// Build category options from single source of truth
+const allCategoriesOption = { id: 'all', name: 'Toate', label: 'Toate', image: '' };
+const categoryOptions = [allCategoriesOption, ...productCategories];
 
-const categoryLabels: Record<string, string> = {
-  'Toate': 'Toate',
-  'Smartphones': 'Telefoane',
-  'Tablets': 'Tablete',
-  'Laptops': 'Laptopuri',
-  'Accessories': 'Accesorii',
+// Map category label to database name
+const getCategoryDbName = (categoryId: string): string | undefined => {
+  if (categoryId === 'all') return undefined;
+  const cat = productCategories.find(c => c.id === categoryId);
+  return cat?.name;
 };
 
 export interface FilterState {
@@ -36,7 +31,7 @@ export interface FilterState {
 }
 
 const Products = () => {
-  const [selectedCategory, setSelectedCategory] = useState<string>('Toate');
+  const [selectedCategoryId, setSelectedCategoryId] = useState<string>('all');
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [showFilters, setShowFilters] = useState(false);
@@ -47,7 +42,7 @@ const Products = () => {
     conditions: [],
   });
 
-  const { data: products, isLoading } = useProducts(categoryMap[selectedCategory]);
+  const { data: products, isLoading } = useProducts(getCategoryDbName(selectedCategoryId));
 
   // Get unique brands and conditions for filters
   const availableBrands = useMemo(() => {
@@ -185,14 +180,17 @@ const Products = () => {
             transition={{ delay: 0.1 }}
             className="flex flex-wrap justify-center gap-3 mb-6"
           >
-            {categories.map((category) => (
+            {categoryOptions.map((category) => (
               <Button
-                key={category}
-                variant={selectedCategory === category ? 'default' : 'outline'}
-                onClick={() => setSelectedCategory(category)}
-                className="rounded-full"
+                key={category.id}
+                variant={selectedCategoryId === category.id ? 'default' : 'outline'}
+                onClick={() => setSelectedCategoryId(category.id)}
+                className="rounded-full gap-2"
               >
-                {categoryLabels[category]}
+                {category.image && (
+                  <img src={category.image} alt="" className="w-5 h-5 object-contain" />
+                )}
+                {category.label}
               </Button>
             ))}
           </motion.div>
@@ -295,9 +293,9 @@ const Products = () => {
               <p className="text-muted-foreground mb-4">
                 {searchQuery || hasActiveFilters
                   ? 'Încearcă să ajustezi căutarea sau filtrele'
-                  : selectedCategory === 'Toate'
+                  : selectedCategoryId === 'all'
                   ? 'Revino în curând pentru produse noi!'
-                  : `Nu sunt ${categoryLabels[selectedCategory].toLowerCase()} disponibile momentan.`}
+                  : `Nu sunt ${categoryOptions.find(c => c.id === selectedCategoryId)?.label.toLowerCase() || 'produse'} disponibile momentan.`}
               </p>
               {(searchQuery || hasActiveFilters) && (
                 <Button variant="outline" onClick={clearFilters}>

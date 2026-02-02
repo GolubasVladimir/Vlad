@@ -17,6 +17,7 @@ import {
   conditionOptions,
   calculatePrice,
   isModelSupported,
+  getBrandLogo,
   type DeviceCategory,
   type DeviceBrand,
   type DeviceModel,
@@ -323,9 +324,11 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
                         onClick={() => handleCategorySelect(category)}
                         className="p-6 rounded-2xl border-2 border-border hover:border-primary bg-background hover:bg-primary/5 transition-all duration-200 flex flex-col items-center gap-3 group"
                       >
-                        <span className="text-4xl group-hover:scale-110 transition-transform">
-                          {category.icon}
-                        </span>
+                        <img 
+                          src={category.icon} 
+                          alt={categoryLabels[category.name] || category.name}
+                          className="w-16 h-16 object-contain group-hover:scale-110 transition-transform"
+                        />
                         <span className="font-medium text-foreground text-sm text-center">
                           {categoryLabels[category.name] || category.name}
                         </span>
@@ -343,20 +346,31 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
                     transition={{ duration: 0.2 }}
                     className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4"
                   >
-                    {selection.category.brands.map((brand) => (
-                      <button
-                        key={brand.id}
-                        onClick={() => handleBrandSelect(brand)}
-                        className="p-6 rounded-2xl border-2 border-border hover:border-primary bg-background hover:bg-primary/5 transition-all duration-200 flex flex-col items-center gap-3 group"
-                      >
-                        <span className="text-4xl group-hover:scale-110 transition-transform">
-                          {brand.logo}
-                        </span>
-                        <span className="font-medium text-foreground">
-                          {brand.name}
-                        </span>
-                      </button>
-                    ))}
+                    {selection.category.brands.map((brand) => {
+                      const brandLogo = getBrandLogo(brand.id);
+                      return (
+                        <button
+                          key={brand.id}
+                          onClick={() => handleBrandSelect(brand)}
+                          className="p-6 rounded-2xl border-2 border-border hover:border-primary bg-background hover:bg-primary/5 transition-all duration-200 flex flex-col items-center gap-3 group"
+                        >
+                          {brandLogo ? (
+                            <img 
+                              src={brandLogo} 
+                              alt={brand.name}
+                              className="w-12 h-12 object-contain group-hover:scale-110 transition-transform"
+                            />
+                          ) : (
+                            <span className="w-12 h-12 flex items-center justify-center text-2xl font-bold text-primary bg-primary/10 rounded-xl group-hover:scale-110 transition-transform">
+                              {brand.name.charAt(0)}
+                            </span>
+                          )}
+                          <span className="font-medium text-foreground">
+                            {brand.name}
+                          </span>
+                        </button>
+                      );
+                    })}
                   </motion.div>
                 )}
 

@@ -110,7 +110,7 @@ serve(async (req) => {
           `<tr>
             <td style="padding: 12px; border-bottom: 1px solid #eee;">${item.name}</td>
             <td style="padding: 12px; border-bottom: 1px solid #eee; text-align: center;">${item.quantity}</td>
-            <td style="padding: 12px; border-bottom: 1px solid #eee; text-align: right;">$${item.price.toFixed(2)}</td>
+            <td style="padding: 12px; border-bottom: 1px solid #eee; text-align: right;">${item.price.toFixed(2)} MDL</td>
           </tr>`
       )
       .join("");
@@ -130,7 +130,7 @@ serve(async (req) => {
         <tfoot>
           <tr style="font-weight: bold; background: #f5f5f5;">
             <td colspan="2" style="padding: 12px;">Total</td>
-            <td style="padding: 12px; text-align: right;">$${totalAmount.toFixed(2)}</td>
+            <td style="padding: 12px; text-align: right;">${totalAmount.toFixed(2)} MDL</td>
           </tr>
         </tfoot>
       </table>
@@ -201,7 +201,7 @@ serve(async (req) => {
 
       case "admin_alert":
         to = [ADMIN_EMAIL];
-        subject = `🔔 New Order - #${orderId.slice(0, 8).toUpperCase()} - $${totalAmount.toFixed(2)}`;
+        subject = `🔔 New Order - #${orderId.slice(0, 8).toUpperCase()} - ${totalAmount.toFixed(2)} MDL`;
         html = `
           <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
             <div style="background: #1f2937; padding: 30px; text-align: center; border-radius: 12px 12px 0 0;">

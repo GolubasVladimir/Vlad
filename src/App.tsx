@@ -14,6 +14,7 @@ import Products from "./pages/Products";
 import ProductDetail from "./pages/ProductDetail";
 import AdminProducts from "./pages/AdminProducts";
 import CheckoutSuccess from "./pages/CheckoutSuccess";
+import ResetPassword from "./pages/ResetPassword";
 import NotFound from "./pages/NotFound";
 
 // From your widget code: https://embed.tawk.to/6980be2fee66171c383f91f7/1jgfedqo6

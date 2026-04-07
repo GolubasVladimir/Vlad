@@ -182,6 +182,7 @@ const AuthModal = ({ isOpen, onClose, defaultMode = 'signin' }: AuthModalProps) 
               </div>
             </div>
           </motion.div>
+          </div>
         </>
       )}
     </AnimatePresence>

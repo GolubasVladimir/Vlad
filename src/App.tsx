@@ -42,6 +42,17 @@ const App = () => (
               <Route path="/admin/products" element={<AdminProducts />} />
               <Route path="/reset-password" element={<ResetPassword />} />
               <Route path="/checkout-success" element={<CheckoutSuccess />} />
+              <Route path="/about" element={<AboutUs />} />
+              <Route path="/careers" element={<Careers />} />
+              <Route path="/press" element={<Press />} />
+              <Route path="/blog" element={<Blog />} />
+              <Route path="/help" element={<HelpCenter />} />
+              <Route path="/contact" element={<Contact />} />
+              <Route path="/shipping" element={<ShippingInfo />} />
+              <Route path="/track-order" element={<TrackOrder />} />
+              <Route path="/privacy" element={<PrivacyPolicy />} />
+              <Route path="/terms" element={<TermsAndConditions />} />
+              <Route path="/cookies" element={<CookiePolicy />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>

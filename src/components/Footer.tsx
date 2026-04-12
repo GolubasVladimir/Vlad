@@ -1,23 +1,24 @@
 import { Smartphone, Mail, Phone, MapPin } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 const Footer = () => {
   const links = {
     company: [
-      { label: 'Despre Noi', href: '#' },
-      { label: 'Cariere', href: '#' },
-      { label: 'Presă', href: '#' },
-      { label: 'Blog', href: '#' },
+      { label: 'Despre Noi', href: '/about' },
+      { label: 'Cariere', href: '/careers' },
+      { label: 'Presă', href: '/press' },
+      { label: 'Blog', href: '/blog' },
     ],
     support: [
-      { label: 'Centru de Ajutor', href: '#' },
-      { label: 'Contactează-ne', href: '#' },
-      { label: 'Info Livrare', href: '#' },
-      { label: 'Urmărește Comanda', href: '#' },
+      { label: 'Centru de Ajutor', href: '/help' },
+      { label: 'Contactează-ne', href: '/contact' },
+      { label: 'Info Livrare', href: '/shipping' },
+      { label: 'Urmărește Comanda', href: '/track-order' },
     ],
     legal: [
-      { label: 'Politica de Confidențialitate', href: '#' },
-      { label: 'Termeni și Condiții', href: '#' },
-      { label: 'Politica Cookie', href: '#' },
+      { label: 'Politica de Confidențialitate', href: '/privacy' },
+      { label: 'Termeni și Condiții', href: '/terms' },
+      { label: 'Politica Cookie', href: '/cookies' },
     ],
   };
 
@@ -67,12 +68,12 @@ const Footer = () => {
             <ul className="space-y-3">
               {links.company.map((link) => (
                 <li key={link.label}>
-                  <a
-                    href={link.href}
+                  <Link
+                    to={link.href}
                     className="text-muted-foreground hover:text-primary transition-colors"
                   >
                     {link.label}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -84,12 +85,12 @@ const Footer = () => {
             <ul className="space-y-3">
               {links.support.map((link) => (
                 <li key={link.label}>
-                  <a
-                    href={link.href}
+                  <Link
+                    to={link.href}
                     className="text-muted-foreground hover:text-primary transition-colors"
                   >
                     {link.label}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -101,12 +102,12 @@ const Footer = () => {
             <ul className="space-y-3">
               {links.legal.map((link) => (
                 <li key={link.label}>
-                  <a
-                    href={link.href}
+                  <Link
+                    to={link.href}
                     className="text-muted-foreground hover:text-primary transition-colors"
                   >
                     {link.label}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>

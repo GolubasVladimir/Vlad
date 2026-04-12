@@ -17,14 +17,26 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { formatPrice } from '@/lib/currency';
 
-const CartDrawer = () => {
+interface CartDrawerProps {
+  onAuthRequired?: () => void;
+}
+
+const CartDrawer = ({ onAuthRequired }: CartDrawerProps) => {
   const { items, removeFromCart, updateQuantity, clearCart, totalItems, totalPrice } = useCart();
   const { user } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
 
   const handleCheckout = async () => {
     if (items.length === 0) {
       toast.error('Coșul tău este gol');
+      return;
+    }
+
+    if (!user) {
+      setIsOpen(false);
+      onAuthRequired?.();
+      toast.info('Trebuie să te autentifici pentru a finaliza comanda');
       return;
     }
 
@@ -63,7 +75,7 @@ const CartDrawer = () => {
   };
 
   return (
-    <Sheet>
+    <Sheet open={isOpen} onOpenChange={setIsOpen}>
       <SheetTrigger asChild>
         <Button variant="ghost" size="icon" className="relative">
           <ShoppingCart className="w-5 h-5" />

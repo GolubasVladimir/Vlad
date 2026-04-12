@@ -22,6 +22,18 @@ const Header = ({ onAuthClick }: HeaderProps) => {
     { href: '#faq', label: 'Întrebări Frecvente' },
   ];
 
+  const handleAnchorClick = (e: React.MouseEvent, href: string) => {
+    e.preventDefault();
+    const hash = href;
+    const currentPath = window.location.pathname;
+    if (currentPath !== '/') {
+      navigate('/' + hash);
+    } else {
+      const el = document.querySelector(hash);
+      el?.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-lg border-b border-border/50">
       <div className="container mx-auto px-4">
@@ -48,9 +60,10 @@ const Header = ({ onAuthClick }: HeaderProps) => {
                   {link.label}
                 </button>
               ) : (
-                <a
+              <a
                   key={link.href}
                   href={link.href}
+                  onClick={(e) => handleAnchorClick(e, link.href)}
                   className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
                 >
                   {link.label}
@@ -61,7 +74,7 @@ const Header = ({ onAuthClick }: HeaderProps) => {
 
           {/* Desktop CTA */}
           <div className="hidden md:flex items-center gap-3">
-            <CartDrawer />
+            <CartDrawer onAuthRequired={onAuthClick} />
             {user ? (
               <Button variant="hero" size="sm" onClick={() => navigate('/dashboard')}>
                 <User className="w-4 h-4 mr-2" />
@@ -120,7 +133,10 @@ const Header = ({ onAuthClick }: HeaderProps) => {
                     key={link.href}
                     href={link.href}
                     className="text-base font-medium text-muted-foreground hover:text-foreground transition-colors py-2"
-                    onClick={() => setIsMobileMenuOpen(false)}
+                    onClick={(e) => {
+                      handleAnchorClick(e, link.href);
+                      setIsMobileMenuOpen(false);
+                    }}
                   >
                     {link.label}
                   </a>
@@ -128,7 +144,7 @@ const Header = ({ onAuthClick }: HeaderProps) => {
               ))}
               <div className="flex flex-col gap-2 pt-2 border-t border-border/50">
                 <div className="flex justify-center py-2">
-                  <CartDrawer />
+                  <CartDrawer onAuthRequired={onAuthClick} />
                 </div>
                 {user ? (
                   <Button variant="hero" className="w-full justify-center" onClick={() => navigate('/dashboard')}>

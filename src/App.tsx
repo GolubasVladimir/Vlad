@@ -16,6 +16,17 @@ import AdminProducts from "./pages/AdminProducts";
 import CheckoutSuccess from "./pages/CheckoutSuccess";
 import ResetPassword from "./pages/ResetPassword";
 import NotFound from "./pages/NotFound";
+import AboutUs from "./pages/AboutUs";
+import Careers from "./pages/Careers";
+import Press from "./pages/Press";
+import Blog from "./pages/Blog";
+import HelpCenter from "./pages/HelpCenter";
+import Contact from "./pages/Contact";
+import ShippingInfo from "./pages/ShippingInfo";
+import TrackOrder from "./pages/TrackOrder";
+import PrivacyPolicy from "./pages/PrivacyPolicy";
+import TermsAndConditions from "./pages/TermsAndConditions";
+import CookiePolicy from "./pages/CookiePolicy";
 
 // From your widget code: https://embed.tawk.to/6980be2fee66171c383f91f7/1jgfedqo6
 const TAWKTO_PROPERTY_ID = "6980be2fee66171c383f91f7";

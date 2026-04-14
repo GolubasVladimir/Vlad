@@ -15,6 +15,18 @@ import dellLogo from '@/assets/brands/dell.svg';
 import lenovoLogo from '@/assets/brands/lenovo.png';
 import sonyLogo from '@/assets/brands/sony.svg';
 import nintendoLogo from '@/assets/brands/nintendo.svg';
+import samsungLogo from '@/assets/brands/samsung.svg';
+import oneplusLogo from '@/assets/brands/oneplus.svg';
+import huaweiLogo from '@/assets/brands/huawei.svg';
+import microsoftLogo from '@/assets/brands/microsoft.svg';
+import valveLogo from '@/assets/brands/valve.svg';
+import boseLogo from '@/assets/brands/bose.svg';
+import beatsLogo from '@/assets/brands/beats.svg';
+import canonLogo from '@/assets/brands/canon.svg';
+import nikonLogo from '@/assets/brands/nikon.svg';
+import fujifilmLogo from '@/assets/brands/fujifilm.svg';
+import goproLogo from '@/assets/brands/gopro.svg';
+import garminLogo from '@/assets/brands/garmin.svg';
 
 export interface DeviceModel {
   id: string;

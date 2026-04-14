@@ -90,6 +90,19 @@ export const brandLogos: Record<string, string> = {
   'sony-camera': sonyLogo,
   'sony-audio': sonyLogo,
   'nintendo': nintendoLogo,
+  'samsung': samsungLogo,
+  'samsung-tablet': samsungLogo,
+  'oneplus': oneplusLogo,
+  'huawei': huaweiLogo,
+  'microsoft': microsoftLogo,
+  'valve': valveLogo,
+  'bose': boseLogo,
+  'beats': beatsLogo,
+  'canon': canonLogo,
+  'nikon': nikonLogo,
+  'fujifilm': fujifilmLogo,
+  'gopro': goproLogo,
+  'garmin': garminLogo,
 };
 
 // Get brand logo (returns logo path or null for text fallback)

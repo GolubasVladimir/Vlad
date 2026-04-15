@@ -21,7 +21,7 @@ const FAQ = () => {
     {
       question: 'Cât durează să primesc plata?',
       answer:
-        'După ce primim și verificăm dispozitivul tău, plata este procesată de obicei în 1-2 zile lucrătoare. Poți alege PayPal, transfer bancar sau cec.',
+        'După ce primim și verificăm dispozitivul tău, plata este procesată de obicei în 1-2 zile lucrătoare. Poți alege PayPal sau transfer bancar.',
     },
     {
       question: 'Ce se întâmplă dacă starea dispozitivului diferă de cea declarată?',

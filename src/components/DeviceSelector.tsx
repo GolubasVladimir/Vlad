@@ -358,7 +358,7 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
                             <img 
                               src={brandLogo} 
                               alt={brand.name}
-                              className="w-12 h-12 object-contain group-hover:scale-110 transition-transform"
+                              className="w-20 h-16 object-contain group-hover:scale-110 transition-transform"
                             />
                           ) : (
                             <span className="w-12 h-12 flex items-center justify-center text-2xl font-bold text-primary bg-primary/10 rounded-xl group-hover:scale-110 transition-transform">

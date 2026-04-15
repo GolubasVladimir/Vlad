@@ -18,17 +18,29 @@ const TawkToChat = ({ propertyId, widgetId }: TawkToChatProps) => {
 
   useEffect(() => {
     // Don't load chat for admins
-    if (isLoading || isAdmin) {
+    if (isLoading) return;
+    
+    if (isAdmin) {
       // Hide existing widget if user becomes admin
       if (window.Tawk_API?.hideWidget) {
         window.Tawk_API.hideWidget();
       }
+      // Also try on ready callback
+      window.Tawk_API = window.Tawk_API || {};
+      window.Tawk_API.onLoad = function() {
+        window.Tawk_API?.hideWidget?.();
+      };
       return;
     }
 
     // Initialize Tawk_API
     window.Tawk_API = window.Tawk_API || {};
     window.Tawk_LoadStart = new Date();
+    
+    // Show widget when not admin
+    window.Tawk_API.onLoad = function() {
+      window.Tawk_API?.showWidget?.();
+    };
 
     // Check if script already exists
     const existingScript = document.querySelector(`script[src*="embed.tawk.to"]`);
@@ -48,7 +60,6 @@ const TawkToChat = ({ propertyId, widgetId }: TawkToChatProps) => {
     s1.src = `https://embed.tawk.to/${propertyId}/${widgetId}`;
     s1.charset = 'UTF-8';
 
-    // Lightweight debug signals (safe in prod; helpful if adblock blocks it)
     s1.onload = () => console.info('[Tawk.to] script loaded');
     s1.onerror = () => console.error('[Tawk.to] failed to load script');
     

@@ -7,7 +7,7 @@ const Footer = () => {
       { label: 'Despre Noi', href: '/about' },
       { label: 'Cariere', href: '/careers' },
       { label: 'Presă', href: '/press' },
-      { label: 'Blog', href: '/blog' },
+      
     ],
     support: [
       { label: 'Centru de Ajutor', href: '/help' },
@@ -118,18 +118,8 @@ const Footer = () => {
         <div className="mt-16 pt-8 border-t border-muted-foreground/20">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
             <p className="text-muted-foreground text-sm">
-              © 2024 TechFlip. Toate drepturile rezervate.
+              © 2026 TechFlip. Toate drepturile rezervate.
             </p>
-            <div className="flex items-center gap-6">
-              {['🔒 Securizat', '✓ Verificat', '⚡ Rapid'].map((badge, index) => (
-                <span
-                  key={index}
-                  className="text-sm text-muted-foreground flex items-center gap-1"
-                >
-                  {badge}
-                </span>
-              ))}
-            </div>
           </div>
         </div>
       </div>

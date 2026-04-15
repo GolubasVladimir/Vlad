@@ -263,17 +263,17 @@ const Settings = () => {
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="bankAccount">Număr Cont (ultimele 4 cifre)</Label>
+                    <Label htmlFor="bankAccount">IBAN</Label>
                     <Input
                       id="bankAccount"
                       type="text"
-                      placeholder="1234"
-                      maxLength={4}
+                      placeholder="MD24AG000225100013104168"
+                      maxLength={34}
                       value={bankAccountLast4}
-                      onChange={(e) => setBankAccountLast4(e.target.value.replace(/\D/g, ''))}
+                      onChange={(e) => setBankAccountLast4(e.target.value.replace(/[^A-Za-z0-9]/g, '').toUpperCase())}
                     />
                     <p className="text-xs text-muted-foreground">
-                      Din motive de securitate, stocăm doar ultimele 4 cifre. Detaliile complete vor fi colectate la momentul plății.
+                      Introduceți codul IBAN complet al contului dumneavoastră bancar.
                     </p>
                   </div>
                 </motion.div>

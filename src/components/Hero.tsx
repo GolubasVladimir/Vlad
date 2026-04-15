@@ -40,7 +40,7 @@ const Hero = () => {
             className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-foreground leading-tight mb-6"
           >
             Transformă Vechea Ta Tehnologie în{' '}
-            <span className="text-gradient">Bani Cash</span>
+            <span className="text-gradient">Fonduri pe Cardul Tău</span>
           </motion.h1>
 
           {/* Subtitle */}

@@ -19,7 +19,7 @@ import NotFound from "./pages/NotFound";
 import AboutUs from "./pages/AboutUs";
 import Careers from "./pages/Careers";
 import Press from "./pages/Press";
-import Blog from "./pages/Blog";
+
 import HelpCenter from "./pages/HelpCenter";
 import Contact from "./pages/Contact";
 import ShippingInfo from "./pages/ShippingInfo";
@@ -56,7 +56,7 @@ const App = () => (
               <Route path="/about" element={<AboutUs />} />
               <Route path="/careers" element={<Careers />} />
               <Route path="/press" element={<Press />} />
-              <Route path="/blog" element={<Blog />} />
+              
               <Route path="/help" element={<HelpCenter />} />
               <Route path="/contact" element={<Contact />} />
               <Route path="/shipping" element={<ShippingInfo />} />

@@ -129,7 +129,9 @@
   .shadow-card {
     box-shadow: var(--shadow-card);
   }
-  
+  #lovable-badge {
+  display: none !important;
+}
   .text-gradient {
     background: var(--gradient-primary);
     -webkit-background-clip: text;

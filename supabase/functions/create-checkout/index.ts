@@ -21,6 +21,10 @@ interface CartItem {
     price: number;
     image_url?: string;
     brand: string;
+    category?: string;
+    condition?: string;
+    storage?: string;
+    color?: string;
   };
   quantity: number;
 }
@@ -145,6 +149,11 @@ serve(async (req) => {
       items: items.map(i => ({
         product_id: i.product.id,
         name: i.product.name,
+        brand: i.product.brand,
+        category: i.product.category,
+        condition: i.product.condition,
+        storage: i.product.storage,
+        color: i.product.color,
         price: i.product.price,
         quantity: i.quantity,
         image_url: i.product.image_url,

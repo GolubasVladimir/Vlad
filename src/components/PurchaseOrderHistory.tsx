@@ -78,7 +78,8 @@ const PurchaseOrderHistory = () => {
               transition={{ delay: index * 0.05 }}
               className="p-6 hover:bg-muted/30 transition-colors"
             >
-              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              {/* Order Header */}
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-4">
                 <div className="flex items-start gap-4">
                   <div className={`w-12 h-12 rounded-full ${status.bg} flex items-center justify-center flex-shrink-0`}>
                     <StatusIcon className={`w-6 h-6 ${status.color}`} />
@@ -90,26 +91,14 @@ const PurchaseOrderHistory = () => {
                     <p className="text-sm text-muted-foreground">
                       {itemCount} {itemCount !== 1 ? 'articole' : 'articol'} • {new Date(order.created_at).toLocaleDateString('ro-RO')}
                     </p>
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      {items.slice(0, 3).map((item, i) => (
-                        <span key={i} className="text-xs bg-secondary px-2 py-1 rounded">
-                          {item.name} {item.quantity > 1 && `x${item.quantity}`}
-                        </span>
-                      ))}
-                      {items.length > 3 && (
-                        <span className="text-xs bg-secondary px-2 py-1 rounded text-muted-foreground">
-                          +{items.length - 3} în plus
-                        </span>
-                      )}
-                    </div>
                     {order.tracking_number && (
-                      <p className="text-xs text-muted-foreground mt-2">
-                        Tracking: {order.tracking_number}
+                      <p className="text-xs text-muted-foreground mt-1">
+                        Tracking: <span className="font-medium text-foreground">{order.tracking_number}</span>
                       </p>
                     )}
                   </div>
                 </div>
-                <div className="flex items-center gap-6">
+                <div className="flex items-center gap-4">
                   <div className="text-right">
                     <p className="text-lg font-bold text-foreground">
                       {formatPrice(Number(order.total_amount))}
@@ -119,6 +108,67 @@ const PurchaseOrderHistory = () => {
                     {status.label}
                   </span>
                 </div>
+              </div>
+
+              {/* Detailed Item List */}
+              <div className="space-y-3 pl-0 lg:pl-16">
+                {items.map((item, i) => (
+                  <div
+                    key={i}
+                    className="flex items-start gap-4 p-3 rounded-lg bg-muted/30 border border-border/40"
+                  >
+                    {item.image_url ? (
+                      <img
+                        src={item.image_url}
+                        alt={item.name}
+                        className="w-16 h-16 rounded-md object-cover bg-background flex-shrink-0"
+                      />
+                    ) : (
+                      <div className="w-16 h-16 rounded-md bg-secondary flex items-center justify-center flex-shrink-0">
+                        <Package className="w-6 h-6 text-muted-foreground" />
+                      </div>
+                    )}
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <h4 className="font-medium text-foreground truncate">
+                            {item.brand ? `${item.brand} ${item.name}` : item.name}
+                          </h4>
+                          <div className="mt-1 flex flex-wrap gap-1.5">
+                            {item.storage && (
+                              <span className="text-xs px-2 py-0.5 rounded bg-background border border-border/50 text-muted-foreground">
+                                Memorie: <span className="text-foreground font-medium">{item.storage}</span>
+                              </span>
+                            )}
+                            {item.color && (
+                              <span className="text-xs px-2 py-0.5 rounded bg-background border border-border/50 text-muted-foreground">
+                                Culoare: <span className="text-foreground font-medium">{item.color}</span>
+                              </span>
+                            )}
+                            {item.condition && (
+                              <span className="text-xs px-2 py-0.5 rounded bg-background border border-border/50 text-muted-foreground">
+                                Stare: <span className="text-foreground font-medium">{item.condition}</span>
+                              </span>
+                            )}
+                            {item.category && (
+                              <span className="text-xs px-2 py-0.5 rounded bg-background border border-border/50 text-muted-foreground capitalize">
+                                {item.category}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                        <div className="text-right flex-shrink-0">
+                          <p className="text-sm font-semibold text-foreground">
+                            {formatPrice(item.price)}
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            Cantitate: {item.quantity}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
               </div>
             </motion.div>
           );

@@ -92,6 +92,7 @@ export const brandLogos: Record<string, string> = {
   'nintendo': nintendoLogo,
   'samsung': samsungLogo,
   'samsung-tablet': samsungLogo,
+  'samsung-watch': samsungLogo,
   'oneplus': oneplusLogo,
   'huawei': huaweiLogo,
   'microsoft': microsoftLogo,

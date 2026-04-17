@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Package, Clock, CheckCircle, DollarSign, Truck, Search, LogOut, Plus, Settings, ShieldCheck, ShoppingBag } from 'lucide-react';
@@ -12,7 +12,10 @@ import { usePurchaseOrders } from '@/hooks/usePurchaseOrders';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import PurchaseOrderHistory from '@/components/PurchaseOrderHistory';
-import type { Enums } from '@/integrations/supabase/types';
+import SellOrderDetailsDialog from '@/components/SellOrderDetailsDialog';
+import type { Tables, Enums } from '@/integrations/supabase/types';
+
+type SellOrder = Tables<'sell_orders'>;
 
 type OrderStatus = Enums<'order_status'>;
 
@@ -31,6 +34,7 @@ const Dashboard = () => {
   const { data: purchaseOrders } = usePurchaseOrders();
   const { isAdmin } = useAdmin();
   const navigate = useNavigate();
+  const [selectedSellOrder, setSelectedSellOrder] = useState<SellOrder | null>(null);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -211,9 +215,15 @@ const Dashboard = () => {
                                 <StatusIcon className={`w-6 h-6 ${status.color}`} />
                               </div>
                               <div>
-                                <h3 className="font-medium text-foreground">
+                                <button
+                                  onClick={() => setSelectedSellOrder(order)}
+                                  className="font-medium text-foreground hover:text-primary hover:underline transition-colors text-left block"
+                                >
+                                  Comandă #{order.id.slice(0, 8).toUpperCase()}
+                                </button>
+                                <p className="text-sm text-foreground">
                                   {order.brand} {order.model}
-                                </h3>
+                                </p>
                                 <p className="text-sm text-muted-foreground">
                                   {order.storage && `${order.storage} • `}
                                   stare {order.condition}
@@ -249,6 +259,12 @@ const Dashboard = () => {
         </div>
       </main>
       <Footer />
+      <SellOrderDetailsDialog
+        order={selectedSellOrder}
+        open={!!selectedSellOrder}
+        onOpenChange={(open) => !open && setSelectedSellOrder(null)}
+        statusLabel={selectedSellOrder ? statusConfig[selectedSellOrder.status].label : undefined}
+      />
     </div>
   );
 };

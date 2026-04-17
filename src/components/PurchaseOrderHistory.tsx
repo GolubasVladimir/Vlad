@@ -1,9 +1,11 @@
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Package, Clock, CheckCircle, Truck, CreditCard, XCircle, ShoppingBag } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
-import { usePurchaseOrders, parseOrderItems } from '@/hooks/usePurchaseOrders';
+import { usePurchaseOrders, parseOrderItems, type PurchaseOrder } from '@/hooks/usePurchaseOrders';
 import { formatPrice } from '@/lib/currency';
+import PurchaseOrderDetailsDialog from './PurchaseOrderDetailsDialog';
 
 const statusConfig: Record<string, { icon: typeof Clock; color: string; bg: string; label: string }> = {
   pending: { icon: Clock, color: 'text-amber-600', bg: 'bg-amber-100 dark:bg-amber-900/30', label: 'În Așteptare' },
@@ -17,6 +19,7 @@ const statusConfig: Record<string, { icon: typeof Clock; color: string; bg: stri
 const PurchaseOrderHistory = () => {
   const { data: orders, isLoading } = usePurchaseOrders();
   const navigate = useNavigate();
+  const [selectedOrder, setSelectedOrder] = useState<PurchaseOrder | null>(null);
 
   if (isLoading) {
     return (
@@ -85,9 +88,12 @@ const PurchaseOrderHistory = () => {
                     <StatusIcon className={`w-6 h-6 ${status.color}`} />
                   </div>
                   <div>
-                    <h3 className="font-medium text-foreground">
+                    <button
+                      onClick={() => setSelectedOrder(order)}
+                      className="font-medium text-foreground hover:text-primary hover:underline transition-colors text-left"
+                    >
                       Comandă #{order.id.slice(0, 8).toUpperCase()}
-                    </h3>
+                    </button>
                     <p className="text-sm text-muted-foreground">
                       {itemCount} {itemCount !== 1 ? 'articole' : 'articol'} • {new Date(order.created_at).toLocaleDateString('ro-RO')}
                     </p>
@@ -174,6 +180,11 @@ const PurchaseOrderHistory = () => {
           );
         })}
       </div>
+      <PurchaseOrderDetailsDialog
+        order={selectedOrder}
+        open={!!selectedOrder}
+        onOpenChange={(open) => !open && setSelectedOrder(null)}
+      />
     </div>
   );
 };

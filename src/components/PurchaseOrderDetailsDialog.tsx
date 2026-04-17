@@ -1,0 +1,138 @@
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { Package, Calendar, Hash, Truck, Mail, User } from 'lucide-react';
+import { formatPrice } from '@/lib/currency';
+import { parseOrderItems, type PurchaseOrder } from '@/hooks/usePurchaseOrders';
+
+interface Props {
+  order: PurchaseOrder | null;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
+const PurchaseOrderDetailsDialog = ({ order, open, onOpenChange }: Props) => {
+  if (!order) return null;
+  const items = parseOrderItems(order.items);
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <Hash className="w-5 h-5" />
+            Comandă #{order.id.slice(0, 8).toUpperCase()}
+          </DialogTitle>
+          <DialogDescription>
+            Detalii complete despre achiziția ta
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-6">
+          {/* Meta info */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+            <div className="flex items-center gap-2 text-muted-foreground">
+              <Calendar className="w-4 h-4" />
+              <span>{new Date(order.created_at).toLocaleString('ro-RO')}</span>
+            </div>
+            {order.customer_email && (
+              <div className="flex items-center gap-2 text-muted-foreground">
+                <Mail className="w-4 h-4" />
+                <span className="truncate">{order.customer_email}</span>
+              </div>
+            )}
+            {order.customer_name && (
+              <div className="flex items-center gap-2 text-muted-foreground">
+                <User className="w-4 h-4" />
+                <span>{order.customer_name}</span>
+              </div>
+            )}
+            {order.tracking_number && (
+              <div className="flex items-center gap-2 text-muted-foreground">
+                <Truck className="w-4 h-4" />
+                <span>Tracking: <span className="font-medium text-foreground">{order.tracking_number}</span></span>
+              </div>
+            )}
+          </div>
+
+          {/* Items */}
+          <div>
+            <h3 className="font-semibold text-foreground mb-3">Produse achiziționate</h3>
+            <div className="space-y-3">
+              {items.map((item, i) => (
+                <div key={i} className="border border-border/50 rounded-xl p-4 bg-muted/20">
+                  <div className="flex gap-4">
+                    {item.image_url ? (
+                      <img
+                        src={item.image_url}
+                        alt={item.name}
+                        className="w-24 h-24 rounded-lg object-cover bg-background flex-shrink-0"
+                      />
+                    ) : (
+                      <div className="w-24 h-24 rounded-lg bg-secondary flex items-center justify-center flex-shrink-0">
+                        <Package className="w-8 h-8 text-muted-foreground" />
+                      </div>
+                    )}
+                    <div className="flex-1 min-w-0">
+                      <h4 className="font-semibold text-foreground">
+                        {item.brand ? `${item.brand} ${item.name}` : item.name}
+                      </h4>
+                      <p className="text-sm text-muted-foreground mb-3">
+                        Cantitate: {item.quantity} • {formatPrice(item.price)}
+                      </p>
+                      <div className="grid grid-cols-2 gap-2 text-sm">
+                        {item.brand && (
+                          <div>
+                            <span className="text-muted-foreground">Marcă</span>
+                            <p className="font-medium text-foreground">{item.brand}</p>
+                          </div>
+                        )}
+                        {item.condition && (
+                          <div>
+                            <span className="text-muted-foreground">Stare</span>
+                            <p className="font-medium text-foreground capitalize">{item.condition}</p>
+                          </div>
+                        )}
+                        {item.storage && (
+                          <div>
+                            <span className="text-muted-foreground">Stocare</span>
+                            <p className="font-medium text-foreground">{item.storage}</p>
+                          </div>
+                        )}
+                        {item.color && (
+                          <div>
+                            <span className="text-muted-foreground">Culoare</span>
+                            <p className="font-medium text-foreground">{item.color}</p>
+                          </div>
+                        )}
+                        {item.category && (
+                          <div>
+                            <span className="text-muted-foreground">Categorie</span>
+                            <p className="font-medium text-foreground capitalize">{item.category}</p>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Total */}
+          <div className="flex items-center justify-between border-t border-border/50 pt-4">
+            <span className="text-lg font-semibold text-foreground">Total</span>
+            <span className="text-2xl font-bold text-primary">{formatPrice(Number(order.total_amount))}</span>
+          </div>
+
+          {order.notes && (
+            <div className="border-t border-border/50 pt-4">
+              <h4 className="font-semibold text-foreground mb-2">Note</h4>
+              <p className="text-sm text-muted-foreground">{order.notes}</p>
+            </div>
+          )}
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+export default PurchaseOrderDetailsDialog;

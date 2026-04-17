@@ -6,9 +6,14 @@ import type { Tables } from '@/integrations/supabase/types';
 export type PurchaseOrder = Tables<'purchase_orders'>;
 
 export interface PurchaseOrderItem {
-  id: string;
+  id?: string;
+  product_id?: string;
   name: string;
-  brand: string;
+  brand?: string;
+  category?: string;
+  condition?: string;
+  storage?: string;
+  color?: string;
   price: number;
   quantity: number;
   image_url?: string;

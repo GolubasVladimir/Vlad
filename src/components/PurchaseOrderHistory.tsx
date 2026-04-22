@@ -119,6 +119,24 @@ const PurchaseOrderHistory = () => {
                 </div>
               </div>
 
+              {/* Return button */}
+              {isOrderReturnable(order.status, order.updated_at) && (
+                <div className="mb-3 pl-0 lg:pl-16 flex items-center gap-3">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setReturnOrder(order)}
+                    className="gap-1.5"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    Solicită returnare
+                  </Button>
+                  <span className="text-xs text-muted-foreground">
+                    Mai ai {daysUntilReturnExpires(order.updated_at)} zile
+                  </span>
+                </div>
+              )}
+
               {/* Detailed Item List */}
               <div className="space-y-3 pl-0 lg:pl-16">
                 {items.map((item, i) => (

@@ -165,6 +165,11 @@ const Dashboard = () => {
             </motion.div>
           </div>
 
+          {/* Loyalty card */}
+          <div className="mb-10">
+            <LoyaltyCard />
+          </div>
+
           {/* Orders Tabs */}
           <Tabs defaultValue="sell" className="space-y-6">
             <TabsList className="bg-muted/50">
@@ -175,6 +180,10 @@ const Dashboard = () => {
               <TabsTrigger value="purchase" className="flex items-center gap-2">
                 <ShoppingBag className="w-4 h-4" />
                 Istoric Achiziții
+              </TabsTrigger>
+              <TabsTrigger value="returns" className="flex items-center gap-2">
+                <RotateCcw className="w-4 h-4" />
+                Retururi
               </TabsTrigger>
             </TabsList>
 
@@ -256,6 +265,10 @@ const Dashboard = () => {
 
             <TabsContent value="purchase">
               <PurchaseOrderHistory />
+            </TabsContent>
+
+            <TabsContent value="returns">
+              <MyReturns />
             </TabsContent>
           </Tabs>
         </div>

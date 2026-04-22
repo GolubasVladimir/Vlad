@@ -32,6 +32,7 @@ interface CartItem {
 interface CheckoutRequest {
   items: CartItem[];
   customerEmail?: string;
+  loyaltyDiscountPercent?: number;
   shippingAddress?: {
     name: string;
     address: string;
@@ -61,7 +62,7 @@ serve(async (req) => {
       Deno.env.get("SUPABASE_ANON_KEY") ?? ""
     );
 
-    const { items, customerEmail, shippingAddress }: CheckoutRequest = await req.json();
+    const { items, customerEmail, shippingAddress, loyaltyDiscountPercent }: CheckoutRequest = await req.json();
 
     if (!items || items.length === 0) {
       throw new Error("No items in cart");
@@ -113,12 +114,34 @@ serve(async (req) => {
       0
     );
 
+    // Validate & apply loyalty discount (server-side guard)
+    let appliedDiscount = 0;
+    let stripeDiscounts: Array<{ coupon: string }> | undefined;
+    if (user && loyaltyDiscountPercent && loyaltyDiscountPercent > 0) {
+      // Re-verify discount server-side using DB function (anti-tamper)
+      const { data: loyaltyData } = await supabaseClient.rpc('get_loyalty_stats', { _user_id: user.id });
+      const verifiedRow = Array.isArray(loyaltyData) ? loyaltyData[0] : loyaltyData;
+      const verifiedPct = verifiedRow?.discount_percent ?? 0;
+      appliedDiscount = Math.min(loyaltyDiscountPercent, verifiedPct, 15);
+      if (appliedDiscount > 0) {
+        const coupon = await stripe.coupons.create({
+          percent_off: appliedDiscount,
+          duration: 'once',
+          name: `Loialitate ${appliedDiscount}%`,
+        });
+        stripeDiscounts = [{ coupon: coupon.id }];
+      }
+    }
+
+    const finalAmount = totalAmount * (1 - appliedDiscount / 100);
+
     // Create checkout session
     const session = await stripe.checkout.sessions.create({
       customer: customerId,
       customer_email: customerId ? undefined : email,
       line_items: lineItems,
       mode: "payment",
+      discounts: stripeDiscounts,
       shipping_address_collection: {
         allowed_countries: ["MD", "RO", "UA"],
       },
@@ -127,6 +150,7 @@ serve(async (req) => {
       metadata: {
         user_id: user?.id || "",
         customer_email: email,
+        loyalty_discount_percent: String(appliedDiscount),
         items_json: JSON.stringify(items.map(i => ({ 
           product_id: i.product.id, 
           name: i.product.name,
@@ -158,10 +182,11 @@ serve(async (req) => {
         quantity: i.quantity,
         image_url: i.product.image_url,
       })),
-      total_amount: totalAmount,
+      total_amount: finalAmount,
       status: "pending",
       stripe_session_id: session.id,
       shipping_address: shippingAddress || null,
+      notes: appliedDiscount > 0 ? `Discount loialitate ${appliedDiscount}% aplicat (original: ${totalAmount.toFixed(2)} MDL)` : null,
     });
 
     console.log("Checkout session created:", session.id);

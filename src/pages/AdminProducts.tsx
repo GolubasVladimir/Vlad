@@ -254,6 +254,16 @@ const AdminProducts = () => {
         </DialogContent>
       </Dialog>
 
+      {/* Product Units (IMEI) Dialog */}
+      <Dialog open={!!unitsProduct} onOpenChange={() => setUnitsProduct(null)}>
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Inventar IMEI - {unitsProduct?.name}</DialogTitle>
+          </DialogHeader>
+          {unitsProduct && <ProductUnitsManager product={unitsProduct} />}
+        </DialogContent>
+      </Dialog>
+
       <Footer />
     </div>
   );

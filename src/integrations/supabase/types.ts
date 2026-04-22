@@ -14,6 +14,78 @@ export type Database = {
   }
   public: {
     Tables: {
+      audit_logs: {
+        Row: {
+          action: string
+          created_at: string
+          id: string
+          new_values: Json | null
+          old_values: Json | null
+          record_id: string
+          table_name: string
+          user_email: string | null
+          user_id: string | null
+        }
+        Insert: {
+          action: string
+          created_at?: string
+          id?: string
+          new_values?: Json | null
+          old_values?: Json | null
+          record_id: string
+          table_name: string
+          user_email?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          id?: string
+          new_values?: Json | null
+          old_values?: Json | null
+          record_id?: string
+          table_name?: string
+          user_email?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      order_units: {
+        Row: {
+          created_at: string
+          id: string
+          order_id: string
+          product_unit_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          order_id: string
+          product_unit_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          order_id?: string
+          product_unit_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_units_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "purchase_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_units_product_unit_id_fkey"
+            columns: ["product_unit_id"]
+            isOneToOne: true
+            referencedRelation: "product_units"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       payout_info: {
         Row: {
           bank_account_last4: string | null
@@ -51,6 +123,57 @@ export type Database = {
             columns: ["user_id"]
             isOneToOne: true
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      product_units: {
+        Row: {
+          created_at: string
+          id: string
+          imei: string
+          notes: string | null
+          product_id: string
+          sold_at: string | null
+          sold_to_order_id: string | null
+          status: Database["public"]["Enums"]["unit_status"]
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          imei: string
+          notes?: string | null
+          product_id: string
+          sold_at?: string | null
+          sold_to_order_id?: string | null
+          status?: Database["public"]["Enums"]["unit_status"]
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          imei?: string
+          notes?: string | null
+          product_id?: string
+          sold_at?: string | null
+          sold_to_order_id?: string | null
+          status?: Database["public"]["Enums"]["unit_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_units_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_units_sold_to_order_id_fkey"
+            columns: ["sold_to_order_id"]
+            isOneToOne: false
+            referencedRelation: "purchase_orders"
             referencedColumns: ["id"]
           },
         ]
@@ -293,6 +416,7 @@ export type Database = {
         | "paid"
         | "cancelled"
       payment_method: "bank" | "paypal"
+      unit_status: "available" | "reserved" | "sold" | "returned" | "damaged"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -430,6 +554,7 @@ export const Constants = {
         "cancelled",
       ],
       payment_method: ["bank", "paypal"],
+      unit_status: ["available", "reserved", "sold", "returned", "damaged"],
     },
   },
 } as const

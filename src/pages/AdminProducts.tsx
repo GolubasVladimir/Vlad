@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Package, ArrowLeft, Trash2, Eye, EyeOff, Images } from 'lucide-react';
+import { Package, ArrowLeft, Trash2, Eye, EyeOff, Images, Smartphone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -23,9 +23,11 @@ import Footer from '@/components/Footer';
 import ProductForm from '@/components/admin/ProductForm';
 import { EditableCell, EditableImageCell } from '@/components/admin/EditableCell';
 import MultiImageUpload from '@/components/admin/MultiImageUpload';
+import ProductUnitsManager from '@/components/admin/ProductUnitsManager';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAdmin } from '@/hooks/useAdmin';
 import { useAllProducts, useUpdateProduct, useDeleteProduct, type Product } from '@/hooks/useProducts';
+import { useAvailableUnitsCount } from '@/hooks/useProductUnits';
 
 const conditionColors: Record<string, string> = {
   new: 'bg-primary/10 text-primary',
@@ -42,6 +44,8 @@ const AdminProducts = () => {
   const navigate = useNavigate();
   
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [unitsProduct, setUnitsProduct] = useState<Product | null>(null);
+  const { data: unitCounts } = useAvailableUnitsCount();
 
   useEffect(() => {
     if (!loading && !adminLoading && (!user || !isAdmin)) {
@@ -120,6 +124,7 @@ const AdminProducts = () => {
                       <TableHead>Preț</TableHead>
                       <TableHead className="min-w-[200px]">Descriere</TableHead>
                       <TableHead>Status</TableHead>
+                      <TableHead className="text-center">IMEI / Stoc</TableHead>
                       <TableHead className="text-right">Acțiuni</TableHead>
                     </TableRow>
                   </TableHeader>
@@ -173,6 +178,24 @@ const AdminProducts = () => {
                           <Badge variant={product.is_active ? 'default' : 'outline'}>
                             {product.is_active ? 'Activ' : 'Inactiv'}
                           </Badge>
+                        </TableCell>
+                        <TableCell className="text-center">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setUnitsProduct(product)}
+                            className="gap-1.5"
+                          >
+                            <Smartphone className="w-3.5 h-3.5" />
+                            {unitCounts?.[product.id] ? (
+                              <span className="text-xs">
+                                <span className="text-emerald-600 font-bold">{unitCounts[product.id].available}</span>
+                                <span className="text-muted-foreground">/{unitCounts[product.id].total}</span>
+                              </span>
+                            ) : (
+                              <span className="text-xs text-muted-foreground">0</span>
+                            )}
+                          </Button>
                         </TableCell>
                         <TableCell className="text-right">
                           <div className="flex items-center justify-end gap-2">
@@ -228,6 +251,16 @@ const AdminProducts = () => {
               onClose={() => setSelectedProduct(null)}
             />
           )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Product Units (IMEI) Dialog */}
+      <Dialog open={!!unitsProduct} onOpenChange={() => setUnitsProduct(null)}>
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Inventar IMEI - {unitsProduct?.name}</DialogTitle>
+          </DialogHeader>
+          {unitsProduct && <ProductUnitsManager product={unitsProduct} />}
         </DialogContent>
       </Dialog>
 

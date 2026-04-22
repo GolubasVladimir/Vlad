@@ -150,6 +150,54 @@ serve(async (req) => {
 
     console.log("Order updated:", order?.id);
 
+    // === Asociere automată unități IMEI la comandă ===
+    if (order && Array.isArray(order.items)) {
+      try {
+        for (const item of order.items as Array<{ product_id?: string; quantity?: number }>) {
+          if (!item.product_id) continue;
+          const qty = item.quantity ?? 1;
+
+          // Caută unități disponibile pentru produs
+          const { data: availableUnits } = await supabaseAdmin
+            .from("product_units")
+            .select("id")
+            .eq("product_id", item.product_id)
+            .eq("status", "available")
+            .order("created_at", { ascending: true })
+            .limit(qty);
+
+          if (availableUnits && availableUnits.length > 0) {
+            const unitIds = availableUnits.map((u) => u.id);
+
+            // Marchează ca vândute
+            await supabaseAdmin
+              .from("product_units")
+              .update({
+                status: "sold",
+                sold_to_order_id: order.id,
+                sold_at: new Date().toISOString(),
+              })
+              .in("id", unitIds);
+
+            // Creează legăturile order_units
+            await supabaseAdmin.from("order_units").insert(
+              unitIds.map((uid) => ({
+                order_id: order.id,
+                product_unit_id: uid,
+              }))
+            );
+
+            console.log(`Linked ${unitIds.length} units to order ${order.id} for product ${item.product_id}`);
+          } else {
+            console.warn(`No available units for product ${item.product_id} (need ${qty})`);
+          }
+        }
+      } catch (linkErr) {
+        console.error("Error linking product units:", linkErr);
+        // Nu blocăm comanda dacă linkarea eșuează
+      }
+    }
+
     // Trigger email notifications
     const emailPayload = {
       orderId: order?.id,

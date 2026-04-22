@@ -5,7 +5,7 @@ import {
   Package, Clock, CheckCircle, DollarSign, Truck, Search,
   ArrowLeft, Loader2, Users, ShieldCheck, XCircle, Eye,
   ChevronDown, Mail, Phone, CreditCard, Building, ShoppingBag, ShoppingCart,
-  Check, X
+  Check, X, RotateCcw
 } from 'lucide-react';
 import AdminPhotoGallery from '@/components/admin/AdminPhotoGallery';
 import { formatPrice } from '@/lib/currency';
@@ -19,6 +19,7 @@ import {
 } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import PurchaseOrderManagement from '@/components/admin/PurchaseOrderManagement';
+import ReturnsManagement from '@/components/admin/ReturnsManagement';
 import {
   Dialog,
   DialogContent,

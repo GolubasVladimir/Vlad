@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Package, Clock, CheckCircle, DollarSign, Truck, Search, LogOut, Plus, Settings, ShieldCheck, ShoppingBag } from 'lucide-react';
+import { Package, Clock, CheckCircle, DollarSign, Truck, Search, LogOut, Plus, Settings, ShieldCheck, ShoppingBag, RotateCcw } from 'lucide-react';
 import { formatPrice } from '@/lib/currency';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -13,6 +13,8 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import PurchaseOrderHistory from '@/components/PurchaseOrderHistory';
 import SellOrderDetailsDialog from '@/components/SellOrderDetailsDialog';
+import LoyaltyCard from '@/components/LoyaltyCard';
+import MyReturns from '@/components/MyReturns';
 import type { Tables, Enums } from '@/integrations/supabase/types';
 
 type SellOrder = Tables<'sell_orders'>;

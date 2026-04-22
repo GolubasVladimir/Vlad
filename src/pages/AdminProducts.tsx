@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Package, ArrowLeft, Trash2, Eye, EyeOff, Images } from 'lucide-react';
+import { Package, ArrowLeft, Trash2, Eye, EyeOff, Images, Smartphone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -23,9 +23,11 @@ import Footer from '@/components/Footer';
 import ProductForm from '@/components/admin/ProductForm';
 import { EditableCell, EditableImageCell } from '@/components/admin/EditableCell';
 import MultiImageUpload from '@/components/admin/MultiImageUpload';
+import ProductUnitsManager from '@/components/admin/ProductUnitsManager';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAdmin } from '@/hooks/useAdmin';
 import { useAllProducts, useUpdateProduct, useDeleteProduct, type Product } from '@/hooks/useProducts';
+import { useAvailableUnitsCount } from '@/hooks/useProductUnits';
 
 const conditionColors: Record<string, string> = {
   new: 'bg-primary/10 text-primary',
@@ -42,6 +44,8 @@ const AdminProducts = () => {
   const navigate = useNavigate();
   
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [unitsProduct, setUnitsProduct] = useState<Product | null>(null);
+  const { data: unitCounts } = useAvailableUnitsCount();
 
   useEffect(() => {
     if (!loading && !adminLoading && (!user || !isAdmin)) {
@@ -120,6 +124,7 @@ const AdminProducts = () => {
                       <TableHead>Preț</TableHead>
                       <TableHead className="min-w-[200px]">Descriere</TableHead>
                       <TableHead>Status</TableHead>
+                      <TableHead className="text-center">IMEI / Stoc</TableHead>
                       <TableHead className="text-right">Acțiuni</TableHead>
                     </TableRow>
                   </TableHeader>

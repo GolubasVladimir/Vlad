@@ -206,6 +206,11 @@ const PurchaseOrderHistory = () => {
         open={!!selectedOrder}
         onOpenChange={(open) => !open && setSelectedOrder(null)}
       />
+      <ReturnRequestDialog
+        order={returnOrder}
+        open={!!returnOrder}
+        onOpenChange={(open) => !open && setReturnOrder(null)}
+      />
     </div>
   );
 };

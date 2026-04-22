@@ -121,7 +121,7 @@ const Admin = () => {
 
       <main className="container mx-auto px-4 py-8">
         <Tabs defaultValue="seller-offers" className="space-y-6">
-          <TabsList className="grid w-full max-w-md grid-cols-2">
+          <TabsList className="grid w-full max-w-2xl grid-cols-3">
             <TabsTrigger value="seller-offers" className="flex items-center gap-2">
               <Phone className="w-4 h-4" />
               Oferte Vânzători
@@ -129,6 +129,10 @@ const Admin = () => {
             <TabsTrigger value="purchase-orders" className="flex items-center gap-2">
               <ShoppingCart className="w-4 h-4" />
               Comenzi Cumpărare
+            </TabsTrigger>
+            <TabsTrigger value="returns" className="flex items-center gap-2">
+              <RotateCcw className="w-4 h-4" />
+              Retururi
             </TabsTrigger>
           </TabsList>
 
@@ -349,6 +353,10 @@ const Admin = () => {
 
           <TabsContent value="purchase-orders">
             <PurchaseOrderManagement />
+          </TabsContent>
+
+          <TabsContent value="returns">
+            <ReturnsManagement />
           </TabsContent>
         </Tabs>
       </main>

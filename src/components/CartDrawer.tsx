@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ShoppingCart, Trash2, Plus, Minus, Package, Loader2 } from 'lucide-react';
+import { ShoppingCart, Trash2, Plus, Minus, Package, Loader2, Award, TrendingUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Sheet,
@@ -11,11 +11,13 @@ import {
 } from '@/components/ui/sheet';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
+import { Progress } from '@/components/ui/progress';
 import { useCart } from '@/contexts/CartContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { formatPrice } from '@/lib/currency';
+import { useLoyalty } from '@/hooks/useLoyalty';
 
 interface CartDrawerProps {
   onAuthRequired?: () => void;

@@ -179,6 +179,24 @@ const AdminProducts = () => {
                             {product.is_active ? 'Activ' : 'Inactiv'}
                           </Badge>
                         </TableCell>
+                        <TableCell className="text-center">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setUnitsProduct(product)}
+                            className="gap-1.5"
+                          >
+                            <Smartphone className="w-3.5 h-3.5" />
+                            {unitCounts?.[product.id] ? (
+                              <span className="text-xs">
+                                <span className="text-emerald-600 font-bold">{unitCounts[product.id].available}</span>
+                                <span className="text-muted-foreground">/{unitCounts[product.id].total}</span>
+                              </span>
+                            ) : (
+                              <span className="text-xs text-muted-foreground">0</span>
+                            )}
+                          </Button>
+                        </TableCell>
                         <TableCell className="text-right">
                           <div className="flex items-center justify-end gap-2">
                             <Button

@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Package, Clock, CheckCircle, Truck, CreditCard, XCircle, ShoppingBag } from 'lucide-react';
+import { Package, Clock, CheckCircle, Truck, CreditCard, XCircle, ShoppingBag, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
 import { usePurchaseOrders, parseOrderItems, type PurchaseOrder } from '@/hooks/usePurchaseOrders';
 import { formatPrice } from '@/lib/currency';
 import PurchaseOrderDetailsDialog from './PurchaseOrderDetailsDialog';
+import ReturnRequestDialog from './ReturnRequestDialog';
+import { isOrderReturnable, daysUntilReturnExpires } from '@/hooks/useReturns';
 
 const statusConfig: Record<string, { icon: typeof Clock; color: string; bg: string; label: string }> = {
   pending: { icon: Clock, color: 'text-amber-600', bg: 'bg-amber-100 dark:bg-amber-900/30', label: 'În Așteptare' },
@@ -20,6 +22,7 @@ const PurchaseOrderHistory = () => {
   const { data: orders, isLoading } = usePurchaseOrders();
   const navigate = useNavigate();
   const [selectedOrder, setSelectedOrder] = useState<PurchaseOrder | null>(null);
+  const [returnOrder, setReturnOrder] = useState<PurchaseOrder | null>(null);
 
   if (isLoading) {
     return (
@@ -116,6 +119,24 @@ const PurchaseOrderHistory = () => {
                 </div>
               </div>
 
+              {/* Return button */}
+              {isOrderReturnable(order.status, order.updated_at) && (
+                <div className="mb-3 pl-0 lg:pl-16 flex items-center gap-3">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setReturnOrder(order)}
+                    className="gap-1.5"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    Solicită returnare
+                  </Button>
+                  <span className="text-xs text-muted-foreground">
+                    Mai ai {daysUntilReturnExpires(order.updated_at)} zile
+                  </span>
+                </div>
+              )}
+
               {/* Detailed Item List */}
               <div className="space-y-3 pl-0 lg:pl-16">
                 {items.map((item, i) => (
@@ -184,6 +205,11 @@ const PurchaseOrderHistory = () => {
         order={selectedOrder}
         open={!!selectedOrder}
         onOpenChange={(open) => !open && setSelectedOrder(null)}
+      />
+      <ReturnRequestDialog
+        order={returnOrder}
+        open={!!returnOrder}
+        onOpenChange={(open) => !open && setReturnOrder(null)}
       />
     </div>
   );

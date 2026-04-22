@@ -1,0 +1,253 @@
+import { useState } from 'react';
+import { motion } from 'framer-motion';
+import { RotateCcw, Loader2, Clock, CheckCircle, XCircle, Truck, Package, Wallet } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { toast } from 'sonner';
+import { useAdminReturns, useUpdateReturn, type ReturnRow, type ReturnStatus } from '@/hooks/useReturns';
+import { formatPrice } from '@/lib/currency';
+
+const statusConfig: Record<ReturnStatus, { icon: typeof Clock; color: string; bg: string; label: string }> = {
+  new: { icon: Clock, color: 'text-amber-600', bg: 'bg-amber-100 dark:bg-amber-900/30', label: 'Nouă' },
+  in_review: { icon: Package, color: 'text-blue-600', bg: 'bg-blue-100 dark:bg-blue-900/30', label: 'În analiză' },
+  awaiting_pickup: { icon: Truck, color: 'text-purple-600', bg: 'bg-purple-100 dark:bg-purple-900/30', label: 'Așteptare ridicare' },
+  received: { icon: CheckCircle, color: 'text-cyan-600', bg: 'bg-cyan-100 dark:bg-cyan-900/30', label: 'Recepționat' },
+  refunded: { icon: Wallet, color: 'text-emerald-600', bg: 'bg-emerald-100 dark:bg-emerald-900/30', label: 'Rambursat' },
+  rejected: { icon: XCircle, color: 'text-destructive', bg: 'bg-destructive/10', label: 'Respins' },
+};
+
+const ReturnsManagement = () => {
+  const { data: returns, isLoading } = useAdminReturns();
+  const updateReturn = useUpdateReturn();
+  const [filter, setFilter] = useState<ReturnStatus | 'all'>('all');
+  const [selected, setSelected] = useState<ReturnRow | null>(null);
+  const [adminNotes, setAdminNotes] = useState('');
+  const [refundAmount, setRefundAmount] = useState('');
+  const [newStatus, setNewStatus] = useState<ReturnStatus>('new');
+
+  const handleOpen = (r: ReturnRow) => {
+    setSelected(r);
+    setAdminNotes(r.admin_notes || '');
+    setRefundAmount(r.refund_amount?.toString() || '');
+    setNewStatus(r.status);
+  };
+
+  const handleSave = async () => {
+    if (!selected) return;
+    try {
+      const updates: Parameters<typeof updateReturn.mutateAsync>[0] = {
+        id: selected.id,
+        status: newStatus,
+        admin_notes: adminNotes || undefined,
+      };
+      if (refundAmount) updates.refund_amount = parseFloat(refundAmount);
+      if (newStatus === 'received' && !selected.received_at) {
+        updates.received_at = new Date().toISOString();
+      }
+      if (newStatus === 'refunded' && !selected.refunded_at) {
+        updates.refunded_at = new Date().toISOString();
+      }
+      await updateReturn.mutateAsync(updates);
+      toast.success('Retur actualizat');
+      setSelected(null);
+    } catch (e: unknown) {
+      toast.error(e instanceof Error ? e.message : 'Eroare');
+    }
+  };
+
+  const filtered = returns?.filter((r) => filter === 'all' || r.status === filter) ?? [];
+
+  const stats = returns?.reduce(
+    (acc, r) => {
+      acc.total++;
+      acc[r.status]++;
+      return acc;
+    },
+    { total: 0, new: 0, in_review: 0, awaiting_pickup: 0, received: 0, refunded: 0, rejected: 0 } as Record<string, number>
+  );
+
+  return (
+    <div className="space-y-6">
+      {/* Stats */}
+      {stats && (
+        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3">
+          <button
+            onClick={() => setFilter('all')}
+            className={`p-3 rounded-lg border text-left transition-colors ${filter === 'all' ? 'border-primary bg-primary/5' : 'border-border bg-card hover:bg-muted/50'}`}
+          >
+            <div className="text-xs text-muted-foreground">Toate</div>
+            <div className="text-xl font-bold">{stats.total}</div>
+          </button>
+          {(Object.keys(statusConfig) as ReturnStatus[]).map((s) => (
+            <button
+              key={s}
+              onClick={() => setFilter(s)}
+              className={`p-3 rounded-lg border text-left transition-colors ${filter === s ? 'border-primary bg-primary/5' : 'border-border bg-card hover:bg-muted/50'}`}
+            >
+              <div className={`text-xs ${statusConfig[s].color}`}>{statusConfig[s].label}</div>
+              <div className="text-xl font-bold">{stats[s]}</div>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* List */}
+      <div className="bg-card rounded-2xl border border-border/50 shadow-card overflow-hidden">
+        <div className="px-6 py-4 border-b border-border/50">
+          <h2 className="text-lg font-semibold flex items-center gap-2">
+            <RotateCcw className="w-5 h-5" /> Cereri de retur ({filtered.length})
+          </h2>
+        </div>
+        {isLoading ? (
+          <div className="p-12 text-center"><Loader2 className="w-6 h-6 animate-spin mx-auto" /></div>
+        ) : filtered.length === 0 ? (
+          <div className="p-12 text-center text-muted-foreground">
+            <RotateCcw className="w-10 h-10 mx-auto mb-3 opacity-40" />
+            Nicio cerere de retur
+          </div>
+        ) : (
+          <div className="divide-y divide-border/50">
+            {filtered.map((r, i) => {
+              const cfg = statusConfig[r.status];
+              const Icon = cfg.icon;
+              return (
+                <motion.button
+                  key={r.id}
+                  initial={{ opacity: 0, x: -10 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: i * 0.03 }}
+                  onClick={() => handleOpen(r)}
+                  className="w-full p-4 hover:bg-muted/30 transition-colors text-left flex items-center gap-4"
+                >
+                  <div className={`w-10 h-10 rounded-full ${cfg.bg} flex items-center justify-center flex-shrink-0`}>
+                    <Icon className={`w-5 h-5 ${cfg.color}`} />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="font-medium truncate">{r.product_name || 'Produs'}</span>
+                      {r.imei && (
+                        <span className="text-xs font-mono text-muted-foreground hidden sm:inline">
+                          IMEI: {r.imei}
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-xs text-muted-foreground truncate">
+                      {r.reason} • Comanda #{r.order_id.slice(0, 8).toUpperCase()} • {new Date(r.created_at).toLocaleDateString('ro-RO')}
+                    </div>
+                  </div>
+                  <span className={`px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap ${cfg.bg} ${cfg.color}`}>
+                    {cfg.label}
+                  </span>
+                </motion.button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Edit dialog */}
+      <Dialog open={!!selected} onOpenChange={(o) => !o && setSelected(null)}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Gestionare retur</DialogTitle>
+          </DialogHeader>
+          {selected && (
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 gap-3 p-3 rounded-lg bg-muted/40 text-sm">
+                <div>
+                  <div className="text-xs text-muted-foreground">Produs</div>
+                  <div className="font-medium">{selected.product_name || '-'}</div>
+                </div>
+                <div>
+                  <div className="text-xs text-muted-foreground">IMEI</div>
+                  <div className="font-mono text-xs">{selected.imei || 'Neasociat'}</div>
+                </div>
+                <div>
+                  <div className="text-xs text-muted-foreground">Culoare</div>
+                  <div>{selected.product_color || '-'}</div>
+                </div>
+                <div>
+                  <div className="text-xs text-muted-foreground">Memorie</div>
+                  <div>{selected.product_storage || '-'}</div>
+                </div>
+                <div className="col-span-2">
+                  <div className="text-xs text-muted-foreground">Motiv</div>
+                  <div>{selected.reason}</div>
+                </div>
+                {selected.description && (
+                  <div className="col-span-2">
+                    <div className="text-xs text-muted-foreground">Descriere</div>
+                    <div className="italic text-muted-foreground">"{selected.description}"</div>
+                  </div>
+                )}
+              </div>
+
+              <div className="space-y-2">
+                <Label>Status</Label>
+                <Select value={newStatus} onValueChange={(v) => setNewStatus(v as ReturnStatus)}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {(Object.keys(statusConfig) as ReturnStatus[]).map((s) => (
+                      <SelectItem key={s} value={s}>{statusConfig[s].label}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
+                <Label>Notițe pentru client</Label>
+                <Textarea
+                  value={adminNotes}
+                  onChange={(e) => setAdminNotes(e.target.value)}
+                  rows={3}
+                  placeholder="Răspunsul tău către client..."
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label>Sumă rambursată (MDL)</Label>
+                <Input
+                  type="number"
+                  step="0.01"
+                  value={refundAmount}
+                  onChange={(e) => setRefundAmount(e.target.value)}
+                  placeholder="0.00"
+                />
+                {selected.refund_amount && (
+                  <p className="text-xs text-emerald-600">
+                    Curent: {formatPrice(Number(selected.refund_amount))}
+                  </p>
+                )}
+              </div>
+
+              <Button onClick={handleSave} disabled={updateReturn.isPending} className="w-full">
+                {updateReturn.isPending ? (
+                  <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Salvare...</>
+                ) : (
+                  'Salvează modificările'
+                )}
+              </Button>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+};
+
+export default ReturnsManagement;

@@ -310,6 +310,81 @@ export type Database = {
         }
         Relationships: []
       }
+      returns: {
+        Row: {
+          admin_notes: string | null
+          created_at: string
+          description: string | null
+          id: string
+          imei: string | null
+          order_id: string
+          product_color: string | null
+          product_name: string | null
+          product_storage: string | null
+          product_unit_id: string | null
+          reason: string
+          received_at: string | null
+          refund_amount: number | null
+          refunded_at: string | null
+          status: Database["public"]["Enums"]["return_status"]
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          admin_notes?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          imei?: string | null
+          order_id: string
+          product_color?: string | null
+          product_name?: string | null
+          product_storage?: string | null
+          product_unit_id?: string | null
+          reason: string
+          received_at?: string | null
+          refund_amount?: number | null
+          refunded_at?: string | null
+          status?: Database["public"]["Enums"]["return_status"]
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          admin_notes?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          imei?: string | null
+          order_id?: string
+          product_color?: string | null
+          product_name?: string | null
+          product_storage?: string | null
+          product_unit_id?: string | null
+          reason?: string
+          received_at?: string | null
+          refund_amount?: number | null
+          refunded_at?: string | null
+          status?: Database["public"]["Enums"]["return_status"]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "returns_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "purchase_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "returns_product_unit_id_fkey"
+            columns: ["product_unit_id"]
+            isOneToOne: false
+            referencedRelation: "product_units"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sell_orders: {
         Row: {
           brand: string
@@ -398,6 +473,18 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      get_loyalty_stats: {
+        Args: { _user_id: string }
+        Returns: {
+          current_level: number
+          discount_percent: number
+          next_threshold: number
+          total_purchases: number
+          total_sales: number
+          total_transactions: number
+          transactions_until_next: number
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -416,6 +503,13 @@ export type Database = {
         | "paid"
         | "cancelled"
       payment_method: "bank" | "paypal"
+      return_status:
+        | "new"
+        | "in_review"
+        | "awaiting_pickup"
+        | "received"
+        | "refunded"
+        | "rejected"
       unit_status: "available" | "reserved" | "sold" | "returned" | "damaged"
     }
     CompositeTypes: {
@@ -554,6 +648,14 @@ export const Constants = {
         "cancelled",
       ],
       payment_method: ["bank", "paypal"],
+      return_status: [
+        "new",
+        "in_review",
+        "awaiting_pickup",
+        "received",
+        "refunded",
+        "rejected",
+      ],
       unit_status: ["available", "reserved", "sold", "returned", "damaged"],
     },
   },

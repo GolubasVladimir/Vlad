@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ShoppingCart, Trash2, Plus, Minus, Package, Loader2 } from 'lucide-react';
+import { ShoppingCart, Trash2, Plus, Minus, Package, Loader2, Award, TrendingUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Sheet,
@@ -11,11 +11,13 @@ import {
 } from '@/components/ui/sheet';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
+import { Progress } from '@/components/ui/progress';
 import { useCart } from '@/contexts/CartContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { formatPrice } from '@/lib/currency';
+import { useLoyalty } from '@/hooks/useLoyalty';
 
 interface CartDrawerProps {
   onAuthRequired?: () => void;
@@ -24,8 +26,13 @@ interface CartDrawerProps {
 const CartDrawer = ({ onAuthRequired }: CartDrawerProps) => {
   const { items, removeFromCart, updateQuantity, clearCart, totalItems, totalPrice } = useCart();
   const { user } = useAuth();
+  const { data: loyalty } = useLoyalty();
   const [isLoading, setIsLoading] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
+
+  const discountPct = loyalty?.discount_percent ?? 0;
+  const discountAmount = (totalPrice * discountPct) / 100;
+  const finalPrice = totalPrice - discountAmount;
 
   const handleCheckout = async () => {
     if (items.length === 0) {
@@ -55,6 +62,7 @@ const CartDrawer = ({ onAuthRequired }: CartDrawerProps) => {
             quantity: item.quantity,
           })),
           customerEmail: user?.email,
+          loyaltyDiscountPercent: discountPct,
         },
       });
 
@@ -164,9 +172,45 @@ const CartDrawer = ({ onAuthRequired }: CartDrawerProps) => {
         {items.length > 0 && (
           <SheetFooter className="flex-col gap-4 sm:flex-col">
             <Separator />
+
+            {/* Loyalty progress */}
+            {user && loyalty && (
+              <div className="w-full p-3 rounded-lg bg-gradient-to-br from-primary/5 to-primary/10 border border-primary/20 space-y-2">
+                <div className="flex items-center justify-between text-sm">
+                  <span className="flex items-center gap-1.5 font-medium">
+                    <Award className="w-4 h-4 text-primary" />
+                    {discountPct > 0 ? `Discount loialitate -${discountPct}% activ` : 'Program loialitate'}
+                  </span>
+                  {discountPct > 0 && (
+                    <span className="font-bold text-primary">-{formatPrice(discountAmount)}</span>
+                  )}
+                </div>
+                {loyalty.current_level < 3 && (
+                  <>
+                    <Progress
+                      value={Math.min(100, (loyalty.total_transactions / loyalty.next_threshold) * 100)}
+                      className="h-1.5"
+                    />
+                    <p className="text-xs text-muted-foreground flex items-center gap-1">
+                      <TrendingUp className="w-3 h-3" />
+                      Încă <span className="font-medium text-foreground">{loyalty.transactions_until_next}</span> tranzacții până la
+                      <span className="font-medium text-foreground">
+                        {loyalty.next_threshold === 100 ? ' 10%' : loyalty.next_threshold === 150 ? ' 15%' : ' 5%'}
+                      </span> discount
+                    </p>
+                  </>
+                )}
+              </div>
+            )}
+
             <div className="flex justify-between items-center w-full">
-              <span className="text-lg font-medium text-foreground">Total:</span>
-              <span className="text-2xl font-bold text-foreground">{formatPrice(totalPrice)}</span>
+              <div>
+                <span className="text-lg font-medium text-foreground block">Total:</span>
+                {discountPct > 0 && (
+                  <span className="text-xs text-muted-foreground line-through">{formatPrice(totalPrice)}</span>
+                )}
+              </div>
+              <span className="text-2xl font-bold text-foreground">{formatPrice(finalPrice)}</span>
             </div>
             <div className="flex gap-3 w-full">
               <Button variant="outline" className="flex-1" onClick={clearCart}>

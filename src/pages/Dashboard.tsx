@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Package, Clock, CheckCircle, DollarSign, Truck, Search, LogOut, Plus, Settings, ShieldCheck, ShoppingBag } from 'lucide-react';
+import { Package, Clock, CheckCircle, DollarSign, Truck, Search, LogOut, Plus, Settings, ShieldCheck, ShoppingBag, RotateCcw } from 'lucide-react';
 import { formatPrice } from '@/lib/currency';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -13,6 +13,8 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import PurchaseOrderHistory from '@/components/PurchaseOrderHistory';
 import SellOrderDetailsDialog from '@/components/SellOrderDetailsDialog';
+import LoyaltyCard from '@/components/LoyaltyCard';
+import MyReturns from '@/components/MyReturns';
 import type { Tables, Enums } from '@/integrations/supabase/types';
 
 type SellOrder = Tables<'sell_orders'>;
@@ -163,6 +165,11 @@ const Dashboard = () => {
             </motion.div>
           </div>
 
+          {/* Loyalty card */}
+          <div className="mb-10">
+            <LoyaltyCard />
+          </div>
+
           {/* Orders Tabs */}
           <Tabs defaultValue="sell" className="space-y-6">
             <TabsList className="bg-muted/50">
@@ -173,6 +180,10 @@ const Dashboard = () => {
               <TabsTrigger value="purchase" className="flex items-center gap-2">
                 <ShoppingBag className="w-4 h-4" />
                 Istoric Achiziții
+              </TabsTrigger>
+              <TabsTrigger value="returns" className="flex items-center gap-2">
+                <RotateCcw className="w-4 h-4" />
+                Retururi
               </TabsTrigger>
             </TabsList>
 
@@ -254,6 +265,10 @@ const Dashboard = () => {
 
             <TabsContent value="purchase">
               <PurchaseOrderHistory />
+            </TabsContent>
+
+            <TabsContent value="returns">
+              <MyReturns />
             </TabsContent>
           </Tabs>
         </div>

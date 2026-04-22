@@ -26,8 +26,13 @@ interface CartDrawerProps {
 const CartDrawer = ({ onAuthRequired }: CartDrawerProps) => {
   const { items, removeFromCart, updateQuantity, clearCart, totalItems, totalPrice } = useCart();
   const { user } = useAuth();
+  const { data: loyalty } = useLoyalty();
   const [isLoading, setIsLoading] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
+
+  const discountPct = loyalty?.discount_percent ?? 0;
+  const discountAmount = (totalPrice * discountPct) / 100;
+  const finalPrice = totalPrice - discountAmount;
 
   const handleCheckout = async () => {
     if (items.length === 0) {
@@ -57,6 +62,7 @@ const CartDrawer = ({ onAuthRequired }: CartDrawerProps) => {
             quantity: item.quantity,
           })),
           customerEmail: user?.email,
+          loyaltyDiscountPercent: discountPct,
         },
       });
 

@@ -69,6 +69,22 @@ const ReturnRequestDialog = ({ order, open, onOpenChange }: Props) => {
     enabled: !!order && open,
   });
 
+  // Retururi existente pentru această comandă (orice status diferit de "rejected" blochează re-trimiterea)
+  const { data: existingReturns } = useQuery({
+    queryKey: ['order-existing-returns', order?.id],
+    queryFn: async () => {
+      if (!order) return [];
+      const { data, error } = await supabase
+        .from('returns')
+        .select('id, status, product_name, product_color, product_storage, imei, product_unit_id')
+        .eq('order_id', order.id)
+        .neq('status', 'rejected');
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!order && open,
+  });
+
   if (!order) return null;
 
   const selectedItem: PurchaseOrderItem | undefined = items[parseInt(selectedItemIdx, 10)];
@@ -82,6 +98,41 @@ const ReturnRequestDialog = ({ order, open, onOpenChange }: Props) => {
   const displayImei =
     linkedUnit?.product_units?.imei ?? positionalUnit?.imei ?? null;
   const daysLeft = daysUntilReturnExpires(order.updated_at);
+
+  // Verifică dacă un produs din comandă are deja un retur activ (nu "rejected")
+  const itemHasActiveReturn = (
+    item: PurchaseOrderItem | undefined,
+    unitImei: string | null,
+    unitId: string | null | undefined
+  ): boolean => {
+    if (!existingReturns || !item) return false;
+    const fullName = item.brand ? `${item.brand} ${item.name}` : item.name;
+    return existingReturns.some((r) => {
+      if (unitId && r.product_unit_id && r.product_unit_id === unitId) return true;
+      if (unitImei && r.imei && r.imei === unitImei) return true;
+      return (
+        r.product_name === fullName &&
+        (r.product_color ?? null) === (item.color ?? null) &&
+        (r.product_storage ?? null) === (item.storage ?? null)
+      );
+    });
+  };
+
+  const selectedHasActiveReturn = itemHasActiveReturn(
+    selectedItem,
+    displayImei,
+    matchedUnit?.product_unit_id
+  );
+
+  const allItemsHaveActiveReturn =
+    items.length > 0 &&
+    items.every((it, i) => {
+      const lUnit = orderUnits?.find((u) => u.product_units?.product_id === it.product_id);
+      const pUnit = orderUnits?.[i];
+      const mUnit = lUnit ?? pUnit;
+      const imei = lUnit?.product_units?.imei ?? pUnit?.imei ?? null;
+      return itemHasActiveReturn(it, imei, mUnit?.product_unit_id);
+    });
 
   const handleFilesSelected = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
@@ -143,6 +194,10 @@ const ReturnRequestDialog = ({ order, open, onOpenChange }: Props) => {
       toast.error('Selectează produsul');
       return;
     }
+    if (selectedHasActiveReturn) {
+      toast.error('Există deja o cerere de retur activă pentru acest produs');
+      return;
+    }
 
     try {
       setUploading(true);
@@ -200,11 +255,19 @@ const ReturnRequestDialog = ({ order, open, onOpenChange }: Props) => {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {items.map((item, idx) => (
-                  <SelectItem key={idx} value={String(idx)}>
-                    {item.brand ? `${item.brand} ${item.name}` : item.name}
-                  </SelectItem>
-                ))}
+                {items.map((item, i) => {
+                  const lUnit = orderUnits?.find((u) => u.product_units?.product_id === item.product_id);
+                  const pUnit = orderUnits?.[i];
+                  const mUnit = lUnit ?? pUnit;
+                  const imei = lUnit?.product_units?.imei ?? pUnit?.imei ?? null;
+                  const blocked = itemHasActiveReturn(item, imei, mUnit?.product_unit_id);
+                  return (
+                    <SelectItem key={i} value={String(i)} disabled={blocked}>
+                      {item.brand ? `${item.brand} ${item.name}` : item.name}
+                      {blocked ? ' • retur activ' : ''}
+                    </SelectItem>
+                  );
+                })}
               </SelectContent>
             </Select>
           </div>
@@ -322,9 +385,27 @@ const ReturnRequestDialog = ({ order, open, onOpenChange }: Props) => {
             </div>
           )}
 
+          {selectedHasActiveReturn && (
+            <div className="flex gap-2 p-3 rounded-lg bg-destructive/10 border border-destructive/30 text-sm">
+              <AlertCircle className="w-4 h-4 text-destructive flex-shrink-0 mt-0.5" />
+              <p className="text-destructive">
+                Ai deja o cerere de retur activă pentru acest produs. Așteaptă procesarea ei sau alege alt produs.
+              </p>
+            </div>
+          )}
+
+          {allItemsHaveActiveReturn && (
+            <div className="flex gap-2 p-3 rounded-lg bg-muted border border-border text-sm">
+              <AlertCircle className="w-4 h-4 text-muted-foreground flex-shrink-0 mt-0.5" />
+              <p className="text-muted-foreground">
+                Toate produsele din această comandă au deja cereri de retur active.
+              </p>
+            </div>
+          )}
+
           <Button
             onClick={handleSubmit}
-            disabled={isSubmitting}
+            disabled={isSubmitting || selectedHasActiveReturn || allItemsHaveActiveReturn}
             className="w-full"
           >
             {isSubmitting ? (

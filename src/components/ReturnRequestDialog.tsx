@@ -99,6 +99,41 @@ const ReturnRequestDialog = ({ order, open, onOpenChange }: Props) => {
     linkedUnit?.product_units?.imei ?? positionalUnit?.imei ?? null;
   const daysLeft = daysUntilReturnExpires(order.updated_at);
 
+  // Verifică dacă un produs din comandă are deja un retur activ (nu "rejected")
+  const itemHasActiveReturn = (
+    item: PurchaseOrderItem | undefined,
+    unitImei: string | null,
+    unitId: string | null | undefined
+  ): boolean => {
+    if (!existingReturns || !item) return false;
+    const fullName = item.brand ? `${item.brand} ${item.name}` : item.name;
+    return existingReturns.some((r) => {
+      if (unitId && r.product_unit_id && r.product_unit_id === unitId) return true;
+      if (unitImei && r.imei && r.imei === unitImei) return true;
+      return (
+        r.product_name === fullName &&
+        (r.product_color ?? null) === (item.color ?? null) &&
+        (r.product_storage ?? null) === (item.storage ?? null)
+      );
+    });
+  };
+
+  const selectedHasActiveReturn = itemHasActiveReturn(
+    selectedItem,
+    displayImei,
+    matchedUnit?.product_unit_id
+  );
+
+  const allItemsHaveActiveReturn =
+    items.length > 0 &&
+    items.every((it, i) => {
+      const lUnit = orderUnits?.find((u) => u.product_units?.product_id === it.product_id);
+      const pUnit = orderUnits?.[i];
+      const mUnit = lUnit ?? pUnit;
+      const imei = lUnit?.product_units?.imei ?? pUnit?.imei ?? null;
+      return itemHasActiveReturn(it, imei, mUnit?.product_unit_id);
+    });
+
   const handleFilesSelected = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
     if (!files.length) return;

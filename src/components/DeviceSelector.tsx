@@ -63,7 +63,6 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
   const navigate = useNavigate();
   const sectionRef = useRef<HTMLElement | null>(null);
   const isFirstRender = useRef(true);
-  const isFirstRender = useRef(true);
 
   // When the user advances to a new step, keep the selector in view so they
   // don't get scrolled past it onto the testimonials section below.

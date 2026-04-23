@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, Check, Sparkles, LogIn, Phone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -63,6 +63,23 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
   const { user } = useAuth();
   const { createOrder, isCreating } = useOrders();
   const navigate = useNavigate();
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const isFirstRender = useRef(true);
+
+  // When the user advances to a new step, keep the selector in view so they
+  // don't get scrolled past it onto the testimonials section below.
+  useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
+    const target = sectionRef.current ?? document.getElementById('sell');
+    if (!target) return;
+    // Defer so the new step content lays out before measuring
+    requestAnimationFrame(() => {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }, [step]);
 
   const handleCategorySelect = (category: DeviceCategory) => {
     setSelection({ category });

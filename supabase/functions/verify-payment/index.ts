@@ -46,7 +46,7 @@ serve(async (req) => {
 
     // Retrieve session from Stripe - this validates the session exists
     const session = await stripe.checkout.sessions.retrieve(sessionId, {
-      expand: ["payment_intent", "customer"],
+      expand: ["payment_intent", "customer", "shipping_details", "customer_details"],
     });
 
     // Additional validation: session must be completed
@@ -97,14 +97,39 @@ serve(async (req) => {
       throw new Error("Order not found for this session");
     }
 
-    // If already processed, return success without reprocessing
+    // If already processed, backfill shipping_address if missing then return
     if (existingOrder.status === 'paid') {
       const { data: order } = await supabaseAdmin
         .from("purchase_orders")
         .select("*")
         .eq("id", existingOrder.id)
         .single();
-      
+
+      if (order && !order.shipping_address) {
+        const sAny = session as any;
+        const sDet = sAny.shipping_details || sAny.collected_information?.shipping_details || sAny.shipping || null;
+        const cPhone = session.customer_details?.phone || null;
+        const a = sDet?.address || null;
+        if (a || cPhone) {
+          const { data: updated } = await supabaseAdmin
+            .from("purchase_orders")
+            .update({
+              customer_name: sDet?.name || session.customer_details?.name || order.customer_name,
+              shipping_address: a ? {
+                name: sDet?.name || session.customer_details?.name,
+                phone: cPhone,
+                address: a.line1, city: a.city, state: a.state, zip: a.postal_code, country: a.country,
+              } : { name: order.customer_name, phone: cPhone },
+            })
+            .eq("id", order.id)
+            .select()
+            .single();
+          return new Response(JSON.stringify({ success: true, order: updated, message: "Backfilled" }), {
+            headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200,
+          });
+        }
+      }
+
       return new Response(
         JSON.stringify({ 
           success: true, 
@@ -123,9 +148,20 @@ serve(async (req) => {
       ? session.payment_intent 
       : session.payment_intent?.id;
 
-    // Extract phone from Stripe (customer_details.phone is filled when phone_number_collection is enabled)
+    // Extract shipping details — newer Stripe API exposes them under collected_information
+    const sessAny = session as any;
+    const shippingDetails =
+      sessAny.shipping_details ||
+      sessAny.collected_information?.shipping_details ||
+      sessAny.shipping ||
+      null;
+
+    console.log("Shipping details payload:", JSON.stringify(shippingDetails));
+    console.log("Customer details payload:", JSON.stringify(session.customer_details));
+
     const customerPhone = session.customer_details?.phone || null;
-    const customerNameFromStripe = session.shipping_details?.name || session.customer_details?.name || null;
+    const customerNameFromStripe = shippingDetails?.name || session.customer_details?.name || null;
+    const addr = shippingDetails?.address || null;
 
     // Update order status to paid
     const { data: order, error: updateError } = await supabaseAdmin
@@ -134,15 +170,15 @@ serve(async (req) => {
         status: "paid",
         stripe_payment_intent_id: paymentIntentId,
         customer_name: customerNameFromStripe,
-        shipping_address: session.shipping_details?.address ? {
-          name: session.shipping_details.name,
+        shipping_address: addr ? {
+          name: shippingDetails?.name || customerNameFromStripe,
           phone: customerPhone,
-          address: session.shipping_details.address.line1,
-          city: session.shipping_details.address.city,
-          state: session.shipping_details.address.state,
-          zip: session.shipping_details.address.postal_code,
-          country: session.shipping_details.address.country,
-        } : null,
+          address: addr.line1,
+          city: addr.city,
+          state: addr.state,
+          zip: addr.postal_code,
+          country: addr.country,
+        } : (customerPhone ? { name: customerNameFromStripe, phone: customerPhone } : null),
       })
       .eq("stripe_session_id", sessionId)
       .eq("status", "pending") // Only update if still pending (idempotency)

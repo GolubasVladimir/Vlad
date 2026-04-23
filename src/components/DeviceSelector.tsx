@@ -683,6 +683,87 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
                       </div>
                     )}
 
+                    {/* Address - required */}
+                    {user && (
+                      <div className={`bg-muted/30 rounded-xl p-4 border space-y-4 ${addressError ? 'border-destructive' : 'border-border/50'}`}>
+                        <div>
+                          <h4 className="font-semibold text-foreground mb-1">Adresa de ridicare</h4>
+                          <p className="text-xs text-muted-foreground">
+                            <span className="text-destructive">*</span> Vom folosi această adresă pentru ridicarea dispozitivului.
+                          </p>
+                        </div>
+
+                        <div className="space-y-2">
+                          <Label htmlFor="address" className="flex items-center gap-2 text-sm">
+                            <Home className="w-4 h-4 text-primary" />
+                            Adresă (stradă, număr, bloc, ap.)
+                          </Label>
+                          <div className="relative">
+                            <Home className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                            <Input
+                              id="address"
+                              type="text"
+                              placeholder="Str. Ștefan cel Mare 1, ap. 5"
+                              value={address}
+                              onChange={(e) => {
+                                setAddress(e.target.value);
+                                if (e.target.value.trim() && city.trim() && postalCode.trim()) setAddressError('');
+                              }}
+                              className="pl-9"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                          <div className="space-y-2">
+                            <Label htmlFor="city" className="flex items-center gap-2 text-sm">
+                              <MapPin className="w-4 h-4 text-primary" />
+                              Localitate
+                            </Label>
+                            <div className="relative">
+                              <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                              <Input
+                                id="city"
+                                type="text"
+                                placeholder="Chișinău"
+                                value={city}
+                                onChange={(e) => {
+                                  setCity(e.target.value);
+                                  if (address.trim() && e.target.value.trim() && postalCode.trim()) setAddressError('');
+                                }}
+                                className="pl-9"
+                              />
+                            </div>
+                          </div>
+
+                          <div className="space-y-2">
+                            <Label htmlFor="postalCode" className="flex items-center gap-2 text-sm">
+                              <Hash className="w-4 h-4 text-primary" />
+                              Cod poștal
+                            </Label>
+                            <div className="relative">
+                              <Hash className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                              <Input
+                                id="postalCode"
+                                type="text"
+                                placeholder="MD-2001"
+                                value={postalCode}
+                                onChange={(e) => {
+                                  setPostalCode(e.target.value);
+                                  if (address.trim() && city.trim() && e.target.value.trim()) setAddressError('');
+                                }}
+                                className="pl-9"
+                              />
+                            </div>
+                          </div>
+                        </div>
+
+                        {addressError && (
+                          <p className="text-sm text-destructive">{addressError}</p>
+                        )}
+                      </div>
+                    )}
+
                     <div className="flex flex-col sm:flex-row gap-4 justify-center">
                       <Button
                         variant="hero"

@@ -199,7 +199,7 @@ const ReturnRequestDialog = ({ order, open, onOpenChange }: Props) => {
             />
           </div>
 
-          {!matchedUnit && (
+          {!displayImei && (
             <div className="flex gap-2 p-3 rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/40 text-sm">
               <AlertCircle className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
               <p className="text-amber-700 dark:text-amber-300">

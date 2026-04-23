@@ -1,6 +1,7 @@
 import { useState, useRef, useMemo } from 'react';
-import { Loader2, Plus, X, Palette, GripVertical } from 'lucide-react';
+import { Loader2, Plus, X, Palette, GripVertical, Link2, Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useProductImageUpload } from '@/hooks/useProductImageUpload';
 import {
@@ -12,6 +13,8 @@ import { useAdminProductVariants } from '@/hooks/useProductVariants';
 import { colorOptions } from '@/data/devices';
 import type { Product } from '@/hooks/useProducts';
 import { cn } from '@/lib/utils';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
 
 interface ColorImagesManagerProps {
   product: Product;

@@ -36,6 +36,8 @@ const ColorImagesManager = ({ product }: ColorImagesManagerProps) => {
   }, [variants, groups]);
 
   const [selectedColor, setSelectedColor] = useState<string>('');
+  const [dragIndex, setDragIndex] = useState<number | null>(null);
+  const [overIndex, setOverIndex] = useState<number | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const activeColor = selectedColor || availableColors[0] || '';

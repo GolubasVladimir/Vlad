@@ -12,8 +12,6 @@ import DevicePhotoUpload from '@/components/DevicePhotoUpload';
 import { formatPrice } from '@/lib/currency';
 import {
   deviceCategories,
-  storageOptions,
-  colorOptions,
   conditionOptions,
   calculatePrice,
   isModelSupported,
@@ -25,6 +23,10 @@ import {
   type ColorOption,
   type ConditionOption,
 } from '@/data/devices';
+import {
+  getStorageOptionsForModel,
+  getColorOptionsForModel,
+} from '@/data/deviceSpecs';
 
 type Step = 'category' | 'brand' | 'model' | 'storage' | 'color' | 'condition' | 'offer';
 
@@ -437,7 +439,7 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
                     transition={{ duration: 0.2 }}
                     className="grid grid-cols-2 sm:grid-cols-3 gap-4"
                   >
-                    {storageOptions.map((storage) => (
+                    {getStorageOptionsForModel(selection.model, selection.category?.id).map((storage) => (
                       <button
                         key={storage.id}
                         onClick={() => handleStorageSelect(storage)}
@@ -460,7 +462,7 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
                     transition={{ duration: 0.2 }}
                     className="grid grid-cols-3 sm:grid-cols-4 gap-4"
                   >
-                    {colorOptions.map((color) => (
+                    {getColorOptionsForModel(selection.model, selection.category?.id).map((color) => (
                       <button
                         key={color.id}
                         onClick={() => handleColorSelect(color)}

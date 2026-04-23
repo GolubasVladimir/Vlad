@@ -91,7 +91,7 @@ const ReturnRequestDialog = ({ order, open, onOpenChange }: Props) => {
       await createReturn.mutateAsync({
         order_id: order.id,
         product_unit_id: matchedUnit?.product_unit_id ?? null,
-        imei: matchedUnit?.product_units?.imei ?? null,
+        imei: displayImei,
         product_name: selectedItem.brand
           ? `${selectedItem.brand} ${selectedItem.name}`
           : selectedItem.name,

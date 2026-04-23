@@ -253,7 +253,12 @@ const ProductForm = () => {
                 <FormItem>
                   <FormLabel>3. Model</FormLabel>
                   <Select
-                    onValueChange={field.onChange}
+                    onValueChange={(val) => {
+                      field.onChange(val);
+                      // Reset storage & color so old (possibly invalid) values clear
+                      form.setValue('storage', '');
+                      form.setValue('color', '');
+                    }}
                     value={field.value}
                     disabled={!selectedBrandName || availableModels.length === 0}
                   >
@@ -290,14 +295,26 @@ const ProductForm = () => {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Stocare</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value}>
+                    <Select
+                      onValueChange={field.onChange}
+                      value={field.value}
+                      disabled={!selectedModel || availableStorage.length === 0}
+                    >
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue placeholder="Selectează stocarea" />
+                          <SelectValue
+                            placeholder={
+                              !selectedModel
+                                ? 'Alege întâi modelul'
+                                : availableStorage.length === 0
+                                ? 'Fără stocare pentru această categorie'
+                                : 'Selectează stocarea'
+                            }
+                          />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        {storageOptions.map((s) => (
+                        {availableStorage.map((s) => (
                           <SelectItem key={s.id} value={s.size}>
                             {s.size}
                           </SelectItem>
@@ -315,14 +332,22 @@ const ProductForm = () => {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Culoare</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value}>
+                    <Select
+                      onValueChange={field.onChange}
+                      value={field.value}
+                      disabled={!selectedModel}
+                    >
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue placeholder="Selectează culoarea" />
+                          <SelectValue
+                            placeholder={
+                              !selectedModel ? 'Alege întâi modelul' : 'Selectează culoarea'
+                            }
+                          />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        {colorOptions.map((c) => (
+                        {availableColors.map((c) => (
                           <SelectItem key={c.id} value={c.name}>
                             {c.name}
                           </SelectItem>

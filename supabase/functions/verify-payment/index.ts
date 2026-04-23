@@ -79,11 +79,6 @@ serve(async (req) => {
 
     console.log("Session status: paid");
 
-    const supabaseAdmin = createClient(
-      Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
-    );
-
     // Verify that an order exists with this session ID (prevents arbitrary session lookups)
     const { data: existingOrder, error: lookupError } = await supabaseAdmin
       .from("purchase_orders")

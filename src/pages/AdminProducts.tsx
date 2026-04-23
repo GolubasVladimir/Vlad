@@ -135,6 +135,75 @@ const AdminProducts = () => {
             <ProductForm />
           </div>
 
+          {/* Filters Bar */}
+          <div className="bg-card rounded-xl border border-border/50 p-4 mb-6 flex flex-col md:flex-row gap-3 md:items-center">
+            <div className="relative flex-1 min-w-[200px]">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <Input
+                placeholder="Caută după nume (ex: iPhone)..."
+                value={searchName}
+                onChange={(e) => setSearchName(e.target.value)}
+                className="pl-9"
+              />
+            </div>
+            <Select value={filterCategory} onValueChange={setFilterCategory}>
+              <SelectTrigger className="w-full md:w-[200px]">
+                <SelectValue placeholder="Categorie" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Toate categoriile</SelectItem>
+                {productCategories.map((cat) => (
+                  <SelectItem key={cat.name} value={cat.name}>
+                    {cat.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Select value={filterBrand} onValueChange={setFilterBrand}>
+              <SelectTrigger className="w-full md:w-[180px]">
+                <SelectValue placeholder="Brand" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Toate brandurile</SelectItem>
+                {availableBrands.map((brand) => (
+                  <SelectItem key={brand} value={brand}>
+                    {brand}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Button
+              variant="outline"
+              onClick={() =>
+                setSortDir(sortDir === 'asc' ? 'desc' : sortDir === 'desc' ? null : 'asc')
+              }
+              className="gap-2"
+              title="Sortează după nume"
+            >
+              {sortDir === 'desc' ? (
+                <ArrowDownAZ className="w-4 h-4" />
+              ) : (
+                <ArrowUpAZ className="w-4 h-4" />
+              )}
+              Nume {sortDir === 'asc' ? '↑' : sortDir === 'desc' ? '↓' : ''}
+            </Button>
+            {hasFilters && (
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => {
+                  setSearchName('');
+                  setFilterCategory('all');
+                  setFilterBrand('all');
+                  setSortDir(null);
+                }}
+                title="Resetează filtrele"
+              >
+                <X className="w-4 h-4" />
+              </Button>
+            )}
+          </div>
+
           {/* Products Table */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}

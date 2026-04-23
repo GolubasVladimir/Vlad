@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronLeft, Check, Sparkles, LogIn, CreditCard, Building, Mail } from 'lucide-react';
+import { ChevronLeft, Check, Sparkles, LogIn, CreditCard, Building, Mail, MapPin, Home, Hash } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -62,6 +62,10 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
   const [paypalEmail, setPaypalEmail] = useState('');
   const [iban, setIban] = useState('');
   const [payoutError, setPayoutError] = useState('');
+  const [address, setAddress] = useState('');
+  const [city, setCity] = useState('');
+  const [postalCode, setPostalCode] = useState('');
+  const [addressError, setAddressError] = useState('');
   const { user } = useAuth();
   const { createOrder, isCreating } = useOrders();
   const { profile, payout, upsertPayout } = useProfile();
@@ -208,6 +212,16 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
     }
     setPayoutError('');
 
+    // Validate address fields
+    const cleanAddress = address.trim();
+    const cleanCity = city.trim();
+    const cleanPostal = postalCode.trim();
+    if (!cleanAddress || !cleanCity || !cleanPostal) {
+      setAddressError('Completează adresa, localitatea și codul poștal pentru ridicare/livrare');
+      return;
+    }
+    setAddressError('');
+
     try {
       // Auto-save payout info so it's pre-filled next time
       try {
@@ -231,6 +245,12 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
         images: devicePhotos,
         sellerPhone: profile?.phone ?? '',
         color: selection.color?.name ?? null,
+        shippingInfo: {
+          address: cleanAddress,
+          city: cleanCity,
+          zip: cleanPostal,
+          country: 'Moldova',
+        },
       });
       toast.success('Ofertă trimisă! Verifică panoul de control pentru pașii următori.');
       navigate('/dashboard');

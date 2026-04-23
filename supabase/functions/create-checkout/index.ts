@@ -27,6 +27,7 @@ interface CartItem {
     color?: string;
   };
   quantity: number;
+  variant_id?: string;
 }
 
 interface CheckoutRequest {
@@ -66,6 +67,29 @@ serve(async (req) => {
 
     if (!items || items.length === 0) {
       throw new Error("No items in cart");
+    }
+
+    // Server-side price validation: re-fetch variant prices from DB for any item with a variant_id
+    const supabaseAdmin0 = createClient(
+      Deno.env.get("SUPABASE_URL") ?? "",
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+    );
+    for (const it of items) {
+      const variantId = (it as CartItem).variant_id;
+      if (variantId) {
+        const { data: v } = await supabaseAdmin0
+          .from('product_variants')
+          .select('price, condition, storage, color, is_active, product_id')
+          .eq('id', variantId)
+          .single();
+        if (!v || !v.is_active) throw new Error('Variantă invalidă');
+        if (v.product_id !== it.product.id) throw new Error('Variantă nu aparține produsului');
+        // Override potentially-tampered client price with DB truth
+        it.product.price = Number(v.price);
+        it.product.condition = v.condition;
+        it.product.storage = v.storage || undefined;
+        it.product.color = v.color || undefined;
+      }
     }
 
     // Get user if authenticated

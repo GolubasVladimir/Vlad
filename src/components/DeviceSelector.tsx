@@ -607,6 +607,61 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
                       </div>
                     )}
 
+                    {/* Payout method - at least one required */}
+                    {user && (
+                      <div className={`bg-muted/30 rounded-xl p-4 border space-y-4 ${payoutError ? 'border-destructive' : 'border-border/50'}`}>
+                        <div>
+                          <h4 className="font-semibold text-foreground mb-1">Cum vrei să primești plata?</h4>
+                          <p className="text-xs text-muted-foreground">
+                            <span className="text-destructive">*</span> Completează cel puțin una dintre opțiuni. O vom salva pentru data viitoare.
+                          </p>
+                        </div>
+
+                        <div className="space-y-2">
+                          <Label htmlFor="paypalEmail" className="flex items-center gap-2 text-sm">
+                            <CreditCard className="w-4 h-4 text-primary" />
+                            Email PayPal
+                          </Label>
+                          <div className="relative">
+                            <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                            <Input
+                              id="paypalEmail"
+                              type="email"
+                              placeholder="adresa@paypal.com"
+                              value={paypalEmail}
+                              onChange={(e) => {
+                                setPaypalEmail(e.target.value);
+                                if (e.target.value.trim() || iban.trim()) setPayoutError('');
+                              }}
+                              className="pl-9"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="space-y-2">
+                          <Label htmlFor="iban" className="flex items-center gap-2 text-sm">
+                            <Building className="w-4 h-4 text-primary" />
+                            IBAN (transfer bancar)
+                          </Label>
+                          <Input
+                            id="iban"
+                            type="text"
+                            placeholder="MD24AG000225100013104168"
+                            maxLength={34}
+                            value={iban}
+                            onChange={(e) => {
+                              const v = e.target.value.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+                              setIban(v);
+                              if (v.trim() || paypalEmail.trim()) setPayoutError('');
+                            }}
+                          />
+                        </div>
+
+                        {payoutError && (
+                          <p className="text-sm text-destructive">{payoutError}</p>
+                        )}
+                      </div>
+                    )}
 
                     <div className="flex flex-col sm:flex-row gap-4 justify-center">
                       <Button

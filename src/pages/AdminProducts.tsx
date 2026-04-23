@@ -215,6 +215,13 @@ const AdminProducts = () => {
                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
               </div>
             ) : products && products.length > 0 ? (
+              filteredProducts.length === 0 ? (
+                <div className="p-12 text-center">
+                  <Search className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+                  <h3 className="text-lg font-medium text-foreground mb-2">Niciun rezultat</h3>
+                  <p className="text-muted-foreground">Niciun produs nu corespunde filtrelor selectate</p>
+                </div>
+              ) : (
               <div className="overflow-x-auto">
                 <Table>
                   <TableHeader>

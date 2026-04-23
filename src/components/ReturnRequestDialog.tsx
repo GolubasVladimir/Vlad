@@ -204,6 +204,10 @@ const ReturnRequestDialog = ({ order, open, onOpenChange }: Props) => {
       const imageUrls = await uploadPhotos();
       setUploading(false);
 
+      const itemQty = Number(selectedItem.quantity ?? 1) || 1;
+      const itemPrice = Number(selectedItem.price ?? 0) || 0;
+      const suggestedRefund = +(itemPrice * itemQty).toFixed(2);
+
       await createReturn.mutateAsync({
         order_id: order.id,
         product_unit_id: matchedUnit?.product_unit_id ?? null,
@@ -216,6 +220,7 @@ const ReturnRequestDialog = ({ order, open, onOpenChange }: Props) => {
         reason,
         description: description || null,
         images: imageUrls,
+        refund_amount: suggestedRefund > 0 ? suggestedRefund : null,
       });
       toast.success('Cererea de retur a fost trimisă');
       onOpenChange(false);

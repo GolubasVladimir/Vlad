@@ -17,7 +17,7 @@ const statusConfig: Record<string, { icon: typeof Clock; color: string; bg: stri
   paid: { icon: CreditCard, color: 'text-primary', bg: 'bg-primary/10', label: 'Plătit' },
   cancelled: { icon: XCircle, color: 'text-destructive', bg: 'bg-destructive/10', label: 'Anulat' },
   return_pending: { icon: RotateCcw, color: 'text-amber-600', bg: 'bg-amber-100 dark:bg-amber-900/30', label: 'Retur în așteptare' },
-  returned: { icon: RotateCcw, color: 'text-emerald-600', bg: 'bg-emerald-100 dark:bg-emerald-900/30', label: 'Returnat' },
+  returned: { icon: Wallet, color: 'text-emerald-600', bg: 'bg-emerald-100 dark:bg-emerald-900/30', label: 'Rambursat' },
 };
 
 const PurchaseOrderHistory = () => {

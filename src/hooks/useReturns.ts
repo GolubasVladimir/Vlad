@@ -61,7 +61,7 @@ export const useCreateReturn = () => {
       if (!user) throw new Error('Trebuie să fii autentificat');
       const { data, error } = await supabase
         .from('returns')
-        .insert({ ...input, user_id: user.id })
+        .insert({ ...input, user_id: user.id, status: 'in_review' })
         .select()
         .single();
       if (error) throw error;

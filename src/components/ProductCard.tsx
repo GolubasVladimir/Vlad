@@ -1,7 +1,6 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ShoppingCart, Package, Check, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ShoppingCart, Package, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useCart } from '@/contexts/CartContext';
@@ -28,32 +27,14 @@ const conditionColors: Record<string, string> = {
 const ProductCard = ({ product, index = 0 }: ProductCardProps) => {
   const { addToCart, items } = useCart();
   const isInCart = items.some((item) => item.product.id === product.id);
-  
-  // Combine image_url with images array
-  const allImages = [
-    ...(product.image_url ? [product.image_url] : []),
-    ...(product.images || []),
-  ].filter((img, idx, arr) => arr.indexOf(img) === idx);
-  
-  const [activeImageIndex, setActiveImageIndex] = useState(0);
+
+  const thumbnail = product.image_url || product.images?.[0] || null;
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
     addToCart(product);
     toast.success(`${product.name} adăugat în coș!`);
-  };
-
-  const handlePrevImage = (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setActiveImageIndex((prev) => (prev === 0 ? allImages.length - 1 : prev - 1));
-  };
-
-  const handleNextImage = (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setActiveImageIndex((prev) => (prev === allImages.length - 1 ? 0 : prev + 1));
   };
 
   return (
@@ -64,54 +45,16 @@ const ProductCard = ({ product, index = 0 }: ProductCardProps) => {
       className="group bg-card rounded-2xl border border-border/50 shadow-card overflow-hidden hover:shadow-lg transition-all duration-300"
     >
       <Link to={`/products/${product.id}`}>
-        {/* Image Section */}
+        {/* Image Section — single thumbnail only */}
         <div className="relative aspect-square bg-muted/30 flex items-center justify-center p-8">
-          {allImages.length > 0 ? (
+          {thumbnail ? (
             <img
-              src={allImages[activeImageIndex]}
+              src={thumbnail}
               alt={product.name}
               className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
             />
           ) : (
             <Package className="w-20 h-20 text-muted-foreground/50" />
-          )}
-
-          {/* Image Navigation */}
-          {allImages.length > 1 && (
-            <>
-              <button
-                onClick={handlePrevImage}
-                className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-background/80 backdrop-blur-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-background"
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-              <button
-                onClick={handleNextImage}
-                className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-background/80 backdrop-blur-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-background"
-              >
-                <ChevronRight className="w-4 h-4" />
-              </button>
-
-              {/* Dots Indicator */}
-              <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1">
-                {allImages.map((_, idx) => (
-                  <button
-                    key={idx}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      setActiveImageIndex(idx);
-                    }}
-                    className={cn(
-                      "w-1.5 h-1.5 rounded-full transition-all",
-                      idx === activeImageIndex
-                        ? "bg-primary w-3"
-                        : "bg-muted-foreground/30 hover:bg-muted-foreground/50"
-                    )}
-                  />
-                ))}
-              </div>
-            </>
           )}
         </div>
 

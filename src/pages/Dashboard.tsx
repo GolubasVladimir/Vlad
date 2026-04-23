@@ -9,6 +9,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useOrders } from '@/hooks/useOrders';
 import { useAdmin } from '@/hooks/useAdmin';
 import { usePurchaseOrders } from '@/hooks/usePurchaseOrders';
+import { useProfile } from '@/hooks/useProfile';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import PurchaseOrderHistory from '@/components/PurchaseOrderHistory';
@@ -35,6 +36,7 @@ const Dashboard = () => {
   const { orders, isLoading } = useOrders();
   const { data: purchaseOrders } = usePurchaseOrders();
   const { isAdmin } = useAdmin();
+  const { profile } = useProfile();
   const navigate = useNavigate();
   const [selectedSellOrder, setSelectedSellOrder] = useState<SellOrder | null>(null);
 
@@ -70,8 +72,16 @@ const Dashboard = () => {
           {/* Header */}
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8">
             <div>
-              <h1 className="text-3xl font-bold text-foreground mb-2">Panoul Meu</h1>
-              <p className="text-muted-foreground">Urmărește comenzile și activitatea ta</p>
+              <h1 className="text-3xl font-bold text-foreground mb-2">
+                Bună, {profile?.full_name || user?.email?.split('@')[0] || 'Utilizator'}!
+              </h1>
+              <div className="text-muted-foreground space-y-0.5">
+                <p>Urmărește comenzile și activitatea ta</p>
+                <div className="flex flex-wrap gap-x-4 text-sm mt-1">
+                  {profile?.email && <span>📧 {profile.email}</span>}
+                  {profile?.phone && <span>📱 +373 {profile.phone}</span>}
+                </div>
+              </div>
             </div>
             <div className="flex flex-wrap gap-3">
               {isAdmin && (

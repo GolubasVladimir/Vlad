@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { RotateCcw, Loader2, Clock, CheckCircle, XCircle, Truck, Package, Wallet } from 'lucide-react';
+import { RotateCcw, Loader2, Clock, CheckCircle, XCircle, Truck, Package, Wallet, User, Mail, Phone, MapPin, Hash, ShoppingBag, Calendar } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -19,6 +19,8 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { toast } from 'sonner';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 import { useAdminReturns, useUpdateReturn, type ReturnRow, type ReturnStatus } from '@/hooks/useReturns';
 import { formatPrice } from '@/lib/currency';
 

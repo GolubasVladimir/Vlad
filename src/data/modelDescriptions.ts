@@ -68,6 +68,67 @@ const IPHONE_SPECS: Record<string, ModelDescription> = {
     ],
     notes: [IPHONE_BATTERY_NOTE],
   },
+  iphone17air: {
+    summary: 'Cel mai subțire iPhone — design ultra-slim cu chipset A19 și ecran OLED.',
+    specs: [
+      { label: 'Ecran', value: '6.6" Super Retina XDR OLED, ProMotion 120Hz' },
+      { label: 'Procesor', value: 'Apple A19' },
+      { label: 'Cameră principală', value: '48MP Fusion' },
+      { label: 'Cameră frontală', value: '12MP TrueDepth' },
+      { label: 'Conectivitate', value: '5G, Wi-Fi 7, USB-C' },
+    ],
+    notes: [IPHONE_BATTERY_NOTE],
+  },
+  iphone16plus: {
+    summary: 'iPhone 16 cu ecran mare de 6.7" și autonomie extinsă.',
+    specs: [
+      { label: 'Ecran', value: '6.7" Super Retina XDR OLED' },
+      { label: 'Procesor', value: 'Apple A18' },
+      { label: 'Cameră principală', value: 'Duală 48MP Fusion + 12MP ultra-wide' },
+      { label: 'Conectivitate', value: '5G, Wi-Fi 7, USB-C' },
+    ],
+    notes: [IPHONE_BATTERY_NOTE],
+  },
+  iphone16e: {
+    summary: 'Versiunea accesibilă a iPhone 16 cu chipset A18 și Apple Intelligence.',
+    specs: [
+      { label: 'Ecran', value: '6.1" Super Retina XDR OLED' },
+      { label: 'Procesor', value: 'Apple A18' },
+      { label: 'Cameră principală', value: '48MP Fusion' },
+      { label: 'Conectivitate', value: '5G, Wi-Fi 6, USB-C' },
+    ],
+    notes: [IPHONE_BATTERY_NOTE],
+  },
+  iphone15plus: {
+    summary: 'iPhone 15 cu ecran de 6.7" și USB-C.',
+    specs: [
+      { label: 'Ecran', value: '6.7" Super Retina XDR OLED, Dynamic Island' },
+      { label: 'Procesor', value: 'Apple A16 Bionic' },
+      { label: 'Cameră principală', value: 'Duală 48MP + 12MP ultra-wide' },
+      { label: 'Conectivitate', value: '5G, USB-C' },
+    ],
+    notes: [IPHONE_BATTERY_NOTE],
+  },
+  iphone14plus: {
+    summary: 'iPhone 14 cu ecran de 6.7" și autonomie generoasă.',
+    specs: [
+      { label: 'Ecran', value: '6.7" Super Retina XDR OLED' },
+      { label: 'Procesor', value: 'Apple A15 Bionic' },
+      { label: 'Cameră principală', value: 'Duală 12MP + 12MP ultra-wide' },
+      { label: 'Conectivitate', value: '5G, Lightning' },
+    ],
+    notes: [IPHONE_BATTERY_NOTE],
+  },
+  iphone13mini: {
+    summary: 'Format compact de 5.4" cu performanță A15 Bionic.',
+    specs: [
+      { label: 'Ecran', value: '5.4" Super Retina XDR OLED' },
+      { label: 'Procesor', value: 'Apple A15 Bionic' },
+      { label: 'Cameră principală', value: 'Duală 12MP + 12MP ultra-wide' },
+      { label: 'Conectivitate', value: '5G, Lightning' },
+    ],
+    notes: [IPHONE_BATTERY_NOTE],
+  },
   iphone16promax: {
     summary: 'Flagship Apple cu chipset A18 Pro, Camera Control și Apple Intelligence.',
     specs: [

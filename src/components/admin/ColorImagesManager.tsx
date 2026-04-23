@@ -1,6 +1,7 @@
 import { useState, useRef, useMemo } from 'react';
-import { Loader2, Plus, X, Palette, GripVertical } from 'lucide-react';
+import { Loader2, Plus, X, Palette, GripVertical, Link2, Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useProductImageUpload } from '@/hooks/useProductImageUpload';
 import {
@@ -12,6 +13,8 @@ import { useAdminProductVariants } from '@/hooks/useProductVariants';
 import { colorOptions } from '@/data/devices';
 import type { Product } from '@/hooks/useProducts';
 import { cn } from '@/lib/utils';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
 
 interface ColorImagesManagerProps {
   product: Product;
@@ -38,11 +41,49 @@ const ColorImagesManager = ({ product }: ColorImagesManagerProps) => {
   const [selectedColor, setSelectedColor] = useState<string>('');
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [overIndex, setOverIndex] = useState<number | null>(null);
+  const [importUrl, setImportUrl] = useState('');
+  const [importing, setImporting] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const activeColor = selectedColor || availableColors[0] || '';
   const activeGroup = groups.find((g) => g.color === activeColor);
   const activeImages = activeGroup?.images || [];
+
+  const handleImportFromUrl = async () => {
+    if (!activeColor || !importUrl.trim()) return;
+    try {
+      new URL(importUrl.trim());
+    } catch {
+      toast.error('URL invalid');
+      return;
+    }
+    setImporting(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('import-color-images', {
+        body: {
+          url: importUrl.trim(),
+          productId: product.id,
+          color: activeColor,
+        },
+      });
+      if (error) throw error;
+      if (!data?.success || !Array.isArray(data.images) || data.images.length === 0) {
+        throw new Error(data?.error || 'Nu s-au găsit imagini.');
+      }
+      await upsert.mutateAsync({
+        product_id: product.id,
+        color: activeColor,
+        images: [...activeImages, ...data.images],
+      });
+      toast.success(`${data.count} imagini importate pentru ${colorLabel(activeColor)}`);
+      setImportUrl('');
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : 'Import eșuat';
+      toast.error(msg);
+    } finally {
+      setImporting(false);
+    }
+  };
 
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!activeColor) return;
@@ -146,6 +187,47 @@ const ColorImagesManager = ({ product }: ColorImagesManagerProps) => {
       <div className="text-xs text-muted-foreground">
         Aceste imagini sunt afișate cumpărătorilor când selectează această culoare pe pagina produsului.
         {activeImages.length > 1 && ' Trage pozele pentru a le reordona — prima poză este cea principală.'}
+      </div>
+
+      {/* Import automat de pe link produs */}
+      <div className="rounded-lg border border-dashed border-border bg-muted/30 p-3 space-y-2">
+        <div className="flex items-center gap-2 text-xs font-medium text-foreground">
+          <Link2 className="w-3.5 h-3.5 text-primary" />
+          Import automat poze de pe link produs (eMAG, Altex, Darwin, Amazon...)
+        </div>
+        <div className="flex gap-2">
+          <Input
+            type="url"
+            placeholder="https://www.emag.ro/..."
+            value={importUrl}
+            onChange={(e) => setImportUrl(e.target.value)}
+            disabled={importing || !activeColor}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                handleImportFromUrl();
+              }
+            }}
+            className="h-9 text-sm"
+          />
+          <Button
+            type="button"
+            size="sm"
+            onClick={handleImportFromUrl}
+            disabled={importing || !activeColor || !importUrl.trim()}
+            className="gap-1.5 shrink-0"
+          >
+            {importing ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            ) : (
+              <Download className="w-3.5 h-3.5" />
+            )}
+            Importă
+          </Button>
+        </div>
+        <p className="text-[11px] text-muted-foreground">
+          Lipiți linkul către pagina produsului în culoarea „{colorLabel(activeColor)}". Pozele vor fi descărcate, salvate și adăugate automat.
+        </p>
       </div>
 
       <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">

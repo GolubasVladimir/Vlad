@@ -28,6 +28,23 @@ const PurchaseOrderHistory = () => {
   const [selectedOrder, setSelectedOrder] = useState<PurchaseOrder | null>(null);
   const [returnOrder, setReturnOrder] = useState<PurchaseOrder | null>(null);
 
+  const orderIds = useMemo(() => (orders ?? []).map((o) => o.id), [orders]);
+
+  const { data: activeReturnOrderIds } = useQuery({
+    queryKey: ['active-returns-by-order', orderIds],
+    queryFn: async () => {
+      if (orderIds.length === 0) return new Set<string>();
+      const { data, error } = await supabase
+        .from('returns')
+        .select('order_id, status')
+        .in('order_id', orderIds)
+        .neq('status', 'rejected');
+      if (error) throw error;
+      return new Set((data ?? []).map((r) => r.order_id));
+    },
+    enabled: orderIds.length > 0,
+  });
+
   if (isLoading) {
     return (
       <div className="bg-card rounded-2xl border border-border/50 shadow-card overflow-hidden">

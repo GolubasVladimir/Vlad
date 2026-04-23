@@ -97,14 +97,39 @@ serve(async (req) => {
       throw new Error("Order not found for this session");
     }
 
-    // If already processed, return success without reprocessing
+    // If already processed, backfill shipping_address if missing then return
     if (existingOrder.status === 'paid') {
       const { data: order } = await supabaseAdmin
         .from("purchase_orders")
         .select("*")
         .eq("id", existingOrder.id)
         .single();
-      
+
+      if (order && !order.shipping_address) {
+        const sAny = session as any;
+        const sDet = sAny.shipping_details || sAny.collected_information?.shipping_details || sAny.shipping || null;
+        const cPhone = session.customer_details?.phone || null;
+        const a = sDet?.address || null;
+        if (a || cPhone) {
+          const { data: updated } = await supabaseAdmin
+            .from("purchase_orders")
+            .update({
+              customer_name: sDet?.name || session.customer_details?.name || order.customer_name,
+              shipping_address: a ? {
+                name: sDet?.name || session.customer_details?.name,
+                phone: cPhone,
+                address: a.line1, city: a.city, state: a.state, zip: a.postal_code, country: a.country,
+              } : { name: order.customer_name, phone: cPhone },
+            })
+            .eq("id", order.id)
+            .select()
+            .single();
+          return new Response(JSON.stringify({ success: true, order: updated, message: "Backfilled" }), {
+            headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200,
+          });
+        }
+      }
+
       return new Response(
         JSON.stringify({ 
           success: true, 

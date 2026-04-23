@@ -123,19 +123,24 @@ export const useDeleteProduct = () => {
 
   return useMutation({
     mutationFn: async (id: string) => {
+      // Curăță dependențele înainte de a șterge produsul
+      await supabase.from('product_color_images').delete().eq('product_id', id);
+      await supabase.from('product_variants').delete().eq('product_id', id);
+
       const { error } = await supabase
         .from('products')
-        .update({ is_active: false })
+        .delete()
         .eq('id', id);
 
       if (error) throw error;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['products'] });
-      toast.success('Product removed successfully!');
+      queryClient.invalidateQueries({ queryKey: ['admin-products'] });
+      toast.success('Produs șters definitiv!');
     },
     onError: (error: Error) => {
-      toast.error(`Failed to remove product: ${error.message}`);
+      toast.error(`Ștergerea a eșuat: ${error.message}`);
     },
   });
 };

@@ -53,8 +53,9 @@ const ReturnRequestDialog = ({ order, open, onOpenChange }: Props) => {
       if (!order) return [];
       const { data, error } = await supabase
         .from('order_units')
-        .select('id, product_unit_id, product_units(id, imei, product_id)')
-        .eq('order_id', order.id);
+        .select('id, imei, product_unit_id, product_units(id, imei, product_id)')
+        .eq('order_id', order.id)
+        .order('created_at', { ascending: true });
       if (error) throw error;
       return data;
     },
@@ -64,9 +65,16 @@ const ReturnRequestDialog = ({ order, open, onOpenChange }: Props) => {
   if (!order) return null;
 
   const selectedItem: PurchaseOrderItem | undefined = items[parseInt(selectedItemIdx, 10)];
-  const matchedUnit = orderUnits?.find(
+  const idx = parseInt(selectedItemIdx, 10);
+
+  // Try linked product_unit first; fallback to positional manual IMEI from order_units
+  const linkedUnit = orderUnits?.find(
     (u) => u.product_units?.product_id === selectedItem?.product_id
   );
+  const positionalUnit = orderUnits?.[idx];
+  const matchedUnit = linkedUnit ?? positionalUnit;
+  const displayImei =
+    linkedUnit?.product_units?.imei ?? positionalUnit?.imei ?? null;
   const daysLeft = daysUntilReturnExpires(order.updated_at);
 
   const handleSubmit = async () => {
@@ -83,7 +91,7 @@ const ReturnRequestDialog = ({ order, open, onOpenChange }: Props) => {
       await createReturn.mutateAsync({
         order_id: order.id,
         product_unit_id: matchedUnit?.product_unit_id ?? null,
-        imei: matchedUnit?.product_units?.imei ?? null,
+        imei: displayImei,
         product_name: selectedItem.brand
           ? `${selectedItem.brand} ${selectedItem.name}`
           : selectedItem.name,
@@ -140,7 +148,7 @@ const ReturnRequestDialog = ({ order, open, onOpenChange }: Props) => {
               <div>
                 <Label className="text-xs text-muted-foreground">IMEI</Label>
                 <Input
-                  value={matchedUnit?.product_units?.imei || 'Neasociat'}
+                  value={displayImei || 'Neasociat'}
                   readOnly
                   className="font-mono text-sm bg-background"
                 />
@@ -191,7 +199,7 @@ const ReturnRequestDialog = ({ order, open, onOpenChange }: Props) => {
             />
           </div>
 
-          {!matchedUnit && (
+          {!displayImei && (
             <div className="flex gap-2 p-3 rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/40 text-sm">
               <AlertCircle className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
               <p className="text-amber-700 dark:text-amber-300">

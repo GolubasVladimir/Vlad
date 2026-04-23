@@ -23,6 +23,7 @@ import {
 } from '@/components/ui/dialog';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useAdminPurchaseOrders, PurchaseOrderWithParsed } from '@/hooks/useAdminPurchaseOrders';
+import { useOrderUnits, useSetOrderImei } from '@/hooks/useOrderUnits';
 import { toast } from 'sonner';
 
 const statusConfig: Record<string, { icon: typeof Clock; color: string; bg: string; label: string }> = {
@@ -42,6 +43,19 @@ const PurchaseOrderManagement = () => {
   const [trackingNumber, setTrackingNumber] = useState('');
   const [notes, setNotes] = useState('');
   const [sendNotification, setSendNotification] = useState(true);
+  const [imeiInputs, setImeiInputs] = useState<string[]>([]);
+  const { data: orderUnits = [] } = useOrderUnits(selectedOrder?.id);
+  const setOrderImei = useSetOrderImei();
+
+  // Sync IMEI inputs when order opens / units load
+  const refreshImeiInputs = () => {
+    if (!selectedOrder) return;
+    const totalQty = selectedOrder.items.reduce((s, it) => s + (it.quantity || 1), 0);
+    const existing = orderUnits.map((u) => u.imei || '').filter(Boolean);
+    const arr = [...existing];
+    while (arr.length < totalQty) arr.push('');
+    setImeiInputs(arr);
+  };
 
   const handleUpdateOrder = async (orderId: string, updates: {
     status?: string;
@@ -193,6 +207,8 @@ const PurchaseOrderManagement = () => {
                             setSelectedOrder(order);
                             setTrackingNumber(order.tracking_number || '');
                             setNotes(order.notes || '');
+                            const totalQty = order.items.reduce((s, it) => s + (it.quantity || 1), 0);
+                            setImeiInputs(Array(totalQty).fill(''));
                           }}
                         >
                           <Eye className="w-4 h-4 mr-1" />

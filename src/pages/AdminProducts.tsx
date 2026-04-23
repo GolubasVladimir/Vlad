@@ -54,6 +54,35 @@ const AdminProducts = () => {
   const [colorImagesProduct, setColorImagesProduct] = useState<Product | null>(null);
   const { data: unitCounts } = useAvailableUnitsCount();
 
+  // Filters
+  const [searchName, setSearchName] = useState('');
+  const [filterCategory, setFilterCategory] = useState<string>('all');
+  const [filterBrand, setFilterBrand] = useState<string>('all');
+  const [sortDir, setSortDir] = useState<'asc' | 'desc' | null>(null);
+
+  const availableBrands = useMemo(() => {
+    if (!products) return [];
+    return Array.from(new Set(products.map((p) => p.brand))).sort();
+  }, [products]);
+
+  const filteredProducts = useMemo(() => {
+    if (!products) return [];
+    let result = products.filter((p) => {
+      if (searchName && !p.name.toLowerCase().includes(searchName.toLowerCase())) return false;
+      if (filterCategory !== 'all' && p.category !== filterCategory) return false;
+      if (filterBrand !== 'all' && p.brand !== filterBrand) return false;
+      return true;
+    });
+    if (sortDir) {
+      result = [...result].sort((a, b) =>
+        sortDir === 'asc' ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name)
+      );
+    }
+    return result;
+  }, [products, searchName, filterCategory, filterBrand, sortDir]);
+
+  const hasFilters = searchName || filterCategory !== 'all' || filterBrand !== 'all' || sortDir;
+
   useEffect(() => {
     if (!loading && !adminLoading && (!user || !isAdmin)) {
       navigate('/');

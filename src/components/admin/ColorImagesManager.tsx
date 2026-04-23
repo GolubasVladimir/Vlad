@@ -145,18 +145,59 @@ const ColorImagesManager = ({ product }: ColorImagesManagerProps) => {
 
       <div className="text-xs text-muted-foreground">
         Aceste imagini sunt afișate cumpărătorilor când selectează această culoare pe pagina produsului.
+        {activeImages.length > 1 && ' Trage pozele pentru a le reordona — prima poză este cea principală.'}
       </div>
 
       <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
         {activeImages.map((img, idx) => (
           <div
             key={img + idx}
-            className="relative aspect-square rounded-lg overflow-hidden border-2 border-border group"
+            draggable
+            onDragStart={(e) => {
+              setDragIndex(idx);
+              e.dataTransfer.effectAllowed = 'move';
+            }}
+            onDragOver={(e) => {
+              e.preventDefault();
+              e.dataTransfer.dropEffect = 'move';
+              if (overIndex !== idx) setOverIndex(idx);
+            }}
+            onDragLeave={() => {
+              if (overIndex === idx) setOverIndex(null);
+            }}
+            onDrop={(e) => {
+              e.preventDefault();
+              if (dragIndex !== null) handleReorder(dragIndex, idx);
+              setDragIndex(null);
+              setOverIndex(null);
+            }}
+            onDragEnd={() => {
+              setDragIndex(null);
+              setOverIndex(null);
+            }}
+            className={cn(
+              'relative aspect-square rounded-lg overflow-hidden border-2 border-border group cursor-move transition-all',
+              dragIndex === idx && 'opacity-40 scale-95',
+              overIndex === idx && dragIndex !== idx && 'border-primary ring-2 ring-primary/40'
+            )}
           >
-            <img src={img} alt={`${activeColor} ${idx + 1}`} className="w-full h-full object-contain bg-muted/30" />
+            {idx === 0 && (
+              <span className="absolute top-1 left-1 z-10 bg-primary text-primary-foreground text-[10px] font-medium px-1.5 py-0.5 rounded">
+                Principală
+              </span>
+            )}
+            <div className="absolute bottom-1 left-1 z-10 w-6 h-6 bg-background/80 backdrop-blur rounded flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+              <GripVertical className="w-3.5 h-3.5 text-muted-foreground" />
+            </div>
+            <img
+              src={img}
+              alt={`${activeColor} ${idx + 1}`}
+              draggable={false}
+              className="w-full h-full object-contain bg-muted/30 pointer-events-none"
+            />
             <button
               onClick={() => handleRemoveImage(idx)}
-              className="absolute top-1 right-1 w-6 h-6 bg-destructive rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+              className="absolute top-1 right-1 w-6 h-6 bg-destructive rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-10"
             >
               <X className="w-4 h-4 text-destructive-foreground" />
             </button>

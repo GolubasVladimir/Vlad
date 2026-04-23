@@ -277,7 +277,6 @@ export const deviceCategories: DeviceCategory[] = [
         id: 'apple-tablet',
         name: 'Apple',
         logo: '🍎',
-        minSupportedModel: 'iPad Pro (2020) and newer',
         models: [
           { id: 'ipad-pro-13-m4', name: 'iPad Pro 13" M4', basePrice: 12675 },
           { id: 'ipad-pro-11-m4', name: 'iPad Pro 11" M4', basePrice: 10725 },
@@ -287,24 +286,18 @@ export const deviceCategories: DeviceCategory[] = [
           { id: 'ipad-9', name: 'iPad (9th Gen)', basePrice: 3900 },
           { id: 'ipad-mini-6', name: 'iPad Mini 6', basePrice: 5850 },
           { id: 'ipad-mini-7', name: 'iPad Mini 7', basePrice: 6500 },
-          // Unsupported older models
-          { id: 'ipad-pro-12-9-2018', name: 'iPad Pro 12.9" (2018)', basePrice: 3500, supported: false, unsupportedMessage: 'We only accept iPad Pro (2020) and newer models' },
-          { id: 'ipad-7', name: 'iPad (7th Gen)', basePrice: 2500, supported: false, unsupportedMessage: 'We only accept iPad (9th Gen) and newer' },
         ],
       },
       {
         id: 'samsung-tablet',
         name: 'Samsung',
         logo: '📱',
-        minSupportedModel: 'Galaxy Tab S7 and newer',
         models: [
           { id: 'galaxy-tab-s10-ultra', name: 'Galaxy Tab S10 Ultra', basePrice: 11700 },
           { id: 'galaxy-tab-s10-plus', name: 'Galaxy Tab S10+', basePrice: 9750 },
           { id: 'galaxy-tab-s10', name: 'Galaxy Tab S10', basePrice: 7800 },
           { id: 'galaxy-tab-s8-plus', name: 'Galaxy Tab S8+', basePrice: 7020 },
           { id: 'galaxy-tab-s8', name: 'Galaxy Tab S8', basePrice: 5460 },
-          // Unsupported older models
-          { id: 'galaxy-tab-s6', name: 'Galaxy Tab S6', basePrice: 2500, supported: false, unsupportedMessage: 'We only accept Galaxy Tab S7 and newer models' },
         ],
       },
     ],
@@ -319,7 +312,6 @@ export const deviceCategories: DeviceCategory[] = [
         id: 'apple-laptop',
         name: 'Apple',
         logo: '🍎',
-        minSupportedModel: 'MacBook with M1 chip and newer',
         models: [
           { id: 'macbook-pro-16-m4-max', name: 'MacBook Pro 16" M4 Max', basePrice: 31200 },
           { id: 'macbook-pro-16-m4-pro', name: 'MacBook Pro 16" M4 Pro', basePrice: 25350 },
@@ -336,17 +328,12 @@ export const deviceCategories: DeviceCategory[] = [
           { id: 'macbook-pro-16-m1-pro', name: 'MacBook Pro 16" M1 Pro', basePrice: 15600 },
           { id: 'macbook-air-m1', name: 'MacBook Air M1', basePrice: 7800 },
           { id: 'macbook-pro-13-m1', name: 'MacBook Pro 13" M1', basePrice: 8775 },
-          // Unsupported Intel models
-          { id: 'macbook-pro-16-2019', name: 'MacBook Pro 16" (2019)', basePrice: 6000, supported: false, unsupportedMessage: 'We only accept MacBooks with M1 chip and newer' },
-          { id: 'macbook-pro-13-2020-intel', name: 'MacBook Pro 13" (2020 Intel)', basePrice: 5000, supported: false, unsupportedMessage: 'We only accept MacBooks with M1 chip and newer' },
-          { id: 'macbook-air-2020-intel', name: 'MacBook Air (2020 Intel)', basePrice: 4000, supported: false, unsupportedMessage: 'We only accept MacBooks with M1 chip and newer' },
         ],
       },
       {
         id: 'dell',
         name: 'Dell',
         logo: '🖥️',
-        minSupportedModel: 'XPS (2021) and newer',
         models: [
           { id: 'xps-17-2025', name: 'XPS 17 (2025)', basePrice: 15600 },
           { id: 'xps-16-2025', name: 'XPS 16 (2025)', basePrice: 14625 },
@@ -363,16 +350,12 @@ export const deviceCategories: DeviceCategory[] = [
           { id: 'xps-13-2021', name: 'XPS 13 (2021)', basePrice: 5460 },
           { id: 'inspiron-16-plus', name: 'Inspiron 16 Plus', basePrice: 5850 },
           { id: 'inspiron-15', name: 'Inspiron 15', basePrice: 4875 },
-          // Unsupported older models
-          { id: 'xps-15-2020', name: 'XPS 15 (2020)', basePrice: 4500, supported: false, unsupportedMessage: 'We only accept XPS (2021) and newer models' },
-          { id: 'xps-13-2020', name: 'XPS 13 (2020)', basePrice: 3500, supported: false, unsupportedMessage: 'We only accept XPS (2021) and newer models' },
         ],
       },
       {
         id: 'lenovo',
         name: 'Lenovo',
         logo: '💼',
-        minSupportedModel: 'ThinkPad (2021) and newer',
         models: [
           { id: 'thinkpad-x1-carbon-gen-13', name: 'ThinkPad X1 Carbon Gen 13', basePrice: 14625 },
           { id: 'thinkpad-t16-gen-5', name: 'ThinkPad T16 Gen 5', basePrice: 10725 },
@@ -384,8 +367,6 @@ export const deviceCategories: DeviceCategory[] = [
           { id: 'thinkpad-t14-gen-4', name: 'ThinkPad T14 Gen 4', basePrice: 7800 },
           { id: 'yoga-9i-gen-8', name: 'Yoga 9i Gen 8', basePrice: 10725 },
           { id: 'yoga-9i-gen-7', name: 'Yoga 9i Gen 7', basePrice: 8775 },
-          // Unsupported older models
-          { id: 'thinkpad-x1-carbon-gen-8', name: 'ThinkPad X1 Carbon Gen 8', basePrice: 5500, supported: false, unsupportedMessage: 'We only accept ThinkPad (2021) and newer models' },
         ],
       },
     ],
@@ -400,7 +381,6 @@ export const deviceCategories: DeviceCategory[] = [
         id: 'sony',
         name: 'Sony',
         logo: '🎮',
-        minSupportedModel: 'PlayStation 4 Pro and newer',
         models: [
           { id: 'ps5-pro-2025', name: 'PlayStation 5 Pro (2025)', basePrice: 9750 },
           { id: 'ps5-slim', name: 'PlayStation 5 Slim', basePrice: 7800 },
@@ -409,23 +389,16 @@ export const deviceCategories: DeviceCategory[] = [
           { id: 'ps5-digital', name: 'PlayStation 5 Digital', basePrice: 5460 },
           { id: 'ps4-pro', name: 'PlayStation 4 Pro', basePrice: 2925 },
           { id: 'psvr2', name: 'PlayStation VR2', basePrice: 5460 },
-          // Unsupported older models
-          { id: 'ps4-slim', name: 'PlayStation 4 Slim', basePrice: 2000, supported: false, unsupportedMessage: 'We only accept PlayStation 4 Pro and newer models' },
-          { id: 'ps4', name: 'PlayStation 4', basePrice: 1500, supported: false, unsupportedMessage: 'We only accept PlayStation 4 Pro and newer models' },
         ],
       },
       {
         id: 'microsoft',
         name: 'Microsoft',
         logo: '🟩',
-        minSupportedModel: 'Xbox One X and newer',
         models: [
           { id: 'xbox-series-z', name: 'Xbox Series Z', basePrice: 7800 },
           { id: 'xbox-series-x-slim', name: 'Xbox Series X Slim', basePrice: 7020 },
           { id: 'xbox-one-x', name: 'Xbox One X', basePrice: 2730 },
-          // Unsupported older models
-          { id: 'xbox-one-s', name: 'Xbox One S', basePrice: 2000, supported: false, unsupportedMessage: 'We only accept Xbox One X and newer models' },
-          { id: 'xbox-one', name: 'Xbox One', basePrice: 1500, supported: false, unsupportedMessage: 'We only accept Xbox One X and newer models' },
         ],
       },
       {
@@ -464,48 +437,36 @@ export const deviceCategories: DeviceCategory[] = [
         id: 'apple-audio',
         name: 'Apple',
         logo: '🍎',
-        minSupportedModel: 'AirPods (3rd Gen) and newer',
         models: [
           { id: 'airpods-pro-3', name: 'AirPods Pro 3', basePrice: 2730 },
           { id: 'airpods-5-anc', name: 'AirPods 5 (ANC)', basePrice: 2340 },
           { id: 'airpods-4-anc', name: 'AirPods 4 (ANC)', basePrice: 1950 },
           { id: 'airpods-4', name: 'AirPods 4', basePrice: 1560 },
           { id: 'airpods-3', name: 'AirPods (3rd Gen)', basePrice: 1365 },
-          // Unsupported older models
-          { id: 'airpods-2', name: 'AirPods (2nd Gen)', basePrice: 800, supported: false, unsupportedMessage: 'We only accept AirPods (3rd Gen) and newer' },
-          { id: 'airpods-1', name: 'AirPods (1st Gen)', basePrice: 500, supported: false, unsupportedMessage: 'We only accept AirPods (3rd Gen) and newer' },
         ],
       },
       {
         id: 'sony-audio',
         name: 'Sony',
         logo: '🎵',
-        minSupportedModel: 'WH-1000XM4 and newer',
         models: [
           { id: 'wh-1000xm6', name: 'WH-1000XM6', basePrice: 3900 },
           { id: 'wf-1000xm6', name: 'WF-1000XM6', basePrice: 2925 },
           { id: 'wh-1000xm5', name: 'WH-1000XM5', basePrice: 3510 },
           { id: 'wh-1000xm4', name: 'WH-1000XM4', basePrice: 2730 },
           { id: 'wf-1000xm5', name: 'WF-1000XM5', basePrice: 2535 },
-          // Unsupported older models
-          { id: 'wh-1000xm3', name: 'WH-1000XM3', basePrice: 1500, supported: false, unsupportedMessage: 'We only accept WH-1000XM4 and newer models' },
-          { id: 'wf-1000xm3', name: 'WF-1000XM3', basePrice: 1000, supported: false, unsupportedMessage: 'We only accept WF-1000XM4 and newer models' },
         ],
       },
       {
         id: 'bose',
         name: 'Bose',
         logo: '🔊',
-        minSupportedModel: 'QuietComfort 45 and newer',
         models: [
           { id: 'qc-2-headphones', name: 'QuietComfort 2 Headphones', basePrice: 4290 },
           { id: 'qc-2-earbuds', name: 'QuietComfort 2 Earbuds', basePrice: 3510 },
           { id: 'qc-ultra-headphones', name: 'QuietComfort Ultra Headphones', basePrice: 4290 },
           { id: 'qc-headphones', name: 'QuietComfort Headphones', basePrice: 3510 },
           { id: 'qc-ultra-earbuds', name: 'QuietComfort Ultra Earbuds', basePrice: 2925 },
-          // Unsupported older models
-          { id: 'qc-35-ii', name: 'QuietComfort 35 II', basePrice: 2000, supported: false, unsupportedMessage: 'We only accept QuietComfort 45 and newer models' },
-          { id: 'qc-earbuds', name: 'QuietComfort Earbuds', basePrice: 1500, supported: false, unsupportedMessage: 'We only accept QuietComfort Earbuds II and newer' },
         ],
       },
       {
@@ -570,15 +531,11 @@ export const deviceCategories: DeviceCategory[] = [
         id: 'gopro',
         name: 'GoPro',
         logo: '🏔️',
-        minSupportedModel: 'HERO10 and newer',
         models: [
           { id: 'hero-14', name: 'HERO14 Black', basePrice: 5460 },
           { id: 'hero-13-silver', name: 'HERO13 Silver', basePrice: 4290 },
           { id: 'hero-13', name: 'HERO13 Black', basePrice: 4875 },
           { id: 'hero-10', name: 'HERO10 Black', basePrice: 1950 },
-          // Unsupported older models
-          { id: 'hero-9', name: 'HERO9 Black', basePrice: 1500, supported: false, unsupportedMessage: 'We only accept HERO10 and newer models' },
-          { id: 'hero-8', name: 'HERO8 Black', basePrice: 1000, supported: false, unsupportedMessage: 'We only accept HERO10 and newer models' },
         ],
       },
     ],
@@ -593,22 +550,17 @@ export const deviceCategories: DeviceCategory[] = [
         id: 'apple-watch',
         name: 'Apple',
         logo: '🍎',
-        minSupportedModel: 'Apple Watch Series 7 and newer',
         models: [
           { id: 'watch-ultra-3', name: 'Apple Watch Ultra 3', basePrice: 9750 },
           { id: 'watch-series-11', name: 'Apple Watch Series 11', basePrice: 6240 },
           { id: 'watch-se-3', name: 'Apple Watch SE 3', basePrice: 3510 },
           { id: 'watch-se-2', name: 'Apple Watch SE 2', basePrice: 2730 },
-          { id: 'watch-series-6', name: 'Apple Watch Series 6', basePrice: 2200, supported: false, unsupportedMessage: 'We only accept Apple Watch Series 7 and newer' },
-          { id: 'watch-series-5', name: 'Apple Watch Series 5', basePrice: 1800, supported: false, unsupportedMessage: 'We only accept Apple Watch Series 7 and newer' },
-          { id: 'watch-se', name: 'Apple Watch SE', basePrice: 1500, supported: false, unsupportedMessage: 'We only accept Apple Watch SE 2 and newer' },
         ],
       },
       {
         id: 'samsung-watch',
         name: 'Samsung',
         logo: '⌚',
-        minSupportedModel: 'Galaxy Watch 4 and newer',
         models: [
           { id: 'galaxy-watch-8', name: 'Galaxy Watch 8', basePrice: 220 },
           { id: 'galaxy-watch-8-classic', name: 'Galaxy Watch 8 Classic', basePrice: 260 },
@@ -620,9 +572,6 @@ export const deviceCategories: DeviceCategory[] = [
           { id: 'galaxy-watch-5', name: 'Galaxy Watch 5', basePrice: 120 },
           { id: 'galaxy-watch-4-classic', name: 'Galaxy Watch 4 Classic', basePrice: 100 },
           { id: 'galaxy-watch-4', name: 'Galaxy Watch 4', basePrice: 80 },
-          // Unsupported older models
-          { id: 'galaxy-watch-3', name: 'Galaxy Watch 3', basePrice: 60, supported: false, unsupportedMessage: 'We only accept Galaxy Watch 4 and newer models' },
-          { id: 'galaxy-watch-active-2', name: 'Galaxy Watch Active 2', basePrice: 50, supported: false, unsupportedMessage: 'We only accept Galaxy Watch 4 and newer models' },
         ],
       },
       {

@@ -66,7 +66,7 @@ const Hero = () => {
             transition={{ duration: 0.5, delay: 0.3 }}
             className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-12"
           >
-            <Button variant="hero" size="xl" className="group" onClick={() => scrollTo('device-selector')}>
+            <Button variant="hero" size="xl" className="group" onClick={() => scrollTo('sell')}>
               Vinde Dispozitivul
               <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
             </Button>

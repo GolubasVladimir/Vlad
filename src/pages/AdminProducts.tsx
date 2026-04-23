@@ -362,6 +362,7 @@ const AdminProducts = () => {
                   </TableBody>
                 </Table>
               </div>
+              )
             ) : (
               <div className="p-12 text-center">
                 <Package className="w-12 h-12 text-muted-foreground mx-auto mb-4" />

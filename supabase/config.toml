@@ -1,16 +1,1 @@
-project_id = "mqesvjdxoilrvbjlhjhy"
-
-[functions.create-checkout]
-verify_jwt = false
-
-[functions.verify-payment]
-verify_jwt = false
-
-[functions.send-order-email]
-verify_jwt = false
-
-[functions.update-order-status]
-verify_jwt = false
-
-[functions.send-sell-order-email]
-verify_jwt = false
+project_id = "oruvrjpnlkodchipprkr"

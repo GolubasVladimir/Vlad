@@ -46,7 +46,7 @@ serve(async (req) => {
 
     // Retrieve session from Stripe - this validates the session exists
     const session = await stripe.checkout.sessions.retrieve(sessionId, {
-      expand: ["payment_intent", "customer"],
+      expand: ["payment_intent", "customer", "shipping_details", "customer_details"],
     });
 
     // Additional validation: session must be completed

@@ -31,6 +31,7 @@ export const usePurchaseOrders = () => {
         .from('purchase_orders')
         .select('*')
         .eq('user_id', user.id)
+        .neq('status', 'pending')
         .order('created_at', { ascending: false });
 
       if (error) throw error;

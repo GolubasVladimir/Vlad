@@ -11,7 +11,7 @@ export interface ConditionInfo {
 export const CONDITION_INFO: Record<string, ConditionInfo> = {
   new: {
     label: 'Nou',
-    description: 'Produs nou, sigilat, în ambalajul original',
+    description: 'Produs verificat, adus la viață și gata de performanță',
   },
   'like-new': {
     label: 'Ca Nou',

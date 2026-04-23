@@ -246,10 +246,10 @@ const AdminProducts = () => {
                   <TableBody>
                     {filteredProducts.map((product) => (
                       <TableRow key={product.id}>
-                        <TableCell>
-                          <div className="flex items-center gap-2">
+                        <TableCell className="whitespace-nowrap">
+                          <div className="flex items-center gap-2 flex-nowrap">
                             <EditableImageCell product={product} />
-                            <div className="relative">
+                            <div className="relative shrink-0">
                               <Button
                                 variant="ghost"
                                 size="icon"

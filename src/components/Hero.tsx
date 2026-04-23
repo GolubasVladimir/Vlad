@@ -2,7 +2,12 @@ import { motion } from 'framer-motion';
 import { ArrowRight, Shield, Zap, Banknote } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import heroBanner from '@/assets/hero-banner.png';
+
 const Hero = () => {
+  const scrollTo = (id: string) => {
+    const el = document.getElementById(id);
+    el?.scrollIntoView({ behavior: 'smooth' });
+  };
   const features = [
     { icon: Zap, text: 'Ofertă Instantă' },
     { icon: Shield, text: 'Livrare Gratuită' },
@@ -61,11 +66,11 @@ const Hero = () => {
             transition={{ duration: 0.5, delay: 0.3 }}
             className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-12"
           >
-            <Button variant="hero" size="xl" className="group">
+            <Button variant="hero" size="xl" className="group" onClick={() => scrollTo('device-selector')}>
               Vinde Dispozitivul
               <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
             </Button>
-            <Button variant="hero-outline" size="xl">
+            <Button variant="hero-outline" size="xl" onClick={() => scrollTo('how-it-works')}>
               Vezi Cum Funcționează
             </Button>
           </motion.div>

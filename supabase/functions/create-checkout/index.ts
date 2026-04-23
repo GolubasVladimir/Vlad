@@ -169,6 +169,9 @@ serve(async (req) => {
       shipping_address_collection: {
         allowed_countries: ["MD", "RO", "UA"],
       },
+      phone_number_collection: {
+        enabled: true,
+      },
       success_url: `${req.headers.get("origin")}/checkout-success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${req.headers.get("origin")}/products`,
       metadata: {

@@ -123,14 +123,20 @@ serve(async (req) => {
       ? session.payment_intent 
       : session.payment_intent?.id;
 
+    // Extract phone from Stripe (customer_details.phone is filled when phone_number_collection is enabled)
+    const customerPhone = session.customer_details?.phone || null;
+    const customerNameFromStripe = session.shipping_details?.name || session.customer_details?.name || null;
+
     // Update order status to paid
     const { data: order, error: updateError } = await supabaseAdmin
       .from("purchase_orders")
       .update({ 
         status: "paid",
         stripe_payment_intent_id: paymentIntentId,
+        customer_name: customerNameFromStripe,
         shipping_address: session.shipping_details?.address ? {
           name: session.shipping_details.name,
+          phone: customerPhone,
           address: session.shipping_details.address.line1,
           city: session.shipping_details.address.city,
           state: session.shipping_details.address.state,

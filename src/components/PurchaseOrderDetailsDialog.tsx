@@ -1,5 +1,5 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { Package, Calendar, Hash, Truck, Mail, User } from 'lucide-react';
+import { Package, Calendar, Hash, Truck, Mail, User, MapPin, Phone } from 'lucide-react';
 import { formatPrice } from '@/lib/currency';
 import { parseOrderItems, type PurchaseOrder } from '@/hooks/usePurchaseOrders';
 import { useOrderUnits } from '@/hooks/useOrderUnits';
@@ -135,6 +135,38 @@ const PurchaseOrderDetailsDialog = ({ order, open, onOpenChange }: Props) => {
                     {imei}
                   </p>
                 ))}
+              </div>
+            </div>
+          )}
+
+          {/* Shipping address & phone */}
+          {order.shipping_address && (
+            <div className="border border-border/50 rounded-xl p-4 bg-muted/20">
+              <h4 className="font-semibold text-foreground mb-3 flex items-center gap-2">
+                <MapPin className="w-4 h-4" />
+                Adresă de livrare
+              </h4>
+              <div className="text-sm space-y-1">
+                {(order.shipping_address as any).name && (
+                  <p className="font-medium text-foreground">{(order.shipping_address as any).name}</p>
+                )}
+                {(order.shipping_address as any).address && (
+                  <p>{(order.shipping_address as any).address}</p>
+                )}
+                <p>
+                  {(order.shipping_address as any).city}
+                  {(order.shipping_address as any).state && `, ${(order.shipping_address as any).state}`}
+                  {(order.shipping_address as any).zip && ` ${(order.shipping_address as any).zip}`}
+                </p>
+                {(order.shipping_address as any).country && (
+                  <p className="text-muted-foreground">{(order.shipping_address as any).country}</p>
+                )}
+                {(order.shipping_address as any).phone && (
+                  <p className="flex items-center gap-2 mt-2 pt-2 border-t border-border/50">
+                    <Phone className="w-4 h-4 text-muted-foreground" />
+                    <span className="font-medium text-foreground">{(order.shipping_address as any).phone}</span>
+                  </p>
+                )}
               </div>
             </div>
           )}

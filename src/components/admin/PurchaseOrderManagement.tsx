@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   Package, Clock, Truck, CheckCircle, XCircle, Eye,
-  Mail, MapPin, Send, Loader2, ShoppingCart, DollarSign
+  Mail, MapPin, Send, Loader2, ShoppingCart, DollarSign, Phone
 } from 'lucide-react';
 import { formatPrice } from '@/lib/currency';
 import { Button } from '@/components/ui/button';
@@ -270,31 +270,44 @@ const PurchaseOrderManagement = () => {
               {/* Customer & Shipping Info */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="bg-muted/50 rounded-xl p-4">
-                  <h3 className="font-semibold text-foreground mb-3">Customer</h3>
+                  <h3 className="font-semibold text-foreground mb-3">Client</h3>
                   <div className="space-y-2 text-sm">
+                    {selectedOrder.customer_name && (
+                      <p className="font-medium">{selectedOrder.customer_name}</p>
+                    )}
                     <div className="flex items-center gap-2">
                       <Mail className="w-4 h-4 text-muted-foreground" />
                       <span>{selectedOrder.customer_email}</span>
                     </div>
-                    {selectedOrder.customer_name && (
-                      <p className="font-medium">{selectedOrder.customer_name}</p>
+                    {(selectedOrder.shipping_address as any)?.phone && (
+                      <div className="flex items-center gap-2">
+                        <Phone className="w-4 h-4 text-muted-foreground" />
+                        <a
+                          href={`tel:${(selectedOrder.shipping_address as any).phone}`}
+                          className="text-primary hover:underline font-medium"
+                        >
+                          {(selectedOrder.shipping_address as any).phone}
+                        </a>
+                      </div>
                     )}
                   </div>
                 </div>
 
                 {selectedOrder.shipping_address && (
                   <div className="bg-muted/50 rounded-xl p-4">
-                    <h3 className="font-semibold text-foreground mb-3">Shipping Address</h3>
+                    <h3 className="font-semibold text-foreground mb-3">Adresă livrare</h3>
                     <div className="flex items-start gap-2 text-sm">
                       <MapPin className="w-4 h-4 text-muted-foreground mt-0.5" />
                       <div>
-                        <p>{selectedOrder.shipping_address.name}</p>
+                        <p className="font-medium">{selectedOrder.shipping_address.name}</p>
                         <p>{selectedOrder.shipping_address.address}</p>
                         <p>
-                          {selectedOrder.shipping_address.city}, {selectedOrder.shipping_address.state} {selectedOrder.shipping_address.zip}
+                          {selectedOrder.shipping_address.city}
+                          {selectedOrder.shipping_address.state && `, ${selectedOrder.shipping_address.state}`}
+                          {selectedOrder.shipping_address.zip && ` ${selectedOrder.shipping_address.zip}`}
                         </p>
                         {selectedOrder.shipping_address.country && (
-                          <p>{selectedOrder.shipping_address.country}</p>
+                          <p className="text-muted-foreground">{selectedOrder.shipping_address.country}</p>
                         )}
                       </div>
                     </div>

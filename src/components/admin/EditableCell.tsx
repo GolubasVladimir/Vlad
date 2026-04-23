@@ -237,7 +237,7 @@ export const EditableImageCell = ({ product }: EditableImageCellProps) => {
   };
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-2 flex-nowrap shrink-0">
       {product.image_url ? (
         <img
           src={product.image_url}

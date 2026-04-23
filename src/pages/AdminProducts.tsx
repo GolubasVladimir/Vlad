@@ -227,7 +227,7 @@ const AdminProducts = () => {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead className="w-[80px]">Imagine</TableHead>
+                      <TableHead className="w-[140px]">Imagine</TableHead>
                       <TableHead className="min-w-[150px]">Nume</TableHead>
                       <TableHead>Brand</TableHead>
                       <TableHead>Categorie</TableHead>
@@ -249,20 +249,22 @@ const AdminProducts = () => {
                         <TableCell>
                           <div className="flex items-center gap-2">
                             <EditableImageCell product={product} />
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="h-8 w-8"
-                              onClick={() => setSelectedProduct(product)}
-                              title="Gestionează toate imaginile"
-                            >
-                              <Images className="w-4 h-4" />
+                            <div className="relative">
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-8 w-8"
+                                onClick={() => setSelectedProduct(product)}
+                                title="Gestionează toate imaginile"
+                              >
+                                <Images className="w-4 h-4" />
+                              </Button>
                               {getImageCount(product) > 1 && (
-                                <span className="absolute -top-1 -right-1 w-4 h-4 bg-primary text-primary-foreground text-xs rounded-full flex items-center justify-center">
+                                <span className="absolute -top-1 -right-1 w-4 h-4 bg-primary text-primary-foreground text-[10px] rounded-full flex items-center justify-center pointer-events-none">
                                   {getImageCount(product)}
                                 </span>
                               )}
-                            </Button>
+                            </div>
                           </div>
                         </TableCell>
                         <TableCell>

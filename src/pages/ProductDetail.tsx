@@ -342,8 +342,14 @@ const ProductDetail = () => {
                 variant={isInCart ? "secondary" : "hero"}
                 className="w-full"
                 onClick={handleAddToCart}
+                disabled={isOutOfStock || noMatchingVariant}
               >
-                {isInCart ? (
+                {isOutOfStock || noMatchingVariant ? (
+                  <>
+                    <Package className="w-5 h-5 mr-2" />
+                    Stoc epuizat
+                  </>
+                ) : isInCart ? (
                   <>
                     <Check className="w-5 h-5 mr-2" />
                     În Coș

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowLeft, ShoppingCart, Check, Package } from 'lucide-react';
+import { ArrowLeft, ShoppingCart, Check, Package, Info } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import Header from '@/components/Header';
@@ -9,21 +9,20 @@ import Footer from '@/components/Footer';
 import ImageGallery from '@/components/ImageGallery';
 import { useProduct } from '@/hooks/useProduct';
 import { useProductVariants, type ProductVariant } from '@/hooks/useProductVariants';
+import { useProductColorImages } from '@/hooks/useProductColorImages';
 import { useCart } from '@/contexts/CartContext';
 import { toast } from 'sonner';
 import { formatPrice } from '@/lib/currency';
 import { cn } from '@/lib/utils';
+import { CONDITION_INFO, getConditionInfo } from '@/data/conditionInfo';
+import { getModelDescription } from '@/data/modelDescriptions';
 
 const conditionColors: Record<string, string> = {
   new: 'bg-primary/10 text-primary',
   'like-new': 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
+  excellent: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400',
+  good: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400',
   used: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400',
-};
-
-const conditionLabels: Record<string, string> = {
-  new: 'Nou',
-  'like-new': 'Ca Nou',
-  used: 'Folosit - Stare Bună',
 };
 
 const ProductDetail = () => {
@@ -31,6 +30,7 @@ const ProductDetail = () => {
   const navigate = useNavigate();
   const { data: product, isLoading, error } = useProduct(id);
   const { data: variants = [] } = useProductVariants(id);
+  const { data: colorImageGroups = [] } = useProductColorImages(id);
   const { addToCart, items } = useCart();
 
   const [selectedCondition, setSelectedCondition] = useState<string | null>(null);
@@ -181,16 +181,24 @@ const ProductDetail = () => {
           </Button>
 
           <div className="grid lg:grid-cols-2 gap-8 lg:gap-12">
-            {/* Image Gallery */}
+            {/* Image Gallery — switches to color-specific gallery when one is configured */}
             <motion.div
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
             >
-              <ImageGallery
-                images={product.images || []}
-                mainImage={product.image_url}
-                productName={product.name}
-              />
+              {(() => {
+                const colorGroup = displayColor
+                  ? colorImageGroups.find((g) => g.color === displayColor)
+                  : undefined;
+                const useColorGallery = !!colorGroup && colorGroup.images.length > 0;
+                return (
+                  <ImageGallery
+                    images={useColorGallery ? colorGroup!.images.slice(1) : product.images || []}
+                    mainImage={useColorGallery ? colorGroup!.images[0] : product.image_url}
+                    productName={product.name}
+                  />
+                );
+              })()}
             </motion.div>
 
             {/* Product Info */}
@@ -204,7 +212,7 @@ const ProductDetail = () => {
                 <Badge variant="secondary">{product.category}</Badge>
                 <Badge variant="secondary">{product.brand}</Badge>
                 <Badge className={conditionColors[displayCondition] || 'bg-secondary text-secondary-foreground'}>
-                  {conditionLabels[displayCondition] || displayCondition}
+                  {getConditionInfo(displayCondition).label}
                 </Badge>
               </div>
 
@@ -226,21 +234,32 @@ const ProductDetail = () => {
                   {conditions.length > 0 && (
                     <div>
                       <p className="text-sm font-medium text-foreground mb-2">Stare</p>
-                      <div className="flex flex-wrap gap-2">
-                        {conditions.map((c) => (
-                          <button
-                            key={c}
-                            onClick={() => setSelectedCondition(c)}
-                            className={cn(
-                              'px-4 py-2 rounded-lg border text-sm font-medium transition-all',
-                              selectedCondition === c
-                                ? 'border-primary bg-primary/10 text-primary'
-                                : 'border-border hover:border-primary/50'
-                            )}
-                          >
-                            {conditionLabels[c] || c}
-                          </button>
-                        ))}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        {conditions.map((c) => {
+                          const info = getConditionInfo(c);
+                          const isSelected = selectedCondition === c;
+                          return (
+                            <button
+                              key={c}
+                              onClick={() => setSelectedCondition(c)}
+                              className={cn(
+                                'text-left px-4 py-3 rounded-lg border transition-all',
+                                isSelected
+                                  ? 'border-primary bg-primary/10'
+                                  : 'border-border hover:border-primary/50'
+                              )}
+                            >
+                              <div className={cn('font-medium text-sm', isSelected ? 'text-primary' : 'text-foreground')}>
+                                {info.label}
+                              </div>
+                              {info.description && (
+                                <div className="text-xs text-muted-foreground mt-0.5 leading-snug">
+                                  {info.description}
+                                </div>
+                              )}
+                            </button>
+                          );
+                        })}
                       </div>
                     </div>
                   )}
@@ -306,7 +325,7 @@ const ProductDetail = () => {
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Stare</p>
-                  <p className="font-medium text-foreground">{conditionLabels[displayCondition] || displayCondition}</p>
+                  <p className="font-medium text-foreground">{getConditionInfo(displayCondition).label}</p>
                 </div>
                 {displayStorage && (
                   <div>
@@ -325,6 +344,39 @@ const ProductDetail = () => {
                   <p className="font-medium text-foreground">{product.category}</p>
                 </div>
               </div>
+
+              {/* Technical specifications from model database */}
+              {(() => {
+                const modelDesc = getModelDescription(product.name, product.brand, product.category);
+                if (!modelDesc) return null;
+                return (
+                  <div className="space-y-3 rounded-xl border border-border/60 bg-muted/20 p-4">
+                    <h3 className="font-semibold text-foreground flex items-center gap-2">
+                      <Info className="w-4 h-4 text-primary" />
+                      Specificații tehnice
+                    </h3>
+                    {modelDesc.summary && (
+                      <p className="text-sm text-muted-foreground leading-relaxed">{modelDesc.summary}</p>
+                    )}
+                    <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-sm">
+                      {modelDesc.specs.map((s) => (
+                        <div key={s.label} className="flex flex-col">
+                          <dt className="text-xs text-muted-foreground">{s.label}</dt>
+                          <dd className="font-medium text-foreground">{s.value}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                    {modelDesc.notes?.map((note, i) => (
+                      <div
+                        key={i}
+                        className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-700 dark:text-amber-300 leading-relaxed"
+                      >
+                        <strong>Notă:</strong> {note}
+                      </div>
+                    ))}
+                  </div>
+                );
+              })()}
 
               {/* Description */}
               {product.description && (

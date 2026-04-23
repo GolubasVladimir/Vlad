@@ -15,16 +15,14 @@ interface ProductCardProps {
   index?: number;
 }
 
+import { getConditionInfo } from '@/data/conditionInfo';
+
 const conditionColors: Record<string, string> = {
   new: 'bg-primary/10 text-primary',
   'like-new': 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
+  excellent: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400',
+  good: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400',
   used: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400',
-};
-
-const conditionLabels: Record<string, string> = {
-  new: 'Nou',
-  'like-new': 'Ca Nou',
-  used: 'Folosit',
 };
 
 const ProductCard = ({ product, index = 0 }: ProductCardProps) => {
@@ -122,14 +120,24 @@ const ProductCard = ({ product, index = 0 }: ProductCardProps) => {
             <Badge variant="secondary" className="text-xs">
               {product.brand}
             </Badge>
-            <Badge className={`text-xs ${conditionColors[product.condition] || 'bg-secondary text-secondary-foreground'}`}>
-              {conditionLabels[product.condition] || product.condition}
+            <Badge
+              className={`text-xs ${conditionColors[product.condition] || 'bg-secondary text-secondary-foreground'}`}
+              title={getConditionInfo(product.condition).description}
+            >
+              {getConditionInfo(product.condition).label}
             </Badge>
           </div>
 
           <h3 className="font-semibold text-foreground mb-1 line-clamp-1 group-hover:text-primary transition-colors">
             {product.name}
           </h3>
+
+          {/* Condition description — gives buyers context at a glance */}
+          {getConditionInfo(product.condition).description && (
+            <p className="text-xs text-muted-foreground/90 italic mb-2 line-clamp-2">
+              {getConditionInfo(product.condition).description}
+            </p>
+          )}
 
           <p className="text-sm text-muted-foreground mb-3 line-clamp-2">
             {product.description}

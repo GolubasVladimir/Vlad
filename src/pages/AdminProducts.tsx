@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Package, ArrowLeft, Trash2, Eye, EyeOff, Images, Smartphone, Tag } from 'lucide-react';
+import { Package, ArrowLeft, Trash2, Eye, EyeOff, Images, Smartphone, Tag, Palette } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -25,6 +25,7 @@ import { EditableCell, EditableImageCell } from '@/components/admin/EditableCell
 import MultiImageUpload from '@/components/admin/MultiImageUpload';
 import ProductUnitsManager from '@/components/admin/ProductUnitsManager';
 import ProductVariantsManager from '@/components/admin/ProductVariantsManager';
+import ColorImagesManager from '@/components/admin/ColorImagesManager';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAdmin } from '@/hooks/useAdmin';
 import { useAllProducts, useUpdateProduct, useDeleteProduct, type Product } from '@/hooks/useProducts';
@@ -47,6 +48,7 @@ const AdminProducts = () => {
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [unitsProduct, setUnitsProduct] = useState<Product | null>(null);
   const [variantsProduct, setVariantsProduct] = useState<Product | null>(null);
+  const [colorImagesProduct, setColorImagesProduct] = useState<Product | null>(null);
   const { data: unitCounts } = useAvailableUnitsCount();
 
   useEffect(() => {
@@ -127,6 +129,7 @@ const AdminProducts = () => {
                       <TableHead className="min-w-[200px]">Descriere</TableHead>
                       <TableHead>Status</TableHead>
                       <TableHead className="text-center">Variante</TableHead>
+                      <TableHead className="text-center">Foto/Culoare</TableHead>
                       <TableHead className="text-center">IMEI / Stoc</TableHead>
                       <TableHead className="text-right">Acțiuni</TableHead>
                     </TableRow>
@@ -190,6 +193,17 @@ const AdminProducts = () => {
                             className="gap-1.5"
                           >
                             <Tag className="w-3.5 h-3.5" />
+                            <span className="text-xs">Editează</span>
+                          </Button>
+                        </TableCell>
+                        <TableCell className="text-center">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setColorImagesProduct(product)}
+                            className="gap-1.5"
+                          >
+                            <Palette className="w-3.5 h-3.5" />
                             <span className="text-xs">Editează</span>
                           </Button>
                         </TableCell>
@@ -283,6 +297,16 @@ const AdminProducts = () => {
         open={!!variantsProduct}
         onOpenChange={(o) => !o && setVariantsProduct(null)}
       />
+
+      {/* Per-color image gallery dialog */}
+      <Dialog open={!!colorImagesProduct} onOpenChange={() => setColorImagesProduct(null)}>
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Imagini per culoare — {colorImagesProduct?.name}</DialogTitle>
+          </DialogHeader>
+          {colorImagesProduct && <ColorImagesManager product={colorImagesProduct} />}
+        </DialogContent>
+      </Dialog>
 
       <Footer />
     </div>

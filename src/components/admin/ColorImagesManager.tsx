@@ -87,6 +87,18 @@ const ColorImagesManager = ({ product }: ColorImagesManagerProps) => {
     setSelectedColor('');
   };
 
+  const handleReorder = async (from: number, to: number) => {
+    if (from === to || !activeColor) return;
+    const next = [...activeImages];
+    const [moved] = next.splice(from, 1);
+    next.splice(to, 0, moved);
+    await upsert.mutateAsync({
+      product_id: product.id,
+      color: activeColor,
+      images: next,
+    });
+  };
+
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-8">

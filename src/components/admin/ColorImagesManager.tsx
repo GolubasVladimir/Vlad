@@ -41,11 +41,49 @@ const ColorImagesManager = ({ product }: ColorImagesManagerProps) => {
   const [selectedColor, setSelectedColor] = useState<string>('');
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [overIndex, setOverIndex] = useState<number | null>(null);
+  const [importUrl, setImportUrl] = useState('');
+  const [importing, setImporting] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const activeColor = selectedColor || availableColors[0] || '';
   const activeGroup = groups.find((g) => g.color === activeColor);
   const activeImages = activeGroup?.images || [];
+
+  const handleImportFromUrl = async () => {
+    if (!activeColor || !importUrl.trim()) return;
+    try {
+      new URL(importUrl.trim());
+    } catch {
+      toast.error('URL invalid');
+      return;
+    }
+    setImporting(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('import-color-images', {
+        body: {
+          url: importUrl.trim(),
+          productId: product.id,
+          color: activeColor,
+        },
+      });
+      if (error) throw error;
+      if (!data?.success || !Array.isArray(data.images) || data.images.length === 0) {
+        throw new Error(data?.error || 'Nu s-au găsit imagini.');
+      }
+      await upsert.mutateAsync({
+        product_id: product.id,
+        color: activeColor,
+        images: [...activeImages, ...data.images],
+      });
+      toast.success(`${data.count} imagini importate pentru ${colorLabel(activeColor)}`);
+      setImportUrl('');
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : 'Import eșuat';
+      toast.error(msg);
+    } finally {
+      setImporting(false);
+    }
+  };
 
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!activeColor) return;

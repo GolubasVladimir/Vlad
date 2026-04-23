@@ -298,6 +298,16 @@ const AdminProducts = () => {
         onOpenChange={(o) => !o && setVariantsProduct(null)}
       />
 
+      {/* Per-color image gallery dialog */}
+      <Dialog open={!!colorImagesProduct} onOpenChange={() => setColorImagesProduct(null)}>
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Imagini per culoare — {colorImagesProduct?.name}</DialogTitle>
+          </DialogHeader>
+          {colorImagesProduct && <ColorImagesManager product={colorImagesProduct} />}
+        </DialogContent>
+      </Dialog>
+
       <Footer />
     </div>
   );

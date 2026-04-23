@@ -148,7 +148,7 @@ const ReturnRequestDialog = ({ order, open, onOpenChange }: Props) => {
               <div>
                 <Label className="text-xs text-muted-foreground">IMEI</Label>
                 <Input
-                  value={matchedUnit?.product_units?.imei || 'Neasociat'}
+                  value={displayImei || 'Neasociat'}
                   readOnly
                   className="font-mono text-sm bg-background"
                 />

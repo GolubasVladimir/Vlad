@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useAdmin } from '@/hooks/useAdmin';
+
 
 declare global {
   interface Window {

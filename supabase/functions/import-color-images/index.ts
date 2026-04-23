@@ -257,7 +257,7 @@ Deno.serve(async (req) => {
     let i = 0;
     for (const c of picks) {
       if (uploaded.length >= MAX_IMAGES) break;
-      const publicUrl = await downloadAndUpload(c, admin, pathPrefix, i++);
+      const publicUrl = await downloadAndUpload(c, url, admin, pathPrefix, i++);
       if (publicUrl) uploaded.push(publicUrl);
     }
 

@@ -5,7 +5,7 @@ import {
   Package, Clock, CheckCircle, DollarSign, Truck, Search,
   ArrowLeft, Loader2, Users, ShieldCheck, XCircle, Eye,
   ChevronDown, Mail, Phone, CreditCard, Building, ShoppingBag, ShoppingCart,
-  Check, X, RotateCcw
+  Check, X, RotateCcw, MapPin
 } from 'lucide-react';
 import AdminPhotoGallery from '@/components/admin/AdminPhotoGallery';
 import { formatPrice } from '@/lib/currency';

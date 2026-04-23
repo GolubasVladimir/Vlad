@@ -42,12 +42,33 @@ const PurchaseOrderManagement = () => {
   const { orders, stats, isLoading, updateOrder, isUpdating } = useAdminPurchaseOrders();
   const [selectedOrder, setSelectedOrder] = useState<PurchaseOrderWithParsed | null>(null);
   const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [imeiMatchedOrderIds, setImeiMatchedOrderIds] = useState<Set<string> | null>(null);
   const [trackingNumber, setTrackingNumber] = useState('');
   const [notes, setNotes] = useState('');
   const [sendNotification, setSendNotification] = useState(true);
   const [imeiInputs, setImeiInputs] = useState<string[]>([]);
   const { data: orderUnits = [] } = useOrderUnits(selectedOrder?.id);
   const setOrderImei = useSetOrderImei();
+
+  // Cauta IMEI in order_units cand termenul are >=4 cifre
+  useEffect(() => {
+    const q = searchQuery.trim();
+    if (!q || !/^\d{4,}$/.test(q)) {
+      setImeiMatchedOrderIds(null);
+      return;
+    }
+    let cancelled = false;
+    (async () => {
+      const { data } = await supabase
+        .from('order_units')
+        .select('order_id, imei')
+        .ilike('imei', `%${q}%`);
+      if (cancelled) return;
+      setImeiMatchedOrderIds(new Set((data || []).map((u) => u.order_id)));
+    })();
+    return () => { cancelled = true; };
+  }, [searchQuery]);
 
   // Sync IMEI inputs when order opens / units load
   const refreshImeiInputs = () => {

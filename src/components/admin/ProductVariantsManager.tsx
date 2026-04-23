@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { Plus, Trash2, Loader2, Tag } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -31,6 +31,11 @@ import {
   useUpdateVariant,
 } from '@/hooks/useProductVariants';
 import { formatPrice } from '@/lib/currency';
+import { deviceCategories } from '@/data/devices';
+import {
+  getStorageOptionsForModel,
+  getColorOptionsForModel,
+} from '@/data/deviceSpecs';
 import type { Product } from '@/hooks/useProducts';
 
 interface Props {
@@ -38,6 +43,17 @@ interface Props {
   open: boolean;
   onOpenChange: (v: boolean) => void;
 }
+
+// Map product.category (e.g. "smartphones") to a device category id used in devices.ts
+const productCategoryToDeviceId: Record<string, string> = {
+  smartphones: 'smartphones',
+  tablets: 'tablets',
+  laptops: 'laptops',
+  gaming: 'gaming-consoles',
+  audio: 'headphones',
+  cameras: 'cameras',
+  smartwatches: 'smartwatches',
+};
 
 const conditionOptions = [
   { value: 'new', label: 'Nou' },

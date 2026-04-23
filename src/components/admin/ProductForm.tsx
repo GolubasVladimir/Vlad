@@ -30,7 +30,11 @@ import {
 } from '@/components/ui/dialog';
 import { useCreateProduct, type CreateProductData } from '@/hooks/useProducts';
 import { productCategories } from '@/data/categories';
-import { deviceCategories, storageOptions, colorOptions } from '@/data/devices';
+import { deviceCategories } from '@/data/devices';
+import {
+  getStorageOptionsForModel,
+  getColorOptionsForModel,
+} from '@/data/deviceSpecs';
 
 // Map productCategory.name -> deviceCategory.id (devices.ts uses different ids in some cases)
 const productCategoryToDeviceId: Record<string, string> = {
@@ -83,6 +87,8 @@ const ProductForm = () => {
 
   const selectedCategoryName = form.watch('category');
   const selectedBrandName = form.watch('brand');
+  const selectedModelName = form.watch('name');
+  const selectedDeviceCatId = productCategoryToDeviceId[selectedCategoryName];
 
   // Compute available brands based on selected category (or all if none)
   const availableBrands = useMemo(() => {
@@ -117,6 +123,23 @@ const ProductForm = () => {
     const brand = cat.brands.find((b) => b.name === selectedBrandName);
     return brand?.models ?? [];
   }, [selectedCategoryName, selectedBrandName]);
+
+  // Resolve the actual DeviceModel object so we can filter storage/colors per model
+  const selectedModel = useMemo(
+    () => availableModels.find((m) => m.name === selectedModelName) ?? null,
+    [availableModels, selectedModelName],
+  );
+
+  // Filtered storage / color options for the chosen model
+  const availableStorage = useMemo(
+    () => getStorageOptionsForModel(selectedModel, selectedDeviceCatId),
+    [selectedModel, selectedDeviceCatId],
+  );
+  const availableColors = useMemo(
+    () => getColorOptionsForModel(selectedModel, selectedDeviceCatId),
+    [selectedModel, selectedDeviceCatId],
+  );
+
 
   const onSubmit = async (data: ProductFormData) => {
     const productData: CreateProductData = {
@@ -230,7 +253,12 @@ const ProductForm = () => {
                 <FormItem>
                   <FormLabel>3. Model</FormLabel>
                   <Select
-                    onValueChange={field.onChange}
+                    onValueChange={(val) => {
+                      field.onChange(val);
+                      // Reset storage & color so old (possibly invalid) values clear
+                      form.setValue('storage', '');
+                      form.setValue('color', '');
+                    }}
                     value={field.value}
                     disabled={!selectedBrandName || availableModels.length === 0}
                   >
@@ -267,14 +295,26 @@ const ProductForm = () => {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Stocare</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value}>
+                    <Select
+                      onValueChange={field.onChange}
+                      value={field.value}
+                      disabled={!selectedModel || availableStorage.length === 0}
+                    >
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue placeholder="Selectează stocarea" />
+                          <SelectValue
+                            placeholder={
+                              !selectedModel
+                                ? 'Alege întâi modelul'
+                                : availableStorage.length === 0
+                                ? 'Fără stocare pentru această categorie'
+                                : 'Selectează stocarea'
+                            }
+                          />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        {storageOptions.map((s) => (
+                        {availableStorage.map((s) => (
                           <SelectItem key={s.id} value={s.size}>
                             {s.size}
                           </SelectItem>
@@ -292,14 +332,22 @@ const ProductForm = () => {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Culoare</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value}>
+                    <Select
+                      onValueChange={field.onChange}
+                      value={field.value}
+                      disabled={!selectedModel}
+                    >
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue placeholder="Selectează culoarea" />
+                          <SelectValue
+                            placeholder={
+                              !selectedModel ? 'Alege întâi modelul' : 'Selectează culoarea'
+                            }
+                          />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        {colorOptions.map((c) => (
+                        {availableColors.map((c) => (
                           <SelectItem key={c.id} value={c.name}>
                             {c.name}
                           </SelectItem>

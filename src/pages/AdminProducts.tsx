@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Package, ArrowLeft, Trash2, Eye, EyeOff, Images, Smartphone, Tag } from 'lucide-react';
+import { Package, ArrowLeft, Trash2, Eye, EyeOff, Images, Smartphone, Tag, Palette } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -25,6 +25,7 @@ import { EditableCell, EditableImageCell } from '@/components/admin/EditableCell
 import MultiImageUpload from '@/components/admin/MultiImageUpload';
 import ProductUnitsManager from '@/components/admin/ProductUnitsManager';
 import ProductVariantsManager from '@/components/admin/ProductVariantsManager';
+import ColorImagesManager from '@/components/admin/ColorImagesManager';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAdmin } from '@/hooks/useAdmin';
 import { useAllProducts, useUpdateProduct, useDeleteProduct, type Product } from '@/hooks/useProducts';
@@ -47,6 +48,7 @@ const AdminProducts = () => {
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [unitsProduct, setUnitsProduct] = useState<Product | null>(null);
   const [variantsProduct, setVariantsProduct] = useState<Product | null>(null);
+  const [colorImagesProduct, setColorImagesProduct] = useState<Product | null>(null);
   const { data: unitCounts } = useAvailableUnitsCount();
 
   useEffect(() => {

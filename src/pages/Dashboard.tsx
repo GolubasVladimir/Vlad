@@ -26,9 +26,9 @@ const statusConfig: Record<OrderStatus, { icon: typeof Clock; color: string; bg:
   pending: { icon: Clock, color: 'text-amber-600', bg: 'bg-amber-100', label: 'În Așteptare' },
   shipped: { icon: Truck, color: 'text-blue-600', bg: 'bg-blue-100', label: 'Expediat' },
   received: { icon: Package, color: 'text-purple-600', bg: 'bg-purple-100', label: 'Primit' },
-  verified: { icon: Clock, color: 'text-amber-600', bg: 'bg-amber-100', label: 'În Așteptare' },
+  verified: { icon: CheckCircle, color: 'text-green-600', bg: 'bg-green-100', label: 'Acceptat' },
   paid: { icon: CheckCircle, color: 'text-primary', bg: 'bg-primary/10', label: 'Plătit' },
-  cancelled: { icon: Clock, color: 'text-destructive', bg: 'bg-destructive/10', label: 'Anulat' },
+  cancelled: { icon: Clock, color: 'text-destructive', bg: 'bg-destructive/10', label: 'Respins' },
 };
 
 const Dashboard = () => {

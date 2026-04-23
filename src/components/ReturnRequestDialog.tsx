@@ -385,9 +385,27 @@ const ReturnRequestDialog = ({ order, open, onOpenChange }: Props) => {
             </div>
           )}
 
+          {selectedHasActiveReturn && (
+            <div className="flex gap-2 p-3 rounded-lg bg-destructive/10 border border-destructive/30 text-sm">
+              <AlertCircle className="w-4 h-4 text-destructive flex-shrink-0 mt-0.5" />
+              <p className="text-destructive">
+                Ai deja o cerere de retur activă pentru acest produs. Așteaptă procesarea ei sau alege alt produs.
+              </p>
+            </div>
+          )}
+
+          {allItemsHaveActiveReturn && (
+            <div className="flex gap-2 p-3 rounded-lg bg-muted border border-border text-sm">
+              <AlertCircle className="w-4 h-4 text-muted-foreground flex-shrink-0 mt-0.5" />
+              <p className="text-muted-foreground">
+                Toate produsele din această comandă au deja cereri de retur active.
+              </p>
+            </div>
+          )}
+
           <Button
             onClick={handleSubmit}
-            disabled={isSubmitting}
+            disabled={isSubmitting || selectedHasActiveReturn || allItemsHaveActiveReturn}
             className="w-full"
           >
             {isSubmitting ? (

@@ -249,7 +249,12 @@ const PurchaseOrderManagement = () => {
                       )}
                       <div className="flex-1">
                         <p className="font-medium text-foreground">{item.name}</p>
-                        <p className="text-sm text-muted-foreground">Qty: {item.quantity}</p>
+                        <p className="text-sm text-muted-foreground">
+                          Qty: {item.quantity}
+                          {(item as any).condition && ` • ${(item as any).condition}`}
+                          {(item as any).storage && ` • ${(item as any).storage}`}
+                          {(item as any).color && ` • ${(item as any).color}`}
+                        </p>
                       </div>
                       <p className="font-bold text-foreground">{formatPrice(item.price * item.quantity)}</p>
                     </div>

@@ -1,3 +1,4 @@
+import { useEffect, useMemo, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowLeft, ShoppingCart, Check, Package } from 'lucide-react';
@@ -7,9 +8,11 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import ImageGallery from '@/components/ImageGallery';
 import { useProduct } from '@/hooks/useProduct';
+import { useProductVariants, type ProductVariant } from '@/hooks/useProductVariants';
 import { useCart } from '@/contexts/CartContext';
 import { toast } from 'sonner';
 import { formatPrice } from '@/lib/currency';
+import { cn } from '@/lib/utils';
 
 const conditionColors: Record<string, string> = {
   new: 'bg-primary/10 text-primary',
@@ -27,13 +30,94 @@ const ProductDetail = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { data: product, isLoading, error } = useProduct(id);
+  const { data: variants = [] } = useProductVariants(id);
   const { addToCart, items } = useCart();
-  
-  const isInCart = product ? items.some((item) => item.product.id === product.id) : false;
+
+  const [selectedCondition, setSelectedCondition] = useState<string | null>(null);
+  const [selectedStorage, setSelectedStorage] = useState<string | null>(null);
+  const [selectedColor, setSelectedColor] = useState<string | null>(null);
+
+  const hasVariants = variants.length > 0;
+
+  const conditions = useMemo(
+    () => Array.from(new Set(variants.map((v) => v.condition))),
+    [variants]
+  );
+  const storages = useMemo(
+    () =>
+      Array.from(
+        new Set(
+          variants
+            .filter((v) => !selectedCondition || v.condition === selectedCondition)
+            .map((v) => v.storage)
+            .filter((s): s is string => !!s)
+        )
+      ),
+    [variants, selectedCondition]
+  );
+  const colors = useMemo(
+    () =>
+      Array.from(
+        new Set(
+          variants
+            .filter(
+              (v) =>
+                (!selectedCondition || v.condition === selectedCondition) &&
+                (!selectedStorage || v.storage === selectedStorage)
+            )
+            .map((v) => v.color)
+            .filter((c): c is string => !!c)
+        )
+      ),
+    [variants, selectedCondition, selectedStorage]
+  );
+
+  // Default selections
+  useEffect(() => {
+    if (variants.length === 0) return;
+    if (!selectedCondition) setSelectedCondition(variants[0].condition);
+  }, [variants, selectedCondition]);
+
+  useEffect(() => {
+    if (storages.length > 0 && !storages.includes(selectedStorage || '')) {
+      setSelectedStorage(storages[0]);
+    }
+  }, [storages, selectedStorage]);
+
+  useEffect(() => {
+    if (colors.length > 0 && !colors.includes(selectedColor || '')) {
+      setSelectedColor(colors[0]);
+    }
+  }, [colors, selectedColor]);
+
+  const selectedVariant: ProductVariant | undefined = useMemo(() => {
+    if (!hasVariants) return undefined;
+    return variants.find(
+      (v) =>
+        v.condition === selectedCondition &&
+        (storages.length === 0 || v.storage === selectedStorage) &&
+        (colors.length === 0 || v.color === selectedColor)
+    );
+  }, [variants, hasVariants, selectedCondition, selectedStorage, selectedColor, storages.length, colors.length]);
+
+  const displayPrice = selectedVariant ? Number(selectedVariant.price) : product?.price ?? 0;
+  const displayCondition = selectedVariant?.condition || product?.condition || 'new';
+  const displayStorage = selectedVariant?.storage || product?.storage;
+  const displayColor = selectedVariant?.color || product?.color;
+
+  const cartKey = selectedVariant ? `${product?.id}::${selectedVariant.id}` : product?.id;
+  const isInCart = product ? items.some((item) => {
+    if (selectedVariant) return item.variant?.id === selectedVariant.id;
+    return item.product.id === product.id && !item.variant;
+  }) : false;
 
   const handleAddToCart = () => {
     if (!product) return;
-    addToCart(product);
+    if (hasVariants && !selectedVariant) {
+      toast.error('Selectează o configurație disponibilă');
+      return;
+    }
+    addToCart(product, selectedVariant);
     toast.success(`${product.name} adăugat în coș!`);
   };
 
@@ -111,8 +195,8 @@ const ProductDetail = () => {
               <div className="flex flex-wrap items-center gap-2">
                 <Badge variant="secondary">{product.category}</Badge>
                 <Badge variant="secondary">{product.brand}</Badge>
-                <Badge className={conditionColors[product.condition] || 'bg-secondary text-secondary-foreground'}>
-                  {conditionLabels[product.condition] || product.condition}
+                <Badge className={conditionColors[displayCondition] || 'bg-secondary text-secondary-foreground'}>
+                  {conditionLabels[displayCondition] || displayCondition}
                 </Badge>
               </div>
 
@@ -124,9 +208,81 @@ const ProductDetail = () => {
               {/* Price */}
               <div className="flex items-baseline gap-2">
                 <span className="text-4xl font-bold text-primary">
-                  {formatPrice(product.price)}
+                  {formatPrice(displayPrice)}
                 </span>
               </div>
+
+              {/* Variant selectors */}
+              {hasVariants && (
+                <div className="space-y-4">
+                  {conditions.length > 0 && (
+                    <div>
+                      <p className="text-sm font-medium text-foreground mb-2">Stare</p>
+                      <div className="flex flex-wrap gap-2">
+                        {conditions.map((c) => (
+                          <button
+                            key={c}
+                            onClick={() => setSelectedCondition(c)}
+                            className={cn(
+                              'px-4 py-2 rounded-lg border text-sm font-medium transition-all',
+                              selectedCondition === c
+                                ? 'border-primary bg-primary/10 text-primary'
+                                : 'border-border hover:border-primary/50'
+                            )}
+                          >
+                            {conditionLabels[c] || c}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  {storages.length > 0 && (
+                    <div>
+                      <p className="text-sm font-medium text-foreground mb-2">Memorie</p>
+                      <div className="flex flex-wrap gap-2">
+                        {storages.map((s) => (
+                          <button
+                            key={s}
+                            onClick={() => setSelectedStorage(s)}
+                            className={cn(
+                              'px-4 py-2 rounded-lg border text-sm font-medium transition-all',
+                              selectedStorage === s
+                                ? 'border-primary bg-primary/10 text-primary'
+                                : 'border-border hover:border-primary/50'
+                            )}
+                          >
+                            {s}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  {colors.length > 0 && (
+                    <div>
+                      <p className="text-sm font-medium text-foreground mb-2">Culoare</p>
+                      <div className="flex flex-wrap gap-2">
+                        {colors.map((c) => (
+                          <button
+                            key={c}
+                            onClick={() => setSelectedColor(c)}
+                            className={cn(
+                              'px-4 py-2 rounded-lg border text-sm font-medium transition-all',
+                              selectedColor === c
+                                ? 'border-primary bg-primary/10 text-primary'
+                                : 'border-border hover:border-primary/50'
+                            )}
+                          >
+                            {c}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  {selectedVariant && selectedVariant.stock_quantity === 0 && (
+                    <p className="text-sm text-destructive">⚠ Stoc epuizat pentru această configurație</p>
+                  )}
+                </div>
+              )}
 
               {/* Specs */}
               <div className="grid grid-cols-2 gap-4 py-4 border-y border-border">
@@ -136,18 +292,18 @@ const ProductDetail = () => {
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Stare</p>
-                  <p className="font-medium text-foreground">{conditionLabels[product.condition] || product.condition}</p>
+                  <p className="font-medium text-foreground">{conditionLabels[displayCondition] || displayCondition}</p>
                 </div>
-                {product.storage && (
+                {displayStorage && (
                   <div>
                     <p className="text-sm text-muted-foreground">Stocare</p>
-                    <p className="font-medium text-foreground">{product.storage}</p>
+                    <p className="font-medium text-foreground">{displayStorage}</p>
                   </div>
                 )}
-                {product.color && (
+                {displayColor && (
                   <div>
                     <p className="text-sm text-muted-foreground">Culoare</p>
-                    <p className="font-medium text-foreground">{product.color}</p>
+                    <p className="font-medium text-foreground">{displayColor}</p>
                   </div>
                 )}
                 <div>

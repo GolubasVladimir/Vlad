@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, Smartphone, User } from 'lucide-react';
+import { Menu, X, Smartphone, User, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
+import { useAdmin } from '@/hooks/useAdmin';
 import CartDrawer from '@/components/CartDrawer';
 
 interface HeaderProps {
@@ -13,7 +14,11 @@ interface HeaderProps {
 const Header = ({ onAuthClick }: HeaderProps) => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const { user } = useAuth();
+  const { isAdmin } = useAdmin();
   const navigate = useNavigate();
+  const dashboardPath = isAdmin ? '/admin' : '/dashboard';
+  const dashboardLabel = isAdmin ? 'Panou Admin' : 'Panou de Control';
+  const DashIcon = isAdmin ? ShieldCheck : User;
 
   const navLinks = [
     { href: '#how-it-works', label: 'Cum Funcționează' },
@@ -76,9 +81,9 @@ const Header = ({ onAuthClick }: HeaderProps) => {
           <div className="hidden md:flex items-center gap-3">
             <CartDrawer onAuthRequired={onAuthClick} />
             {user ? (
-              <Button variant="hero" size="sm" onClick={() => navigate('/dashboard')}>
-                <User className="w-4 h-4 mr-2" />
-                Panou de Control
+              <Button variant="hero" size="sm" onClick={() => navigate(dashboardPath)}>
+                <DashIcon className="w-4 h-4 mr-2" />
+                {dashboardLabel}
               </Button>
             ) : (
               <>
@@ -147,9 +152,9 @@ const Header = ({ onAuthClick }: HeaderProps) => {
                   <CartDrawer onAuthRequired={onAuthClick} />
                 </div>
                 {user ? (
-                  <Button variant="hero" className="w-full justify-center" onClick={() => navigate('/dashboard')}>
-                    <User className="w-4 h-4 mr-2" />
-                    Panou de Control
+                  <Button variant="hero" className="w-full justify-center" onClick={() => navigate(dashboardPath)}>
+                    <DashIcon className="w-4 h-4 mr-2" />
+                    {dashboardLabel}
                   </Button>
                 ) : (
                   <>

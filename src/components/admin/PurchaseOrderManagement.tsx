@@ -23,6 +23,7 @@ import {
 } from '@/components/ui/dialog';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useAdminPurchaseOrders, PurchaseOrderWithParsed } from '@/hooks/useAdminPurchaseOrders';
+import { useOrderUnits, useSetOrderImei } from '@/hooks/useOrderUnits';
 import { toast } from 'sonner';
 
 const statusConfig: Record<string, { icon: typeof Clock; color: string; bg: string; label: string }> = {
@@ -42,6 +43,19 @@ const PurchaseOrderManagement = () => {
   const [trackingNumber, setTrackingNumber] = useState('');
   const [notes, setNotes] = useState('');
   const [sendNotification, setSendNotification] = useState(true);
+  const [imeiInputs, setImeiInputs] = useState<string[]>([]);
+  const { data: orderUnits = [] } = useOrderUnits(selectedOrder?.id);
+  const setOrderImei = useSetOrderImei();
+
+  // Sync IMEI inputs when order opens / units load
+  const refreshImeiInputs = () => {
+    if (!selectedOrder) return;
+    const totalQty = selectedOrder.items.reduce((s, it) => s + (it.quantity || 1), 0);
+    const existing = orderUnits.map((u) => u.imei || '').filter(Boolean);
+    const arr = [...existing];
+    while (arr.length < totalQty) arr.push('');
+    setImeiInputs(arr);
+  };
 
   const handleUpdateOrder = async (orderId: string, updates: {
     status?: string;
@@ -193,6 +207,8 @@ const PurchaseOrderManagement = () => {
                             setSelectedOrder(order);
                             setTrackingNumber(order.tracking_number || '');
                             setNotes(order.notes || '');
+                            const totalQty = order.items.reduce((s, it) => s + (it.quantity || 1), 0);
+                            setImeiInputs(Array(totalQty).fill(''));
                           }}
                         >
                           <Eye className="w-4 h-4 mr-1" />
@@ -233,7 +249,12 @@ const PurchaseOrderManagement = () => {
                       )}
                       <div className="flex-1">
                         <p className="font-medium text-foreground">{item.name}</p>
-                        <p className="text-sm text-muted-foreground">Qty: {item.quantity}</p>
+                        <p className="text-sm text-muted-foreground">
+                          Qty: {item.quantity}
+                          {(item as any).condition && ` • ${(item as any).condition}`}
+                          {(item as any).storage && ` • ${(item as any).storage}`}
+                          {(item as any).color && ` • ${(item as any).color}`}
+                        </p>
                       </div>
                       <p className="font-bold text-foreground">{formatPrice(item.price * item.quantity)}</p>
                     </div>
@@ -301,6 +322,46 @@ const PurchaseOrderManagement = () => {
                   <p className="text-sm text-muted-foreground">
                     Current: {selectedOrder.tracking_number}
                   </p>
+                )}
+              </div>
+
+              {/* IMEI Inputs (admin-only, visible to user read-only after save) */}
+              <div className="space-y-2 bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900 rounded-xl p-4">
+                <label className="text-sm font-medium text-foreground">
+                  IMEI dispozitive ({imeiInputs.length})
+                </label>
+                <p className="text-xs text-muted-foreground mb-2">
+                  Vizibil utilizatorului doar după salvare. Userul nu poate modifica.
+                </p>
+                <div className="space-y-2">
+                  {imeiInputs.map((val, i) => (
+                    <Input
+                      key={i}
+                      placeholder={`IMEI #${i + 1}`}
+                      value={val}
+                      onChange={(e) => {
+                        const next = [...imeiInputs];
+                        next[i] = e.target.value;
+                        setImeiInputs(next);
+                      }}
+                    />
+                  ))}
+                </div>
+                <Button
+                  size="sm"
+                  onClick={() => setOrderImei.mutate({ orderId: selectedOrder.id, imeis: imeiInputs })}
+                  disabled={setOrderImei.isPending}
+                >
+                  {setOrderImei.isPending ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+                  Salvează IMEI
+                </Button>
+                {orderUnits.length > 0 && (
+                  <div className="mt-3 pt-3 border-t border-amber-200 dark:border-amber-900 text-xs">
+                    <p className="font-medium mb-1">IMEI înregistrate:</p>
+                    {orderUnits.filter((u) => u.imei).map((u) => (
+                      <p key={u.id} className="font-mono">{u.imei}</p>
+                    ))}
+                  </div>
                 )}
               </div>
 

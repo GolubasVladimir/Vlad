@@ -52,22 +52,31 @@ export type Database = {
       }
       order_units: {
         Row: {
+          assigned_at: string | null
           created_at: string
           id: string
+          imei: string | null
           order_id: string
-          product_unit_id: string
+          product_unit_id: string | null
+          variant_snapshot: Json | null
         }
         Insert: {
+          assigned_at?: string | null
           created_at?: string
           id?: string
+          imei?: string | null
           order_id: string
-          product_unit_id: string
+          product_unit_id?: string | null
+          variant_snapshot?: Json | null
         }
         Update: {
+          assigned_at?: string | null
           created_at?: string
           id?: string
+          imei?: string | null
           order_id?: string
-          product_unit_id?: string
+          product_unit_id?: string | null
+          variant_snapshot?: Json | null
         }
         Relationships: [
           {
@@ -174,6 +183,56 @@ export type Database = {
             columns: ["sold_to_order_id"]
             isOneToOne: false
             referencedRelation: "purchase_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      product_variants: {
+        Row: {
+          color: string | null
+          condition: string
+          created_at: string
+          id: string
+          is_active: boolean
+          price: number
+          product_id: string
+          sort_order: number
+          stock_quantity: number
+          storage: string | null
+          updated_at: string
+        }
+        Insert: {
+          color?: string | null
+          condition?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          price: number
+          product_id: string
+          sort_order?: number
+          stock_quantity?: number
+          storage?: string | null
+          updated_at?: string
+        }
+        Update: {
+          color?: string | null
+          condition?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          price?: number
+          product_id?: string
+          sort_order?: number
+          stock_quantity?: number
+          storage?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
             referencedColumns: ["id"]
           },
         ]

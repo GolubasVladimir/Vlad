@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowLeft, ShoppingCart, Check, Package } from 'lucide-react';
+import { ArrowLeft, ShoppingCart, Check, Package, Info } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import Header from '@/components/Header';
@@ -9,21 +9,20 @@ import Footer from '@/components/Footer';
 import ImageGallery from '@/components/ImageGallery';
 import { useProduct } from '@/hooks/useProduct';
 import { useProductVariants, type ProductVariant } from '@/hooks/useProductVariants';
+import { useProductColorImages } from '@/hooks/useProductColorImages';
 import { useCart } from '@/contexts/CartContext';
 import { toast } from 'sonner';
 import { formatPrice } from '@/lib/currency';
 import { cn } from '@/lib/utils';
+import { CONDITION_INFO, getConditionInfo } from '@/data/conditionInfo';
+import { getModelDescription } from '@/data/modelDescriptions';
 
 const conditionColors: Record<string, string> = {
   new: 'bg-primary/10 text-primary',
   'like-new': 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
+  excellent: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400',
+  good: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400',
   used: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400',
-};
-
-const conditionLabels: Record<string, string> = {
-  new: 'Nou',
-  'like-new': 'Ca Nou',
-  used: 'Folosit - Stare Bună',
 };
 
 const ProductDetail = () => {

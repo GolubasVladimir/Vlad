@@ -20,6 +20,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import PurchaseOrderManagement from '@/components/admin/PurchaseOrderManagement';
 import ReturnsManagement from '@/components/admin/ReturnsManagement';
+import UserRolesManagement from '@/components/admin/UserRolesManagement';
 import {
   Dialog,
   DialogContent,
@@ -121,7 +122,7 @@ const Admin = () => {
 
       <main className="container mx-auto px-4 py-8">
         <Tabs defaultValue="seller-offers" className="space-y-6">
-          <TabsList className="grid w-full max-w-2xl grid-cols-3">
+          <TabsList className="grid w-full max-w-3xl grid-cols-4">
             <TabsTrigger value="seller-offers" className="flex items-center gap-2">
               <Phone className="w-4 h-4" />
               Oferte Vânzători
@@ -133,6 +134,10 @@ const Admin = () => {
             <TabsTrigger value="returns" className="flex items-center gap-2">
               <RotateCcw className="w-4 h-4" />
               Retururi
+            </TabsTrigger>
+            <TabsTrigger value="users" className="flex items-center gap-2">
+              <Users className="w-4 h-4" />
+              Utilizatori
             </TabsTrigger>
           </TabsList>
 
@@ -357,6 +362,10 @@ const Admin = () => {
 
           <TabsContent value="returns">
             <ReturnsManagement />
+          </TabsContent>
+
+          <TabsContent value="users">
+            <UserRolesManagement />
           </TabsContent>
         </Tabs>
       </main>

@@ -433,7 +433,28 @@ const Admin = () => {
                 </div>
               </div>
 
-              {/* Payout Info */}
+              {/* Pickup Address */}
+              {(selectedOrder as any).shipping_address && (
+                <div className="bg-muted/50 rounded-xl p-4">
+                  <h3 className="font-semibold text-foreground mb-3 flex items-center gap-2">
+                    <MapPin className="w-4 h-4" />
+                    Adresă de ridicare
+                  </h3>
+                  <div className="text-sm space-y-1">
+                    {(selectedOrder as any).shipping_address.address && (
+                      <p className="font-medium text-foreground">{(selectedOrder as any).shipping_address.address}</p>
+                    )}
+                    <p className="text-muted-foreground">
+                      {(selectedOrder as any).shipping_address.city}
+                      {(selectedOrder as any).shipping_address.zip && ` ${(selectedOrder as any).shipping_address.zip}`}
+                    </p>
+                    {(selectedOrder as any).shipping_address.country && (
+                      <p className="text-xs text-muted-foreground">{(selectedOrder as any).shipping_address.country}</p>
+                    )}
+                  </div>
+                </div>
+              )}
+
               {selectedOrder.payout_info && selectedOrder.payout_info.length > 0 && (
                 <div className="bg-muted/50 rounded-xl p-4">
                   <h3 className="font-semibold text-foreground mb-3">Informații Plată</h3>

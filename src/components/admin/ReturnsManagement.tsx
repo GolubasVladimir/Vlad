@@ -72,6 +72,60 @@ const ReturnsManagement = () => {
     }
   };
 
+  // Detalii comandă + statistici client pentru returul selectat
+  const { data: orderDetails } = useQuery({
+    queryKey: ['return-order-details', selected?.order_id],
+    queryFn: async () => {
+      if (!selected) return null;
+      const { data, error } = await supabase
+        .from('purchase_orders')
+        .select('id, customer_email, customer_name, shipping_address, items, total_amount, status, tracking_number, created_at, user_id')
+        .eq('id', selected.order_id)
+        .maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!selected,
+  });
+
+  const { data: customerStats } = useQuery({
+    queryKey: ['return-customer-stats', selected?.user_id, orderDetails?.user_id],
+    queryFn: async () => {
+      const userId = orderDetails?.user_id ?? selected?.user_id;
+      const email = orderDetails?.customer_email;
+      if (!userId && !email) return { totalOrders: 0, totalReturns: 0 };
+
+      let totalOrders = 0;
+      if (userId) {
+        const { count } = await supabase
+          .from('purchase_orders')
+          .select('id', { count: 'exact', head: true })
+          .eq('user_id', userId)
+          .neq('status', 'pending');
+        totalOrders = count ?? 0;
+      } else if (email) {
+        const { count } = await supabase
+          .from('purchase_orders')
+          .select('id', { count: 'exact', head: true })
+          .eq('customer_email', email)
+          .neq('status', 'pending');
+        totalOrders = count ?? 0;
+      }
+
+      let totalReturns = 0;
+      if (userId) {
+        const { count } = await supabase
+          .from('returns')
+          .select('id', { count: 'exact', head: true })
+          .eq('user_id', userId);
+        totalReturns = count ?? 0;
+      }
+
+      return { totalOrders, totalReturns };
+    },
+    enabled: !!selected,
+  });
+
   const filtered = returns?.filter((r) => filter === 'all' || r.status === filter) ?? [];
 
   const stats = returns?.reduce(

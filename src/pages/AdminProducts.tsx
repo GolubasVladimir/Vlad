@@ -387,24 +387,7 @@ const AdminProducts = () => {
             <DialogTitle>Gestionare Imagini - {selectedProduct?.name}</DialogTitle>
           </DialogHeader>
           {selectedProduct && (
-            <Tabs defaultValue="general" className="w-full">
-              <TabsList className="grid w-full grid-cols-2">
-                <TabsTrigger value="general">Imagini generale</TabsTrigger>
-                <TabsTrigger value="by-color">
-                  <Palette className="w-3.5 h-3.5 mr-1.5" />
-                  Foto per culoare
-                </TabsTrigger>
-              </TabsList>
-              <TabsContent value="general" className="mt-4">
-                <MultiImageUpload
-                  product={selectedProduct}
-                  onClose={() => setSelectedProduct(null)}
-                />
-              </TabsContent>
-              <TabsContent value="by-color" className="mt-4">
-                <ColorImagesManager product={selectedProduct} />
-              </TabsContent>
-            </Tabs>
+            <ColorImagesManager product={selectedProduct} />
           )}
         </DialogContent>
       </Dialog>

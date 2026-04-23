@@ -111,10 +111,18 @@ const ProductDetail = () => {
     return item.product.id === product.id && !item.variant;
   }) : false;
 
+  const isOutOfStock =
+    hasVariants && !!selectedVariant && selectedVariant.stock_quantity <= 0;
+  const noMatchingVariant = hasVariants && !selectedVariant;
+
   const handleAddToCart = () => {
     if (!product) return;
-    if (hasVariants && !selectedVariant) {
-      toast.error('Selectează o configurație disponibilă');
+    if (noMatchingVariant) {
+      toast.error('Această configurație nu este disponibilă');
+      return;
+    }
+    if (isOutOfStock) {
+      toast.error('Momentan nu mai este pe stoc. Alege alte specificații sau alt model.');
       return;
     }
     addToCart(product, selectedVariant);

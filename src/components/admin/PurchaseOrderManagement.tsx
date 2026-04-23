@@ -1,13 +1,14 @@
-import { useState } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import {
   Package, Clock, Truck, CheckCircle, XCircle, Eye,
-  Mail, MapPin, Send, Loader2, ShoppingCart, DollarSign, Phone
+  Mail, MapPin, Send, Loader2, ShoppingCart, DollarSign, Phone, Search, X
 } from 'lucide-react';
 import { formatPrice } from '@/lib/currency';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { supabase } from '@/integrations/supabase/client';
 import {
   Select,
   SelectContent,

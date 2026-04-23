@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { RotateCcw, Loader2, Clock, CheckCircle, XCircle, Truck, Package, Wallet } from 'lucide-react';
+import { RotateCcw, Loader2, Clock, CheckCircle, XCircle, Truck, Package, Wallet, User, Mail, Phone, MapPin, Hash, ShoppingBag, Calendar } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -19,6 +19,8 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { toast } from 'sonner';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 import { useAdminReturns, useUpdateReturn, type ReturnRow, type ReturnStatus } from '@/hooks/useReturns';
 import { formatPrice } from '@/lib/currency';
 
@@ -69,6 +71,60 @@ const ReturnsManagement = () => {
       toast.error(e instanceof Error ? e.message : 'Eroare');
     }
   };
+
+  // Detalii comandă + statistici client pentru returul selectat
+  const { data: orderDetails } = useQuery({
+    queryKey: ['return-order-details', selected?.order_id],
+    queryFn: async () => {
+      if (!selected) return null;
+      const { data, error } = await supabase
+        .from('purchase_orders')
+        .select('id, customer_email, customer_name, shipping_address, items, total_amount, status, tracking_number, created_at, user_id')
+        .eq('id', selected.order_id)
+        .maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!selected,
+  });
+
+  const { data: customerStats } = useQuery({
+    queryKey: ['return-customer-stats', selected?.user_id, orderDetails?.user_id],
+    queryFn: async () => {
+      const userId = orderDetails?.user_id ?? selected?.user_id;
+      const email = orderDetails?.customer_email;
+      if (!userId && !email) return { totalOrders: 0, totalReturns: 0 };
+
+      let totalOrders = 0;
+      if (userId) {
+        const { count } = await supabase
+          .from('purchase_orders')
+          .select('id', { count: 'exact', head: true })
+          .eq('user_id', userId)
+          .neq('status', 'pending');
+        totalOrders = count ?? 0;
+      } else if (email) {
+        const { count } = await supabase
+          .from('purchase_orders')
+          .select('id', { count: 'exact', head: true })
+          .eq('customer_email', email)
+          .neq('status', 'pending');
+        totalOrders = count ?? 0;
+      }
+
+      let totalReturns = 0;
+      if (userId) {
+        const { count } = await supabase
+          .from('returns')
+          .select('id', { count: 'exact', head: true })
+          .eq('user_id', userId);
+        totalReturns = count ?? 0;
+      }
+
+      return { totalOrders, totalReturns };
+    },
+    enabled: !!selected,
+  });
 
   const filtered = returns?.filter((r) => filter === 'all' || r.status === filter) ?? [];
 
@@ -162,7 +218,7 @@ const ReturnsManagement = () => {
 
       {/* Edit dialog */}
       <Dialog open={!!selected} onOpenChange={(o) => !o && setSelected(null)}>
-        <DialogContent className="max-w-lg">
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Gestionare retur</DialogTitle>
           </DialogHeader>
@@ -214,6 +270,130 @@ const ReturnsManagement = () => {
                   </div>
                 )}
               </div>
+
+              {/* Statistici client */}
+              <div className="grid grid-cols-2 gap-3">
+                <div className="p-3 rounded-lg border border-border/50 bg-card flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                    <ShoppingBag className="w-5 h-5 text-primary" />
+                  </div>
+                  <div>
+                    <div className="text-xs text-muted-foreground">Comenzi totale</div>
+                    <div className="text-lg font-bold text-foreground">{customerStats?.totalOrders ?? '-'}</div>
+                  </div>
+                </div>
+                <div className="p-3 rounded-lg border border-border/50 bg-card flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
+                    <RotateCcw className="w-5 h-5 text-amber-600" />
+                  </div>
+                  <div>
+                    <div className="text-xs text-muted-foreground">Retururi totale</div>
+                    <div className="text-lg font-bold text-foreground">{customerStats?.totalReturns ?? '-'}</div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Detalii client + comandă */}
+              {orderDetails && (
+                <div className="rounded-lg border border-border/50 bg-muted/20 p-4 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h4 className="font-semibold text-foreground flex items-center gap-2">
+                      <Hash className="w-4 h-4" />
+                      Comandă #{orderDetails.id.slice(0, 8).toUpperCase()}
+                    </h4>
+                    <span className="text-sm font-bold text-primary">
+                      {formatPrice(Number(orderDetails.total_amount))}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
+                    <div className="flex items-center gap-2 text-muted-foreground">
+                      <Calendar className="w-4 h-4" />
+                      <span>{new Date(orderDetails.created_at).toLocaleString('ro-RO')}</span>
+                    </div>
+                    {orderDetails.customer_name && (
+                      <div className="flex items-center gap-2 text-muted-foreground">
+                        <User className="w-4 h-4" />
+                        <span className="text-foreground font-medium">{orderDetails.customer_name}</span>
+                      </div>
+                    )}
+                    {orderDetails.customer_email && (
+                      <div className="flex items-center gap-2 text-muted-foreground">
+                        <Mail className="w-4 h-4" />
+                        <span className="truncate">{orderDetails.customer_email}</span>
+                      </div>
+                    )}
+                    {orderDetails.tracking_number && (
+                      <div className="flex items-center gap-2 text-muted-foreground">
+                        <Truck className="w-4 h-4" />
+                        <span>Tracking: <span className="text-foreground font-medium">{orderDetails.tracking_number}</span></span>
+                      </div>
+                    )}
+                  </div>
+
+                  {orderDetails.shipping_address && (
+                    <div className="pt-3 border-t border-border/50">
+                      <h5 className="text-xs font-semibold text-foreground mb-1 flex items-center gap-1.5">
+                        <MapPin className="w-3.5 h-3.5" />
+                        Adresă de livrare
+                      </h5>
+                      <div className="text-sm space-y-0.5">
+                        {(orderDetails.shipping_address as any).name && (
+                          <p className="font-medium text-foreground">{(orderDetails.shipping_address as any).name}</p>
+                        )}
+                        {(orderDetails.shipping_address as any).address && (
+                          <p className="text-muted-foreground">{(orderDetails.shipping_address as any).address}</p>
+                        )}
+                        <p className="text-muted-foreground">
+                          {(orderDetails.shipping_address as any).city}
+                          {(orderDetails.shipping_address as any).state && `, ${(orderDetails.shipping_address as any).state}`}
+                          {(orderDetails.shipping_address as any).zip && ` ${(orderDetails.shipping_address as any).zip}`}
+                        </p>
+                        {(orderDetails.shipping_address as any).country && (
+                          <p className="text-xs text-muted-foreground">{(orderDetails.shipping_address as any).country}</p>
+                        )}
+                        {(orderDetails.shipping_address as any).phone && (
+                          <p className="flex items-center gap-1.5 mt-1.5 pt-1.5 border-t border-border/40">
+                            <Phone className="w-3.5 h-3.5 text-muted-foreground" />
+                            <span className="font-medium text-foreground text-sm">{(orderDetails.shipping_address as any).phone}</span>
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {Array.isArray(orderDetails.items) && orderDetails.items.length > 0 && (
+                    <div className="pt-3 border-t border-border/50">
+                      <h5 className="text-xs font-semibold text-foreground mb-2">
+                        Produse din comandă ({orderDetails.items.length})
+                      </h5>
+                      <div className="space-y-2">
+                        {(orderDetails.items as any[]).map((it, i) => (
+                          <div key={i} className="flex items-center gap-3 p-2 rounded bg-background border border-border/40">
+                            {it.image_url ? (
+                              <img src={it.image_url} alt={it.name} className="w-10 h-10 rounded object-cover flex-shrink-0" />
+                            ) : (
+                              <div className="w-10 h-10 rounded bg-secondary flex items-center justify-center flex-shrink-0">
+                                <Package className="w-4 h-4 text-muted-foreground" />
+                              </div>
+                            )}
+                            <div className="flex-1 min-w-0">
+                              <p className="text-sm font-medium text-foreground truncate">
+                                {it.brand ? `${it.brand} ${it.name}` : it.name}
+                              </p>
+                              <p className="text-xs text-muted-foreground">
+                                {it.quantity}x · {formatPrice(Number(it.price))}
+                                {it.storage ? ` · ${it.storage}` : ''}
+                                {it.color ? ` · ${it.color}` : ''}
+                              </p>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
 
               <div className="space-y-2">
                 <Label>Status</Label>

@@ -199,7 +199,28 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
     }
     setPhotoError('');
 
+    // Validate at least one payout method
+    const cleanPaypal = paypalEmail.trim();
+    const cleanIban = iban.trim();
+    if (!cleanPaypal && !cleanIban) {
+      setPayoutError('Completează adresa PayPal sau IBAN-ul pentru a primi plata');
+      return;
+    }
+    setPayoutError('');
+
     try {
+      // Auto-save payout info so it's pre-filled next time
+      try {
+        await upsertPayout({
+          payment_method: cleanPaypal ? 'paypal' : 'bank',
+          paypal_email: cleanPaypal || null,
+          bank_name: payout?.bank_name ?? null,
+          bank_account_last4: cleanIban || null,
+        });
+      } catch (payoutErr) {
+        console.error('Failed to save payout info:', payoutErr);
+      }
+
       await createOrder({
         category: selection.category.name,
         brand: selection.brand.name,

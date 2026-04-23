@@ -1,11 +1,10 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronLeft, Check, Sparkles, LogIn, Phone } from 'lucide-react';
+import { ChevronLeft, Check, Sparkles, LogIn } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { useAuth } from '@/contexts/AuthContext';
 import { useOrders } from '@/hooks/useOrders';
+import { useProfile } from '@/hooks/useProfile';
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
 import DevicePhotoUpload from '@/components/DevicePhotoUpload';
@@ -57,11 +56,10 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
   const [step, setStep] = useState<Step>('category');
   const [selection, setSelection] = useState<Selection>({});
   const [devicePhotos, setDevicePhotos] = useState<string[]>([]);
-  const [phoneNumber, setPhoneNumber] = useState('');
-  const [phoneError, setPhoneError] = useState('');
   const [photoError, setPhotoError] = useState('');
   const { user } = useAuth();
   const { createOrder, isCreating } = useOrders();
+  const { profile } = useProfile();
   const navigate = useNavigate();
   const sectionRef = useRef<HTMLElement | null>(null);
   const isFirstRender = useRef(true);
@@ -168,27 +166,7 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
     setStep('category');
     setSelection({});
     setDevicePhotos([]);
-    setPhoneNumber('');
-    setPhoneError('');
     setPhotoError('');
-  };
-
-  const validatePhoneNumber = (phone: string): boolean => {
-    const cleaned = phone.replace(/\D/g, '');
-    if (cleaned.length !== 9) {
-      setPhoneError('Numărul de telefon trebuie să aibă exact 9 cifre');
-      return false;
-    }
-    setPhoneError('');
-    return true;
-  };
-
-  const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value.replace(/\D/g, ''); // Only allow digits
-    if (value.length <= 9) {
-      setPhoneNumber(value);
-      if (phoneError) setPhoneError('');
-    }
   };
 
   const handleAcceptOffer = async () => {
@@ -208,15 +186,6 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
     }
     setPhotoError('');
 
-    if (!phoneNumber.trim()) {
-      setPhoneError('Numărul de telefon este obligatoriu');
-      return;
-    }
-
-    if (!validatePhoneNumber(phoneNumber)) {
-      return;
-    }
-
     try {
       await createOrder({
         category: selection.category.name,
@@ -226,7 +195,7 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
         condition: selection.condition.label,
         quoted_price: calculatedPrice,
         images: devicePhotos,
-        sellerPhone: phoneNumber.trim(),
+        sellerPhone: profile?.phone ?? '',
         color: selection.color?.name ?? null,
       });
       toast.success('Ofertă trimisă! Verifică panoul de control pentru pașii următori.');
@@ -604,31 +573,6 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
                       </div>
                     )}
 
-                    {/* Phone Number Field - Required */}
-                    {user && (
-                      <div className="bg-muted/30 rounded-xl p-4 border border-border/50 space-y-2">
-                        <Label htmlFor="phone" className="flex items-center gap-2 text-foreground font-medium">
-                          <Phone className="w-4 h-4" />
-                          Număr de Telefon <span className="text-destructive">*</span>
-                        </Label>
-                        <Input
-                          id="phone"
-                          type="tel"
-                          inputMode="numeric"
-                          placeholder="Introduceți 9 cifre"
-                          value={phoneNumber}
-                          onChange={handlePhoneChange}
-                          maxLength={9}
-                          className={phoneError ? 'border-destructive' : ''}
-                        />
-                        {phoneError && (
-                          <p className="text-sm text-destructive">{phoneError}</p>
-                        )}
-                        <p className="text-xs text-muted-foreground">
-                          {phoneNumber.length}/9 cifre • Îl vom folosi pentru a te contacta
-                        </p>
-                      </div>
-                    )}
 
                     <div className="flex flex-col sm:flex-row gap-4 justify-center">
                       <Button

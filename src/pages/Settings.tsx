@@ -2,13 +2,12 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { 
-  User, Phone, Mail, CreditCard, Building, DollarSign, 
-  Save, ArrowLeft, Loader2, Check 
+  User, Phone, Mail, Building, DollarSign, 
+  Save, ArrowLeft, Loader2, CreditCard
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { useAuth } from '@/contexts/AuthContext';
 import { useProfile } from '@/hooks/useProfile';
 import { toast } from 'sonner';
@@ -59,12 +58,21 @@ const Settings = () => {
   };
 
   const handleSavePayout = async () => {
+    const hasPaypal = paypalEmail.trim().length > 0;
+    const hasBank = bankAccountLast4.trim().length > 0;
+
+    if (!hasPaypal && !hasBank) {
+      toast.error('Completează cel puțin un IBAN sau o adresă PayPal');
+      return;
+    }
+
     try {
       await upsertPayout({
-        payment_method: paymentMethod,
-        paypal_email: paymentMethod === 'paypal' ? paypalEmail : null,
-        bank_name: paymentMethod === 'bank' ? bankName : null,
-        bank_account_last4: paymentMethod === 'bank' ? bankAccountLast4 : null,
+        // Legacy field — keep set to a valid enum; preferred method is whichever has data
+        payment_method: hasPaypal ? 'paypal' : 'bank',
+        paypal_email: hasPaypal ? paypalEmail.trim() : null,
+        bank_name: hasBank ? (bankName.trim() || null) : null,
+        bank_account_last4: hasBank ? bankAccountLast4.trim() : null,
       });
       toast.success('Preferințe de plată salvate!');
     } catch (error: any) {
@@ -177,107 +185,64 @@ const Settings = () => {
             </div>
 
             <div className="space-y-6">
-              <div className="space-y-3">
-                <Label>Metodă de Plată</Label>
-                <RadioGroup
-                  value={paymentMethod}
-                  onValueChange={(value) => setPaymentMethod(value as 'paypal' | 'bank')}
-                  className="grid grid-cols-1 sm:grid-cols-2 gap-4"
-                >
-                  <label
-                    className={`flex items-center gap-3 p-4 rounded-xl border-2 cursor-pointer transition-all ${
-                      paymentMethod === 'paypal' 
-                        ? 'border-primary bg-primary/5' 
-                        : 'border-border hover:border-primary/50'
-                    }`}
-                  >
-                    <RadioGroupItem value="paypal" id="paypal" />
-                    <div className="flex items-center gap-2">
-                      <CreditCard className="w-5 h-5 text-primary" />
-                      <span className="font-medium">PayPal</span>
-                    </div>
-                    {paymentMethod === 'paypal' && (
-                      <Check className="w-4 h-4 text-primary ml-auto" />
-                    )}
-                  </label>
-                  <label
-                    className={`flex items-center gap-3 p-4 rounded-xl border-2 cursor-pointer transition-all ${
-                      paymentMethod === 'bank' 
-                        ? 'border-primary bg-primary/5' 
-                        : 'border-border hover:border-primary/50'
-                    }`}
-                  >
-                    <RadioGroupItem value="bank" id="bank" />
-                    <div className="flex items-center gap-2">
-                      <Building className="w-5 h-5 text-primary" />
-                      <span className="font-medium">Transfer Bancar</span>
-                    </div>
-                    {paymentMethod === 'bank' && (
-                      <Check className="w-4 h-4 text-primary ml-auto" />
-                    )}
-                  </label>
-                </RadioGroup>
+              <div className="rounded-lg bg-primary/5 border border-primary/20 p-3 text-sm text-foreground">
+                Completează cel puțin una dintre opțiunile de mai jos (PayPal sau IBAN). Vom folosi datele introduse pentru a-ți transfera sumele datorate.
               </div>
 
-              {paymentMethod === 'paypal' && (
-                <motion.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: 'auto' }}
-                  exit={{ opacity: 0, height: 0 }}
-                  className="space-y-2"
-                >
-                  <Label htmlFor="paypalEmail">Email PayPal</Label>
+              {/* PayPal */}
+              <div className="space-y-2">
+                <Label htmlFor="paypalEmail" className="flex items-center gap-2">
+                  <CreditCard className="w-4 h-4 text-primary" />
+                  Email PayPal
+                </Label>
+                <div className="relative">
+                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                  <Input
+                    id="paypalEmail"
+                    type="email"
+                    placeholder="adresa@paypal.com"
+                    value={paypalEmail}
+                    onChange={(e) => setPaypalEmail(e.target.value)}
+                    className="pl-10"
+                  />
+                </div>
+              </div>
+
+              {/* Bank / IBAN */}
+              <div className="space-y-4 pt-2 border-t border-border/50">
+                <Label className="flex items-center gap-2 pt-2">
+                  <Building className="w-4 h-4 text-primary" />
+                  Transfer Bancar (IBAN)
+                </Label>
+                <div className="space-y-2">
+                  <Label htmlFor="bankName" className="text-sm text-muted-foreground font-normal">Numele Băncii (opțional)</Label>
                   <div className="relative">
-                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                    <Building className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
                     <Input
-                      id="paypalEmail"
-                      type="email"
-                      placeholder="adresa@paypal.com"
-                      value={paypalEmail}
-                      onChange={(e) => setPaypalEmail(e.target.value)}
+                      id="bankName"
+                      type="text"
+                      placeholder="Moldova Agroindbank, Victoriabank, etc."
+                      value={bankName}
+                      onChange={(e) => setBankName(e.target.value)}
                       className="pl-10"
                     />
                   </div>
-                </motion.div>
-              )}
-
-              {paymentMethod === 'bank' && (
-                <motion.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: 'auto' }}
-                  exit={{ opacity: 0, height: 0 }}
-                  className="space-y-4"
-                >
-                  <div className="space-y-2">
-                    <Label htmlFor="bankName">Numele Băncii</Label>
-                    <div className="relative">
-                      <Building className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
-                      <Input
-                        id="bankName"
-                        type="text"
-                        placeholder="Moldova Agroindbank, Victoriabank, etc."
-                        value={bankName}
-                        onChange={(e) => setBankName(e.target.value)}
-                        className="pl-10"
-                      />
-                    </div>
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="bankAccount">IBAN</Label>
-                    <Input
-                      id="bankAccount"
-                      type="text"
-                      placeholder="MD24AG000225100013104168"
-                      maxLength={34}
-                      value={bankAccountLast4}
-                      onChange={(e) => setBankAccountLast4(e.target.value.replace(/[^A-Za-z0-9]/g, '').toUpperCase())}
-                    />
-                    <p className="text-xs text-muted-foreground">
-                      Introduceți codul IBAN complet al contului dumneavoastră bancar.
-                    </p>
-                  </div>
-                </motion.div>
-              )}
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="bankAccount" className="text-sm text-muted-foreground font-normal">IBAN</Label>
+                  <Input
+                    id="bankAccount"
+                    type="text"
+                    placeholder="MD24AG000225100013104168"
+                    maxLength={34}
+                    value={bankAccountLast4}
+                    onChange={(e) => setBankAccountLast4(e.target.value.replace(/[^A-Za-z0-9]/g, '').toUpperCase())}
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    Introduceți codul IBAN complet al contului dumneavoastră bancar.
+                  </p>
+                </div>
+              </div>
 
               <Button onClick={handleSavePayout} disabled={isUpdating} className="w-full sm:w-auto">
                 {isUpdating ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}

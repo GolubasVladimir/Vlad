@@ -1,5 +1,5 @@
 import { useState, useRef, useMemo } from 'react';
-import { Loader2, Plus, X, Palette } from 'lucide-react';
+import { Loader2, Plus, X, Palette, GripVertical } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useProductImageUpload } from '@/hooks/useProductImageUpload';

@@ -129,6 +129,7 @@ const AdminProducts = () => {
                       <TableHead className="min-w-[200px]">Descriere</TableHead>
                       <TableHead>Status</TableHead>
                       <TableHead className="text-center">Variante</TableHead>
+                      <TableHead className="text-center">Foto/Culoare</TableHead>
                       <TableHead className="text-center">IMEI / Stoc</TableHead>
                       <TableHead className="text-right">Acțiuni</TableHead>
                     </TableRow>
@@ -192,6 +193,17 @@ const AdminProducts = () => {
                             className="gap-1.5"
                           >
                             <Tag className="w-3.5 h-3.5" />
+                            <span className="text-xs">Editează</span>
+                          </Button>
+                        </TableCell>
+                        <TableCell className="text-center">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setColorImagesProduct(product)}
+                            className="gap-1.5"
+                          >
+                            <Palette className="w-3.5 h-3.5" />
                             <span className="text-xs">Editează</span>
                           </Button>
                         </TableCell>

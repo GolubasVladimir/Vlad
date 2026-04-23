@@ -74,8 +74,9 @@ const AdminProducts = () => {
       return true;
     });
     if (sortDir) {
+      const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
       result = [...result].sort((a, b) =>
-        sortDir === 'asc' ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name)
+        sortDir === 'asc' ? collator.compare(a.name, b.name) : collator.compare(b.name, a.name)
       );
     }
     return result;

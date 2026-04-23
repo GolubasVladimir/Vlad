@@ -17,6 +17,7 @@ export interface CreateReturnInput {
   reason: string;
   description?: string | null;
   images?: string[] | null;
+  refund_amount?: number | null;
 }
 
 export const useUserReturns = () => {

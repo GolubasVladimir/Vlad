@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import type { Tables } from '@/integrations/supabase/types';
+import type { Tables, Json } from '@/integrations/supabase/types';
 
 export type OrderUnit = Tables<'order_units'>;
 
@@ -32,7 +32,7 @@ export const useSetOrderImei = () => {
     }: {
       orderId: string;
       imeis: string[];
-      variantSnapshot?: Record<string, unknown>;
+      variantSnapshot?: Json;
     }) => {
       // Strategy: delete existing order_units that have NO product_unit_id (manual entries),
       // then re-insert. Auto-linked units (with product_unit_id) are kept.
@@ -50,7 +50,7 @@ export const useSetOrderImei = () => {
             order_id: orderId,
             imei,
             assigned_at: new Date().toISOString(),
-            variant_snapshot: variantSnapshot || null,
+            variant_snapshot: (variantSnapshot ?? null) as Json,
           }))
         );
         if (insErr) throw insErr;

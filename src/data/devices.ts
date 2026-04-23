@@ -27,6 +27,12 @@ import nikonLogo from '@/assets/brands/nikon.svg';
 import fujifilmLogo from '@/assets/brands/fujifilm.svg';
 import goproLogo from '@/assets/brands/gopro.svg';
 import garminLogo from '@/assets/brands/garmin.svg';
+import djiLogo from '@/assets/brands/dji.png';
+import insta360Logo from '@/assets/brands/insta360.png';
+import hpLogo from '@/assets/brands/hp.png';
+import asusLogo from '@/assets/brands/asus.png';
+import jblLogo from '@/assets/brands/jbl.png';
+import sennheiserLogo from '@/assets/brands/sennheiser.png';
 
 export interface DeviceModel {
   id: string;
@@ -104,6 +110,12 @@ export const brandLogos: Record<string, string> = {
   'fujifilm': fujifilmLogo,
   'gopro': goproLogo,
   'garmin': garminLogo,
+  'dji': djiLogo,
+  'insta360': insta360Logo,
+  'hp': hpLogo,
+  'asus': asusLogo,
+  'jbl': jblLogo,
+  'sennheiser': sennheiserLogo,
 };
 
 // Get brand logo (returns logo path or null for text fallback)

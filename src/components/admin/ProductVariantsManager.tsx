@@ -73,6 +73,27 @@ const ProductVariantsManager = ({ product, open, onOpenChange }: Props) => {
   const [price, setPrice] = useState('');
   const [stock, setStock] = useState('10');
 
+  // Resolve the matching DeviceModel for this product so storage/color
+  // dropdowns only offer combinations that actually exist for the model.
+  const { deviceCatId, deviceModel } = useMemo(() => {
+    if (!product) return { deviceCatId: undefined, deviceModel: null };
+    const catId = productCategoryToDeviceId[product.category];
+    const cat = catId ? deviceCategories.find((c) => c.id === catId) : undefined;
+    if (!cat) return { deviceCatId: catId, deviceModel: null };
+    const brand = cat.brands.find((b) => b.name === product.brand);
+    const model = brand?.models.find((m) => m.name === product.name) ?? null;
+    return { deviceCatId: catId, deviceModel: model };
+  }, [product]);
+
+  const availableStorage = useMemo(
+    () => getStorageOptionsForModel(deviceModel, deviceCatId),
+    [deviceModel, deviceCatId],
+  );
+  const availableColors = useMemo(
+    () => getColorOptionsForModel(deviceModel, deviceCatId),
+    [deviceModel, deviceCatId],
+  );
+
   const handleAdd = async () => {
     if (!product || !price) return;
     await createMut.mutateAsync({
@@ -122,11 +143,37 @@ const ProductVariantsManager = ({ product, open, onOpenChange }: Props) => {
           </div>
           <div>
             <label className="text-xs text-muted-foreground mb-1 block">Memorie</label>
-            <Input placeholder="128GB" value={storage} onChange={(e) => setStorage(e.target.value)} />
+            {availableStorage.length > 0 ? (
+              <Select value={storage} onValueChange={setStorage}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Alege" />
+                </SelectTrigger>
+                <SelectContent>
+                  {availableStorage.map((s) => (
+                    <SelectItem key={s.id} value={s.size}>
+                      {s.size}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            ) : (
+              <Input placeholder="—" value={storage} onChange={(e) => setStorage(e.target.value)} />
+            )}
           </div>
           <div>
             <label className="text-xs text-muted-foreground mb-1 block">Culoare</label>
-            <Input placeholder="Negru" value={color} onChange={(e) => setColor(e.target.value)} />
+            <Select value={color} onValueChange={setColor}>
+              <SelectTrigger>
+                <SelectValue placeholder="Alege" />
+              </SelectTrigger>
+              <SelectContent>
+                {availableColors.map((c) => (
+                  <SelectItem key={c.id} value={c.name}>
+                    {c.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
           <div>
             <label className="text-xs text-muted-foreground mb-1 block">Preț (MDL)</label>

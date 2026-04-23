@@ -122,7 +122,7 @@ serve(async (req) => {
           </tr>
           ${deviceInfo.storage ? `
           <tr>
-            <td style="padding: 12px; border-bottom: 1px solid #eee;">Stocare</td>
+            <td style="padding: 12px; border-bottom: 1px solid #eee;">Memorie</td>
             <td style="padding: 12px; border-bottom: 1px solid #eee;">${deviceInfo.storage}</td>
           </tr>
           ` : ''}
@@ -140,83 +140,90 @@ serve(async (req) => {
 
     const shippingTable = shippingInfo ? `
       <div style="background: #f9f9f9; padding: 20px; border-radius: 8px; margin: 20px 0;">
-        <h3 style="margin: 0 0 15px 0; color: #333;">📦 Shipping Information</h3>
+        <h3 style="margin: 0 0 15px 0; color: #333;">📦 Informații de Ridicare</h3>
         <table style="width: 100%; border-collapse: collapse;">
           <tbody>
             ${shippingInfo.address ? `
             <tr>
-              <td style="padding: 8px 0; color: #666; width: 40%;">Address</td>
+              <td style="padding: 8px 0; color: #666; width: 40%;">Adresă</td>
               <td style="padding: 8px 0; font-weight: 500;">${shippingInfo.address}</td>
             </tr>
             ` : ''}
             ${shippingInfo.city ? `
             <tr>
-              <td style="padding: 8px 0; color: #666;">City</td>
+              <td style="padding: 8px 0; color: #666;">Localitate</td>
               <td style="padding: 8px 0; font-weight: 500;">${shippingInfo.city}</td>
-            </tr>
-            ` : ''}
-            ${shippingInfo.state ? `
-            <tr>
-              <td style="padding: 8px 0; color: #666;">State</td>
-              <td style="padding: 8px 0; font-weight: 500;">${shippingInfo.state}</td>
             </tr>
             ` : ''}
             ${shippingInfo.zip ? `
             <tr>
-              <td style="padding: 8px 0; color: #666;">ZIP Code</td>
+              <td style="padding: 8px 0; color: #666;">Cod poștal</td>
               <td style="padding: 8px 0; font-weight: 500;">${shippingInfo.zip}</td>
             </tr>
             ` : ''}
             ${shippingInfo.country ? `
             <tr>
-              <td style="padding: 8px 0; color: #666;">Country</td>
+              <td style="padding: 8px 0; color: #666;">Țară</td>
               <td style="padding: 8px 0; font-weight: 500;">${shippingInfo.country}</td>
             </tr>
             ` : ''}
             <tr>
-              <td style="padding: 8px 0; color: #666;">Estimated Shipping</td>
-              <td style="padding: 8px 0; font-weight: 500;">${shippingInfo.estimatedMethod || 'Standard Ground (5-7 business days)'}</td>
+              <td style="padding: 8px 0; color: #666;">Termen estimat</td>
+              <td style="padding: 8px 0; font-weight: 500;">${shippingInfo.estimatedMethod || 'Curier standard (1-2 zile lucrătoare)'}</td>
             </tr>
           </tbody>
         </table>
       </div>
     ` : '';
 
+    // Adresa fixă a depozitului TechFlip pentru livrarea coletelor
+    const techflipAddressBox = `
+      <div style="background: #fffbeb; padding: 20px; border-radius: 8px; margin: 20px 0; border: 2px solid #f59e0b;">
+        <h3 style="margin: 0 0 10px 0; color: #92400e;">📍 Adresa de livrare a coletului</h3>
+        <p style="margin: 0 0 6px 0; color: #444; font-weight: bold;">Golubaș Vladimir</p>
+        <p style="margin: 0 0 6px 0; color: #444;">str. Lucian Blaga 1</p>
+        <p style="margin: 0 0 6px 0; color: #444;">Porumbeni, raionul Criuleni</p>
+        <p style="margin: 0; color: #444;">Cod poștal: 4886, Republica Moldova</p>
+      </div>
+    `;
+
     switch (type) {
       case "seller_confirmation":
-         // In testing mode, send to your email; in production, send to actual seller
          to = TESTING_MODE ? [TESTING_EMAIL] : [sellerEmail];
-        subject = `✅ Sale Confirmed - ${deviceInfo.brand} ${deviceInfo.model} | Order #${orderId.slice(0, 8).toUpperCase()}`;
+        subject = `✅ Vânzare confirmată - ${deviceInfo.brand} ${deviceInfo.model} | Comanda #${orderId.slice(0, 8).toUpperCase()}`;
         html = `
           <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
             <div style="background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%); padding: 30px; text-align: center; border-radius: 12px 12px 0 0;">
-              <h1 style="color: white; margin: 0;">Sale Confirmed! 🎉</h1>
+              <h1 style="color: white; margin: 0;">Vânzare confirmată! 🎉</h1>
             </div>
             <div style="padding: 30px; background: white; border: 1px solid #eee; border-top: none; border-radius: 0 0 12px 12px;">
-               ${TESTING_MODE ? '<div style="background: #fef3c7; border: 2px solid #f59e0b; padding: 12px; border-radius: 8px; margin-bottom: 20px;"><strong>⚠️ TESTING MODE:</strong> This email was sent to your Resend account email for testing. Seller: ' + sellerEmail + '</div>' : ''}
-              <p style="font-size: 16px;">Hi ${sellerName || 'there'},</p>
-              <p style="font-size: 16px; color: #444;">Great news! Your device sale has been confirmed. Here are the details of your transaction:</p>
+               ${TESTING_MODE ? '<div style="background: #fef3c7; border: 2px solid #f59e0b; padding: 12px; border-radius: 8px; margin-bottom: 20px;"><strong>⚠️ MOD TESTARE:</strong> Acest email a fost trimis pentru testare. Vânzător real: ' + sellerEmail + '</div>' : ''}
+              <p style="font-size: 16px;">Bună ${sellerName || ''},</p>
+              <p style="font-size: 16px; color: #444;">Veste bună! Vânzarea dispozitivului tău a fost confirmată. Mai jos găsești detaliile tranzacției:</p>
               
-              <p style="font-size: 14px; color: #666; margin-top: 20px;"><strong>Order ID:</strong> #${orderId.slice(0, 8).toUpperCase()}</p>
+              <p style="font-size: 14px; color: #666; margin-top: 20px;"><strong>ID Comandă:</strong> #${orderId.slice(0, 8).toUpperCase()}</p>
               
-              <h3 style="color: #333; margin-top: 25px;">Device Details</h3>
+              <h3 style="color: #333; margin-top: 25px;">Detalii dispozitiv</h3>
               ${deviceTable}
               
               ${shippingTable}
               
               <div style="background: #eff6ff; padding: 20px; border-radius: 8px; margin: 20px 0;">
-                <h3 style="margin: 0 0 10px 0; color: #1e40af;">📋 Next Steps</h3>
+                <h3 style="margin: 0 0 10px 0; color: #1e40af;">📋 Pașii următori</h3>
                 <ol style="margin: 0; padding-left: 20px; color: #444;">
-                  <li style="margin-bottom: 8px;">Pack your device securely in its original box if available</li>
-                  <li style="margin-bottom: 8px;">Include all accessories (charger, cables, etc.)</li>
-                  <li style="margin-bottom: 8px;">Ship the device using the provided shipping label</li>
-                  <li style="margin-bottom: 8px;">Once we receive and verify the device, payment will be processed</li>
+                  <li style="margin-bottom: 8px;">Împachetează dispozitivul în siguranță, de preferință în cutia originală</li>
+                  <li style="margin-bottom: 8px;">Include toate accesoriile (încărcător, cabluri, etc.)</li>
+                  <li style="margin-bottom: 8px;">Trimite coletul la adresa de mai jos prin curier (Nova Poshta, Posta Moldovei sau alt curier preferat):</li>
+                </ol>
+                ${techflipAddressBox}
+                <ol start="4" style="margin: 0; padding-left: 20px; color: #444;">
+                  <li style="margin-bottom: 8px;">După ce primim și verificăm dispozitivul, plata va fi procesată în 1-2 zile lucrătoare</li>
                 </ol>
               </div>
               
-              <p style="color: #666; font-size: 14px;">If you have any questions, please don't hesitate to reach out to our support team.</p>
+              <p style="color: #666; font-size: 14px;">Termenul de livrare este de <strong>1-2 zile lucrătoare</strong>. Dacă ai întrebări, echipa noastră de suport îți stă la dispoziție.</p>
               
-              <p style="margin-top: 30px;">Best regards,<br><strong>The TechFlip Team</strong></p>
+              <p style="margin-top: 30px;">Cu stimă,<br><strong>Echipa TechFlip</strong></p>
             </div>
           </div>
         `;
@@ -228,17 +235,17 @@ serve(async (req) => {
         html = `
           <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
             <div style="background: #1f2937; padding: 30px; text-align: center; border-radius: 12px 12px 0 0;">
-              <h1 style="color: white; margin: 0;">New Device Sale! 📱</h1>
+              <h1 style="color: white; margin: 0;">Vânzare nouă de dispozitiv 📱</h1>
             </div>
             <div style="padding: 30px; background: white; border: 1px solid #eee; border-top: none; border-radius: 0 0 12px 12px;">
-              <p style="font-size: 14px; color: #666;"><strong>Order ID:</strong> #${orderId.slice(0, 8).toUpperCase()}</p>
+              <p style="font-size: 14px; color: #666;"><strong>ID Comandă:</strong> #${orderId.slice(0, 8).toUpperCase()}</p>
               
               <div style="background: #f9f9f9; padding: 20px; border-radius: 8px; margin: 20px 0;">
-                <h3 style="margin: 0 0 15px 0; color: #333;">👤 Seller Information</h3>
+                <h3 style="margin: 0 0 15px 0; color: #333;">👤 Informații vânzător</h3>
                 <table style="width: 100%; border-collapse: collapse;">
                   <tbody>
                     <tr>
-                      <td style="padding: 8px 0; color: #666; width: 30%;">Name</td>
+                      <td style="padding: 8px 0; color: #666; width: 30%;">Nume</td>
                       <td style="padding: 8px 0; font-weight: 500;">${sellerName || 'N/A'}</td>
                     </tr>
                     <tr>
@@ -247,7 +254,7 @@ serve(async (req) => {
                     </tr>
                     ${sellerPhone ? `
                     <tr>
-                      <td style="padding: 8px 0; color: #666;">Phone</td>
+                      <td style="padding: 8px 0; color: #666;">Telefon</td>
                       <td style="padding: 8px 0; font-weight: 500;">${sellerPhone}</td>
                     </tr>
                     ` : ''}
@@ -255,13 +262,13 @@ serve(async (req) => {
                 </table>
               </div>
               
-              <h3 style="color: #333;">📱 Device Details</h3>
+              <h3 style="color: #333;">📱 Detalii dispozitiv</h3>
               ${deviceTable}
               
               ${shippingTable}
               
               <div style="margin-top: 25px;">
-                <a href="/admin" style="display: inline-block; background: #6366f1; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: 500;">View in Admin Dashboard</a>
+                <a href="/admin" style="display: inline-block; background: #6366f1; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: 500;">Vezi în panoul de administrare</a>
               </div>
             </div>
           </div>
@@ -269,87 +276,88 @@ serve(async (req) => {
         break;
 
       case "offer_accepted":
-        // In testing mode, send to your email; in production, send to actual seller
         to = TESTING_MODE ? [TESTING_EMAIL] : [sellerEmail];
-        subject = `🎉 Great News! Your ${deviceInfo.brand} ${deviceInfo.model} Offer Has Been Accepted`;
+        subject = `🎉 Oferta ta pentru ${deviceInfo.brand} ${deviceInfo.model} a fost acceptată`;
         html = `
           <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
             <div style="background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%); padding: 30px; text-align: center; border-radius: 12px 12px 0 0;">
-              <h1 style="color: white; margin: 0;">Offer Accepted! 🎉</h1>
+              <h1 style="color: white; margin: 0;">Ofertă acceptată! 🎉</h1>
             </div>
             <div style="padding: 30px; background: white; border: 1px solid #eee; border-top: none; border-radius: 0 0 12px 12px;">
-              ${TESTING_MODE ? '<div style="background: #fef3c7; border: 2px solid #f59e0b; padding: 12px; border-radius: 8px; margin-bottom: 20px;"><strong>⚠️ TESTING MODE:</strong> This email was sent to your Resend account email for testing. Seller: ' + sellerEmail + '</div>' : ''}
-              <p style="font-size: 16px;">Hi ${sellerName || 'there'},</p>
-              <p style="font-size: 16px; color: #444;">Great news! We've reviewed your device and accepted your offer. Here are the details:</p>
+              ${TESTING_MODE ? '<div style="background: #fef3c7; border: 2px solid #f59e0b; padding: 12px; border-radius: 8px; margin-bottom: 20px;"><strong>⚠️ MOD TESTARE:</strong> Acest email a fost trimis pentru testare. Vânzător real: ' + sellerEmail + '</div>' : ''}
+              <p style="font-size: 16px;">Bună ${sellerName || ''},</p>
+              <p style="font-size: 16px; color: #444;">Veste bună! Am verificat dispozitivul tău și am acceptat oferta. Iată detaliile:</p>
               
-              <p style="font-size: 14px; color: #666; margin-top: 20px;"><strong>Order ID:</strong> #${orderId.slice(0, 8).toUpperCase()}</p>
+              <p style="font-size: 14px; color: #666; margin-top: 20px;"><strong>ID Comandă:</strong> #${orderId.slice(0, 8).toUpperCase()}</p>
               
-              <h3 style="color: #333; margin-top: 25px;">Device Details</h3>
+              <h3 style="color: #333; margin-top: 25px;">Detalii dispozitiv</h3>
               ${deviceTable}
               
               <div style="background: #f0fdf4; padding: 20px; border-radius: 8px; margin: 20px 0; border: 2px solid #22c55e;">
-                <h3 style="margin: 0 0 10px 0; color: #166534;">✅ Next Steps</h3>
+                <h3 style="margin: 0 0 10px 0; color: #166534;">✅ Pașii următori</h3>
                 <ol style="margin: 0; padding-left: 20px; color: #444;">
-                  <li style="margin-bottom: 8px;">Pack your device securely in its original box if available</li>
-                  <li style="margin-bottom: 8px;">Include all accessories (charger, cables, etc.)</li>
-                  <li style="margin-bottom: 8px;">Ship the device using the provided shipping label (we'll send it shortly)</li>
-                  <li style="margin-bottom: 8px;">Once we receive and verify the device, your payment of <strong style="color: #22c55e;">${formatMDL(deviceInfo.quotedPrice)}</strong> will be processed</li>
+                  <li style="margin-bottom: 8px;">Împachetează dispozitivul în siguranță, de preferință în cutia originală</li>
+                  <li style="margin-bottom: 8px;">Include toate accesoriile (încărcător, cabluri, etc.)</li>
+                  <li style="margin-bottom: 8px;">Trimite coletul la adresa de mai jos prin curier (Nova Poshta, Posta Moldovei sau alt curier preferat):</li>
+                </ol>
+                ${techflipAddressBox}
+                <ol start="4" style="margin: 0; padding-left: 20px; color: #444;">
+                  <li style="margin-bottom: 8px;">După ce primim și verificăm dispozitivul, plata ta de <strong style="color: #22c55e;">${formatMDL(deviceInfo.quotedPrice)}</strong> va fi procesată în 1-2 zile lucrătoare</li>
                 </ol>
               </div>
               
-              <p style="color: #666; font-size: 14px;">If you have any questions, please don't hesitate to reach out to our support team.</p>
+              <p style="color: #666; font-size: 14px;">Termenul de livrare este de <strong>1-2 zile lucrătoare</strong>. Dacă ai întrebări, echipa noastră de suport îți stă la dispoziție.</p>
               
-              <p style="margin-top: 30px;">Best regards,<br><strong>The TechFlip Team</strong></p>
+              <p style="margin-top: 30px;">Cu stimă,<br><strong>Echipa TechFlip</strong></p>
             </div>
           </div>
         `;
         break;
 
       case "offer_rejected":
-        // In testing mode, send to your email; in production, send to actual seller
         to = TESTING_MODE ? [TESTING_EMAIL] : [sellerEmail];
-        subject = `Update on Your ${deviceInfo.brand} ${deviceInfo.model} Offer`;
+        subject = `Actualizare privind oferta ta pentru ${deviceInfo.brand} ${deviceInfo.model}`;
         html = `
           <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
             <div style="background: #1f2937; padding: 30px; text-align: center; border-radius: 12px 12px 0 0;">
-              <h1 style="color: white; margin: 0;">Offer Update</h1>
+              <h1 style="color: white; margin: 0;">Actualizare ofertă</h1>
             </div>
             <div style="padding: 30px; background: white; border: 1px solid #eee; border-top: none; border-radius: 0 0 12px 12px;">
-              ${TESTING_MODE ? '<div style="background: #fef3c7; border: 2px solid #f59e0b; padding: 12px; border-radius: 8px; margin-bottom: 20px;"><strong>⚠️ TESTING MODE:</strong> This email was sent to your Resend account email for testing. Seller: ' + sellerEmail + '</div>' : ''}
-              <p style="font-size: 16px;">Hi ${sellerName || 'there'},</p>
-              <p style="font-size: 16px; color: #444;">Thank you for your interest in selling your device. After careful review, we're unable to proceed with your offer at this time.</p>
+              ${TESTING_MODE ? '<div style="background: #fef3c7; border: 2px solid #f59e0b; padding: 12px; border-radius: 8px; margin-bottom: 20px;"><strong>⚠️ MOD TESTARE:</strong> Acest email a fost trimis pentru testare. Vânzător real: ' + sellerEmail + '</div>' : ''}
+              <p style="font-size: 16px;">Bună ${sellerName || ''},</p>
+              <p style="font-size: 16px; color: #444;">Îți mulțumim pentru interesul de a-ți vinde dispozitivul. După o analiză atentă, ne pare rău, dar nu putem continua cu oferta ta în acest moment.</p>
               
-              <p style="font-size: 14px; color: #666; margin-top: 20px;"><strong>Order ID:</strong> #${orderId.slice(0, 8).toUpperCase()}</p>
+              <p style="font-size: 14px; color: #666; margin-top: 20px;"><strong>ID Comandă:</strong> #${orderId.slice(0, 8).toUpperCase()}</p>
               
-              <h3 style="color: #333; margin-top: 25px;">Device Details</h3>
+              <h3 style="color: #333; margin-top: 25px;">Detalii dispozitiv</h3>
               ${deviceTable}
               
               ${rejectionReason ? `
               <div style="background: #fef2f2; padding: 20px; border-radius: 8px; margin: 20px 0; border: 1px solid #fecaca;">
-                <h3 style="margin: 0 0 10px 0; color: #991b1b;">Reason</h3>
+                <h3 style="margin: 0 0 10px 0; color: #991b1b;">Motiv</h3>
                 <p style="margin: 0; color: #444;">${rejectionReason}</p>
               </div>
               ` : ''}
               
               <div style="background: #eff6ff; padding: 20px; border-radius: 8px; margin: 20px 0;">
-                <h3 style="margin: 0 0 10px 0; color: #1e40af;">💡 What You Can Do</h3>
+                <h3 style="margin: 0 0 10px 0; color: #1e40af;">💡 Ce poți face în continuare</h3>
                 <ul style="margin: 0; padding-left: 20px; color: #444;">
-                  <li style="margin-bottom: 8px;">Submit a new offer with updated device details</li>
-                  <li style="margin-bottom: 8px;">Try a different device category</li>
-                  <li style="margin-bottom: 8px;">Contact our support team for more information</li>
+                  <li style="margin-bottom: 8px;">Trimite o nouă ofertă cu detalii actualizate ale dispozitivului</li>
+                  <li style="margin-bottom: 8px;">Încearcă o altă categorie de dispozitiv</li>
+                  <li style="margin-bottom: 8px;">Contactează echipa de suport pentru mai multe informații</li>
                 </ul>
               </div>
               
-              <p style="color: #666; font-size: 14px;">We appreciate your understanding and hope to work with you in the future!</p>
+              <p style="color: #666; font-size: 14px;">Îți mulțumim pentru înțelegere și sperăm să colaborăm în viitor!</p>
               
-              <p style="margin-top: 30px;">Best regards,<br><strong>The TechFlip Team</strong></p>
+              <p style="margin-top: 30px;">Cu stimă,<br><strong>Echipa TechFlip</strong></p>
             </div>
           </div>
         `;
         break;
 
       default:
-        throw new Error(`Unknown email type: ${type}`);
+        throw new Error(`Tip email necunoscut: ${type}`);
     }
 
     const emailResponse = await sendEmail(to, subject, html);

@@ -100,9 +100,32 @@ const PurchaseOrderManagement = () => {
     }
   };
 
-  const filteredOrders = statusFilter === 'all'
-    ? orders
-    : orders.filter(o => o.status === statusFilter);
+  const filteredOrders = useMemo(() => {
+    const baseList = statusFilter === 'all' ? orders : orders.filter((o) => o.status === statusFilter);
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return baseList;
+
+    return baseList.filter((o) => {
+      if (imeiMatchedOrderIds && imeiMatchedOrderIds.has(o.id)) return true;
+      const addr = (o.shipping_address as any) || {};
+      const haystack = [
+        o.id,
+        o.id.slice(0, 8),
+        o.customer_email,
+        o.customer_name,
+        o.tracking_number,
+        addr.phone,
+        addr.name,
+        addr.address,
+        addr.city,
+        ...o.items.map((it) => it.name),
+      ]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase();
+      return haystack.includes(q);
+    });
+  }, [orders, statusFilter, searchQuery, imeiMatchedOrderIds]);
 
   if (isLoading) {
     return (

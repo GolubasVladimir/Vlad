@@ -1,13 +1,14 @@
-import { useState } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import {
   Package, Clock, Truck, CheckCircle, XCircle, Eye,
-  Mail, MapPin, Send, Loader2, ShoppingCart, DollarSign, Phone
+  Mail, MapPin, Send, Loader2, ShoppingCart, DollarSign, Phone, Search, X
 } from 'lucide-react';
 import { formatPrice } from '@/lib/currency';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { supabase } from '@/integrations/supabase/client';
 import {
   Select,
   SelectContent,
@@ -41,12 +42,33 @@ const PurchaseOrderManagement = () => {
   const { orders, stats, isLoading, updateOrder, isUpdating } = useAdminPurchaseOrders();
   const [selectedOrder, setSelectedOrder] = useState<PurchaseOrderWithParsed | null>(null);
   const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [imeiMatchedOrderIds, setImeiMatchedOrderIds] = useState<Set<string> | null>(null);
   const [trackingNumber, setTrackingNumber] = useState('');
   const [notes, setNotes] = useState('');
   const [sendNotification, setSendNotification] = useState(true);
   const [imeiInputs, setImeiInputs] = useState<string[]>([]);
   const { data: orderUnits = [] } = useOrderUnits(selectedOrder?.id);
   const setOrderImei = useSetOrderImei();
+
+  // Cauta IMEI in order_units cand termenul are >=4 cifre
+  useEffect(() => {
+    const q = searchQuery.trim();
+    if (!q || !/^\d{4,}$/.test(q)) {
+      setImeiMatchedOrderIds(null);
+      return;
+    }
+    let cancelled = false;
+    (async () => {
+      const { data } = await supabase
+        .from('order_units')
+        .select('order_id, imei')
+        .ilike('imei', `%${q}%`);
+      if (cancelled) return;
+      setImeiMatchedOrderIds(new Set((data || []).map((u) => u.order_id)));
+    })();
+    return () => { cancelled = true; };
+  }, [searchQuery]);
 
   // Sync IMEI inputs when order opens / units load
   const refreshImeiInputs = () => {
@@ -78,9 +100,32 @@ const PurchaseOrderManagement = () => {
     }
   };
 
-  const filteredOrders = statusFilter === 'all'
-    ? orders
-    : orders.filter(o => o.status === statusFilter);
+  const filteredOrders = useMemo(() => {
+    const baseList = statusFilter === 'all' ? orders : orders.filter((o) => o.status === statusFilter);
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return baseList;
+
+    return baseList.filter((o) => {
+      if (imeiMatchedOrderIds && imeiMatchedOrderIds.has(o.id)) return true;
+      const addr = (o.shipping_address as any) || {};
+      const haystack = [
+        o.id,
+        o.id.slice(0, 8),
+        o.customer_email,
+        o.customer_name,
+        o.tracking_number,
+        addr.phone,
+        addr.name,
+        addr.address,
+        addr.city,
+        ...o.items.map((it) => it.name),
+      ]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase();
+      return haystack.includes(q);
+    });
+  }, [orders, statusFilter, searchQuery, imeiMatchedOrderIds]);
 
   if (isLoading) {
     return (
@@ -129,20 +174,41 @@ const PurchaseOrderManagement = () => {
         </div>
       )}
 
-      {/* Filter */}
-      <div className="flex items-center justify-between">
+      {/* Filter & Search */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <h2 className="text-lg font-semibold text-foreground">Purchase Orders</h2>
-        <Select value={statusFilter} onValueChange={setStatusFilter}>
-          <SelectTrigger className="w-40">
-            <SelectValue placeholder="Filter status" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Status</SelectItem>
-            {Object.entries(statusConfig).map(([status, config]) => (
-              <SelectItem key={status} value={status}>{config.label}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <div className="flex flex-col sm:flex-row gap-2 sm:items-center w-full sm:w-auto">
+          <div className="relative flex-1 sm:w-80">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <Input
+              placeholder="Caută IMEI, ID, email, telefon, produs..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-9 pr-9"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                className="absolute right-2 top-1/2 -translate-y-1/2 p-1 hover:bg-muted rounded"
+                aria-label="Șterge căutarea"
+              >
+                <X className="w-3.5 h-3.5 text-muted-foreground" />
+              </button>
+            )}
+          </div>
+          <Select value={statusFilter} onValueChange={setStatusFilter}>
+            <SelectTrigger className="w-full sm:w-40">
+              <SelectValue placeholder="Filter status" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Status</SelectItem>
+              {Object.entries(statusConfig).map(([status, config]) => (
+                <SelectItem key={status} value={status}>{config.label}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
       {/* Orders Table */}

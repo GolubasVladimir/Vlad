@@ -63,6 +63,27 @@ export const useCreateReturn = () => {
         .select()
         .single();
       if (error) throw error;
+
+      // Trimite notificare admin (best-effort, nu blocheaza)
+      try {
+        await supabase.functions.invoke('send-return-notification', {
+          body: {
+            returnId: data.id,
+            orderId: data.order_id,
+            customerEmail: user.email,
+            customerName: user.user_metadata?.full_name,
+            productName: data.product_name,
+            imei: data.imei,
+            productColor: data.product_color,
+            productStorage: data.product_storage,
+            reason: data.reason,
+            description: data.description,
+          },
+        });
+      } catch (e) {
+        console.warn('Failed to send return notification email:', e);
+      }
+
       return data;
     },
     onSuccess: () => {

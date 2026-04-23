@@ -573,31 +573,6 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
                       </div>
                     )}
 
-                    {/* Phone Number Field - Required */}
-                    {user && (
-                      <div className="bg-muted/30 rounded-xl p-4 border border-border/50 space-y-2">
-                        <Label htmlFor="phone" className="flex items-center gap-2 text-foreground font-medium">
-                          <Phone className="w-4 h-4" />
-                          Număr de Telefon <span className="text-destructive">*</span>
-                        </Label>
-                        <Input
-                          id="phone"
-                          type="tel"
-                          inputMode="numeric"
-                          placeholder="Introduceți 9 cifre"
-                          value={phoneNumber}
-                          onChange={handlePhoneChange}
-                          maxLength={9}
-                          className={phoneError ? 'border-destructive' : ''}
-                        />
-                        {phoneError && (
-                          <p className="text-sm text-destructive">{phoneError}</p>
-                        )}
-                        <p className="text-xs text-muted-foreground">
-                          {phoneNumber.length}/9 cifre • Îl vom folosi pentru a te contacta
-                        </p>
-                      </div>
-                    )}
 
                     <div className="flex flex-col sm:flex-row gap-4 justify-center">
                       <Button

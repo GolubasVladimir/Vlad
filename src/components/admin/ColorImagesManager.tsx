@@ -189,6 +189,47 @@ const ColorImagesManager = ({ product }: ColorImagesManagerProps) => {
         {activeImages.length > 1 && ' Trage pozele pentru a le reordona — prima poză este cea principală.'}
       </div>
 
+      {/* Import automat de pe link produs */}
+      <div className="rounded-lg border border-dashed border-border bg-muted/30 p-3 space-y-2">
+        <div className="flex items-center gap-2 text-xs font-medium text-foreground">
+          <Link2 className="w-3.5 h-3.5 text-primary" />
+          Import automat poze de pe link produs (eMAG, Altex, Darwin, Amazon...)
+        </div>
+        <div className="flex gap-2">
+          <Input
+            type="url"
+            placeholder="https://www.emag.ro/..."
+            value={importUrl}
+            onChange={(e) => setImportUrl(e.target.value)}
+            disabled={importing || !activeColor}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                handleImportFromUrl();
+              }
+            }}
+            className="h-9 text-sm"
+          />
+          <Button
+            type="button"
+            size="sm"
+            onClick={handleImportFromUrl}
+            disabled={importing || !activeColor || !importUrl.trim()}
+            className="gap-1.5 shrink-0"
+          >
+            {importing ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            ) : (
+              <Download className="w-3.5 h-3.5" />
+            )}
+            Importă
+          </Button>
+        </div>
+        <p className="text-[11px] text-muted-foreground">
+          Lipiți linkul către pagina produsului în culoarea „{colorLabel(activeColor)}". Pozele vor fi descărcate, salvate și adăugate automat.
+        </p>
+      </div>
+
       <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
         {activeImages.map((img, idx) => (
           <div

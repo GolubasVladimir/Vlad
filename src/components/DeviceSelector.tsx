@@ -1,7 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronLeft, Check, Sparkles, LogIn } from 'lucide-react';
+import { ChevronLeft, Check, Sparkles, LogIn, CreditCard, Building, Mail } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { useAuth } from '@/contexts/AuthContext';
 import { useOrders } from '@/hooks/useOrders';
 import { useProfile } from '@/hooks/useProfile';
@@ -57,12 +59,23 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
   const [selection, setSelection] = useState<Selection>({});
   const [devicePhotos, setDevicePhotos] = useState<string[]>([]);
   const [photoError, setPhotoError] = useState('');
+  const [paypalEmail, setPaypalEmail] = useState('');
+  const [iban, setIban] = useState('');
+  const [payoutError, setPayoutError] = useState('');
   const { user } = useAuth();
   const { createOrder, isCreating } = useOrders();
-  const { profile } = useProfile();
+  const { profile, payout, upsertPayout } = useProfile();
   const navigate = useNavigate();
   const sectionRef = useRef<HTMLElement | null>(null);
   const isFirstRender = useRef(true);
+
+  // Pre-fill payout fields from saved payout_info when available
+  useEffect(() => {
+    if (payout) {
+      if (payout.paypal_email) setPaypalEmail(payout.paypal_email);
+      if (payout.bank_account_last4) setIban(payout.bank_account_last4);
+    }
+  }, [payout]);
 
   // When the user advances to a new step, keep the selector in view so they
   // don't get scrolled past it onto the testimonials section below.
@@ -186,7 +199,28 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
     }
     setPhotoError('');
 
+    // Validate at least one payout method
+    const cleanPaypal = paypalEmail.trim();
+    const cleanIban = iban.trim();
+    if (!cleanPaypal && !cleanIban) {
+      setPayoutError('Completează adresa PayPal sau IBAN-ul pentru a primi plata');
+      return;
+    }
+    setPayoutError('');
+
     try {
+      // Auto-save payout info so it's pre-filled next time
+      try {
+        await upsertPayout({
+          payment_method: cleanPaypal ? 'paypal' : 'bank',
+          paypal_email: cleanPaypal || null,
+          bank_name: payout?.bank_name ?? null,
+          bank_account_last4: cleanIban || null,
+        });
+      } catch (payoutErr) {
+        console.error('Failed to save payout info:', payoutErr);
+      }
+
       await createOrder({
         category: selection.category.name,
         brand: selection.brand.name,
@@ -573,6 +607,61 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
                       </div>
                     )}
 
+                    {/* Payout method - at least one required */}
+                    {user && (
+                      <div className={`bg-muted/30 rounded-xl p-4 border space-y-4 ${payoutError ? 'border-destructive' : 'border-border/50'}`}>
+                        <div>
+                          <h4 className="font-semibold text-foreground mb-1">Cum vrei să primești plata?</h4>
+                          <p className="text-xs text-muted-foreground">
+                            <span className="text-destructive">*</span> Completează cel puțin una dintre opțiuni. O vom salva pentru data viitoare.
+                          </p>
+                        </div>
+
+                        <div className="space-y-2">
+                          <Label htmlFor="paypalEmail" className="flex items-center gap-2 text-sm">
+                            <CreditCard className="w-4 h-4 text-primary" />
+                            Email PayPal
+                          </Label>
+                          <div className="relative">
+                            <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                            <Input
+                              id="paypalEmail"
+                              type="email"
+                              placeholder="adresa@paypal.com"
+                              value={paypalEmail}
+                              onChange={(e) => {
+                                setPaypalEmail(e.target.value);
+                                if (e.target.value.trim() || iban.trim()) setPayoutError('');
+                              }}
+                              className="pl-9"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="space-y-2">
+                          <Label htmlFor="iban" className="flex items-center gap-2 text-sm">
+                            <Building className="w-4 h-4 text-primary" />
+                            IBAN (transfer bancar)
+                          </Label>
+                          <Input
+                            id="iban"
+                            type="text"
+                            placeholder="MD24AG000225100013104168"
+                            maxLength={34}
+                            value={iban}
+                            onChange={(e) => {
+                              const v = e.target.value.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+                              setIban(v);
+                              if (v.trim() || paypalEmail.trim()) setPayoutError('');
+                            }}
+                          />
+                        </div>
+
+                        {payoutError && (
+                          <p className="text-sm text-destructive">{payoutError}</p>
+                        )}
+                      </div>
+                    )}
 
                     <div className="flex flex-col sm:flex-row gap-4 justify-center">
                       <Button

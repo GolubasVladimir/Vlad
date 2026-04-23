@@ -58,12 +58,21 @@ const Settings = () => {
   };
 
   const handleSavePayout = async () => {
+    const hasPaypal = paypalEmail.trim().length > 0;
+    const hasBank = bankAccountLast4.trim().length > 0;
+
+    if (!hasPaypal && !hasBank) {
+      toast.error('Completează cel puțin un IBAN sau o adresă PayPal');
+      return;
+    }
+
     try {
       await upsertPayout({
-        payment_method: paymentMethod,
-        paypal_email: paymentMethod === 'paypal' ? paypalEmail : null,
-        bank_name: paymentMethod === 'bank' ? bankName : null,
-        bank_account_last4: paymentMethod === 'bank' ? bankAccountLast4 : null,
+        // Legacy field — keep set to a valid enum; preferred method is whichever has data
+        payment_method: hasPaypal ? 'paypal' : 'bank',
+        paypal_email: hasPaypal ? paypalEmail.trim() : null,
+        bank_name: hasBank ? (bankName.trim() || null) : null,
+        bank_account_last4: hasBank ? bankAccountLast4.trim() : null,
       });
       toast.success('Preferințe de plată salvate!');
     } catch (error: any) {

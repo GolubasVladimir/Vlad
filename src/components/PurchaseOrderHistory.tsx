@@ -1,10 +1,12 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { Package, Clock, CheckCircle, Truck, CreditCard, XCircle, ShoppingBag, RotateCcw } from 'lucide-react';
+import { Package, Clock, CheckCircle, Truck, CreditCard, XCircle, ShoppingBag, RotateCcw, Wallet } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
 import { usePurchaseOrders, parseOrderItems, type PurchaseOrder } from '@/hooks/usePurchaseOrders';
 import { formatPrice } from '@/lib/currency';
+import { supabase } from '@/integrations/supabase/client';
 import PurchaseOrderDetailsDialog from './PurchaseOrderDetailsDialog';
 import ReturnRequestDialog from './ReturnRequestDialog';
 import { isOrderReturnable, daysUntilReturnExpires } from '@/hooks/useReturns';
@@ -17,7 +19,7 @@ const statusConfig: Record<string, { icon: typeof Clock; color: string; bg: stri
   paid: { icon: CreditCard, color: 'text-primary', bg: 'bg-primary/10', label: 'Plătit' },
   cancelled: { icon: XCircle, color: 'text-destructive', bg: 'bg-destructive/10', label: 'Anulat' },
   return_pending: { icon: RotateCcw, color: 'text-amber-600', bg: 'bg-amber-100 dark:bg-amber-900/30', label: 'Retur în așteptare' },
-  returned: { icon: RotateCcw, color: 'text-emerald-600', bg: 'bg-emerald-100 dark:bg-emerald-900/30', label: 'Returnat' },
+  returned: { icon: Wallet, color: 'text-emerald-600', bg: 'bg-emerald-100 dark:bg-emerald-900/30', label: 'Rambursat' },
 };
 
 const PurchaseOrderHistory = () => {
@@ -25,6 +27,23 @@ const PurchaseOrderHistory = () => {
   const navigate = useNavigate();
   const [selectedOrder, setSelectedOrder] = useState<PurchaseOrder | null>(null);
   const [returnOrder, setReturnOrder] = useState<PurchaseOrder | null>(null);
+
+  const orderIds = useMemo(() => (orders ?? []).map((o) => o.id), [orders]);
+
+  const { data: activeReturnOrderIds } = useQuery({
+    queryKey: ['active-returns-by-order', orderIds],
+    queryFn: async () => {
+      if (orderIds.length === 0) return new Set<string>();
+      const { data, error } = await supabase
+        .from('returns')
+        .select('order_id, status')
+        .in('order_id', orderIds)
+        .neq('status', 'rejected');
+      if (error) throw error;
+      return new Set((data ?? []).map((r) => r.order_id));
+    },
+    enabled: orderIds.length > 0,
+  });
 
   if (isLoading) {
     return (
@@ -123,19 +142,28 @@ const PurchaseOrderHistory = () => {
 
               {/* Return button */}
               {isOrderReturnable(order.status, order.updated_at) && (
-                <div className="mb-3 pl-0 lg:pl-16 flex items-center gap-3">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setReturnOrder(order)}
-                    className="gap-1.5"
-                  >
-                    <RotateCcw className="w-3.5 h-3.5" />
-                    Solicită returnare
-                  </Button>
-                  <span className="text-xs text-muted-foreground">
-                    Mai ai {daysUntilReturnExpires(order.updated_at)} zile
-                  </span>
+                <div className="mb-3 pl-0 lg:pl-16 flex items-center gap-3 flex-wrap">
+                  {activeReturnOrderIds?.has(order.id) ? (
+                    <span className="text-xs text-muted-foreground inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-muted border border-border/50">
+                      <RotateCcw className="w-3.5 h-3.5" />
+                      Cerere de retur deja deschisă
+                    </span>
+                  ) : (
+                    <>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setReturnOrder(order)}
+                        className="gap-1.5"
+                      >
+                        <RotateCcw className="w-3.5 h-3.5" />
+                        Solicită returnare
+                      </Button>
+                      <span className="text-xs text-muted-foreground">
+                        Mai ai {daysUntilReturnExpires(order.updated_at)} zile
+                      </span>
+                    </>
+                  )}
                 </div>
               )}
 

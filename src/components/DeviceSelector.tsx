@@ -166,27 +166,7 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
     setStep('category');
     setSelection({});
     setDevicePhotos([]);
-    setPhoneNumber('');
-    setPhoneError('');
     setPhotoError('');
-  };
-
-  const validatePhoneNumber = (phone: string): boolean => {
-    const cleaned = phone.replace(/\D/g, '');
-    if (cleaned.length !== 9) {
-      setPhoneError('Numărul de telefon trebuie să aibă exact 9 cifre');
-      return false;
-    }
-    setPhoneError('');
-    return true;
-  };
-
-  const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value.replace(/\D/g, ''); // Only allow digits
-    if (value.length <= 9) {
-      setPhoneNumber(value);
-      if (phoneError) setPhoneError('');
-    }
   };
 
   const handleAcceptOffer = async () => {
@@ -206,15 +186,6 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
     }
     setPhotoError('');
 
-    if (!phoneNumber.trim()) {
-      setPhoneError('Numărul de telefon este obligatoriu');
-      return;
-    }
-
-    if (!validatePhoneNumber(phoneNumber)) {
-      return;
-    }
-
     try {
       await createOrder({
         category: selection.category.name,
@@ -224,7 +195,7 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
         condition: selection.condition.label,
         quoted_price: calculatedPrice,
         images: devicePhotos,
-        sellerPhone: phoneNumber.trim(),
+        sellerPhone: profile?.phone ?? '',
         color: selection.color?.name ?? null,
       });
       toast.success('Ofertă trimisă! Verifică panoul de control pentru pașii următori.');

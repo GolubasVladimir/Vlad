@@ -13,7 +13,7 @@ const corsHeaders = {
 const FIRECRAWL_V2 = 'https://api.firecrawl.dev/v2';
 const BUCKET = 'product-images';
 const MAX_IMAGES = 8;
-const MIN_BYTES = 8 * 1024; // skip tiny icons (<8KB)
+const MIN_BYTES = 3 * 1024; // skip tiny icons (<3KB)
 
 function extractImageUrls(html: string, baseUrl: string): string[] {
   const urls = new Set<string>();
@@ -110,31 +110,53 @@ async function scrapeWithFirecrawl(url: string, apiKey: string): Promise<string>
 
 async function downloadAndUpload(
   imgUrl: string,
+  refererUrl: string,
   supabase: ReturnType<typeof createClient>,
   pathPrefix: string,
   index: number,
 ): Promise<string | null> {
   try {
+    const refOrigin = new URL(refererUrl).origin;
     const r = await fetch(imgUrl, {
       headers: {
         'User-Agent':
           'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36',
         'Accept': 'image/avif,image/webp,image/png,image/jpeg,*/*',
+        'Accept-Language': 'ro-RO,ro;q=0.9,en;q=0.8',
+        'Referer': refererUrl,
+        'Origin': refOrigin,
       },
+      redirect: 'follow',
     });
-    if (!r.ok) return null;
+    if (!r.ok) {
+      console.log(`[skip ${r.status}] ${imgUrl}`);
+      return null;
+    }
     const ct = r.headers.get('content-type') || '';
-    if (!ct.startsWith('image/')) return null;
     const buf = new Uint8Array(await r.arrayBuffer());
-    if (buf.byteLength < MIN_BYTES) return null;
+    // Some CDNs return application/octet-stream — fall back to extension/magic check.
+    const isImage = ct.startsWith('image/')
+      || /\.(jpe?g|png|webp|avif)(\?|$)/i.test(imgUrl)
+      || (buf[0] === 0xff && buf[1] === 0xd8) // JPEG
+      || (buf[0] === 0x89 && buf[1] === 0x50) // PNG
+      || (buf[0] === 0x52 && buf[1] === 0x49); // RIFF/WEBP
+    if (!isImage) {
+      console.log(`[skip non-image ct=${ct}] ${imgUrl}`);
+      return null;
+    }
+    if (buf.byteLength < MIN_BYTES) {
+      console.log(`[skip small ${buf.byteLength}B] ${imgUrl}`);
+      return null;
+    }
 
-    const ext = ct.includes('webp') ? 'webp'
-      : ct.includes('png') ? 'png'
-      : ct.includes('avif') ? 'avif'
+    const ext = ct.includes('webp') || /\.webp/i.test(imgUrl) ? 'webp'
+      : ct.includes('png') || /\.png/i.test(imgUrl) ? 'png'
+      : ct.includes('avif') || /\.avif/i.test(imgUrl) ? 'avif'
       : 'jpg';
+    const contentType = ct.startsWith('image/') ? ct : `image/${ext === 'jpg' ? 'jpeg' : ext}`;
     const filename = `${pathPrefix}/${Date.now()}-${index}.${ext}`;
     const { error } = await supabase.storage.from(BUCKET).upload(filename, buf, {
-      contentType: ct,
+      contentType,
       cacheControl: '3600',
       upsert: false,
     });
@@ -143,6 +165,7 @@ async function downloadAndUpload(
       return null;
     }
     const { data } = supabase.storage.from(BUCKET).getPublicUrl(filename);
+    console.log(`[ok ${buf.byteLength}B] ${imgUrl}`);
     return data.publicUrl;
   } catch (e) {
     console.error('download/upload failed', imgUrl, e);
@@ -234,7 +257,7 @@ Deno.serve(async (req) => {
     let i = 0;
     for (const c of picks) {
       if (uploaded.length >= MAX_IMAGES) break;
-      const publicUrl = await downloadAndUpload(c, admin, pathPrefix, i++);
+      const publicUrl = await downloadAndUpload(c, url, admin, pathPrefix, i++);
       if (publicUrl) uploaded.push(publicUrl);
     }
 

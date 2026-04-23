@@ -462,6 +462,7 @@ export type Database = {
           model: string
           notes: string | null
           quoted_price: number
+          shipping_address: Json | null
           status: Database["public"]["Enums"]["order_status"]
           storage: string | null
           tracking_number: string | null
@@ -479,6 +480,7 @@ export type Database = {
           model: string
           notes?: string | null
           quoted_price: number
+          shipping_address?: Json | null
           status?: Database["public"]["Enums"]["order_status"]
           storage?: string | null
           tracking_number?: string | null
@@ -496,6 +498,7 @@ export type Database = {
           model?: string
           notes?: string | null
           quoted_price?: number
+          shipping_address?: Json | null
           status?: Database["public"]["Enums"]["order_status"]
           storage?: string | null
           tracking_number?: string | null

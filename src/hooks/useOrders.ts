@@ -74,6 +74,7 @@ export const useOrders = () => {
           images: order.images || [],
           user_id: user.id,
           color: order.color,
+          shipping_address: order.shippingInfo ?? null,
         } as any)
         .select()
         .single();

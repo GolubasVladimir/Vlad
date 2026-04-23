@@ -312,15 +312,12 @@ export function getStorageOptionsForModel(
   return storageOptions.filter((s) => set.has(s.id));
 }
 
-/** Color options filtered to the ones valid for `model` (always includes "Altă culoare"). */
+/** Color options — returns the full color palette so users can choose freely. */
 export function getColorOptionsForModel(
-  model: Pick<DeviceModel, 'id' | 'name'> | undefined | null,
-  categoryId?: string,
+  _model?: Pick<DeviceModel, 'id' | 'name'> | null,
+  _categoryId?: string,
 ): ColorOption[] {
-  const spec = getModelSpec(model, categoryId);
-  const set = new Set<string>(spec.colors);
-  set.add('other'); // always allow "Altă culoare" as escape hatch
-  return colorOptions.filter((c) => set.has(c.id));
+  return colorOptions;
 }
 
 /** Whether the given category supports storage selection at all. */

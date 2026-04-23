@@ -44,34 +44,31 @@ serve(async (req) => {
       apiVersion: "2025-08-27.basil",
     });
 
+    const supabaseAdmin = createClient(
+      Deno.env.get("SUPABASE_URL") ?? "",
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+    );
+
     // Retrieve session from Stripe - this validates the session exists
     const session = await stripe.checkout.sessions.retrieve(sessionId, {
       expand: ["payment_intent", "customer", "customer_details", "collected_information"],
     });
 
-    // Additional validation: session must be completed
-    if (session.status !== 'complete') {
-      return new Response(
-        JSON.stringify({ 
-          success: false, 
-          status: session.status,
-          message: "Session not completed" 
-        }),
-        {
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-          status: 200,
-        }
-      );
-    }
+    // If session not complete or payment not paid → delete pending order so it never shows up
+    const notPaid = session.status !== 'complete' || session.payment_status !== 'paid';
+    if (notPaid) {
+      console.log(`Session ${sessionId} not paid (status=${session.status}, payment_status=${session.payment_status}). Removing pending order.`);
+      await supabaseAdmin
+        .from("purchase_orders")
+        .delete()
+        .eq("stripe_session_id", sessionId)
+        .eq("status", "pending");
 
-    console.log("Session status:", session.payment_status);
-
-    if (session.payment_status !== "paid") {
       return new Response(
-        JSON.stringify({ 
-          success: false, 
+        JSON.stringify({
+          success: false,
           status: session.payment_status,
-          message: "Payment not completed" 
+          message: "Payment not completed",
         }),
         {
           headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -80,10 +77,7 @@ serve(async (req) => {
       );
     }
 
-    const supabaseAdmin = createClient(
-      Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
-    );
+    console.log("Session status: paid");
 
     // Verify that an order exists with this session ID (prevents arbitrary session lookups)
     const { data: existingOrder, error: lookupError } = await supabaseAdmin

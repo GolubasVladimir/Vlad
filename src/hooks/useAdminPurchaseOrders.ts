@@ -37,6 +37,7 @@ export const useAdminPurchaseOrders = () => {
       const { data, error } = await supabase
         .from('purchase_orders')
         .select('*')
+        .neq('status', 'pending')
         .order('created_at', { ascending: false });
       if (error) throw error;
       return data.map(order => ({
@@ -108,12 +109,13 @@ export const useAdminPurchaseOrders = () => {
     queryFn: async () => {
       const { data: orders, error } = await supabase
         .from('purchase_orders')
-        .select('status, total_amount');
+        .select('status, total_amount')
+        .neq('status', 'pending');
       if (error) throw error;
 
       const stats = {
         total: orders.length,
-        pending: orders.filter(o => o.status === 'pending').length,
+        pending: 0,
         processing: orders.filter(o => o.status === 'processing').length,
         shipped: orders.filter(o => o.status === 'shipped').length,
         delivered: orders.filter(o => o.status === 'delivered').length,

@@ -59,12 +59,23 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
   const [selection, setSelection] = useState<Selection>({});
   const [devicePhotos, setDevicePhotos] = useState<string[]>([]);
   const [photoError, setPhotoError] = useState('');
+  const [paypalEmail, setPaypalEmail] = useState('');
+  const [iban, setIban] = useState('');
+  const [payoutError, setPayoutError] = useState('');
   const { user } = useAuth();
   const { createOrder, isCreating } = useOrders();
-  const { profile } = useProfile();
+  const { profile, payout, upsertPayout } = useProfile();
   const navigate = useNavigate();
   const sectionRef = useRef<HTMLElement | null>(null);
   const isFirstRender = useRef(true);
+
+  // Pre-fill payout fields from saved payout_info when available
+  useEffect(() => {
+    if (payout) {
+      if (payout.paypal_email) setPaypalEmail(payout.paypal_email);
+      if (payout.bank_account_last4) setIban(payout.bank_account_last4);
+    }
+  }, [payout]);
 
   // When the user advances to a new step, keep the selector in view so they
   // don't get scrolled past it onto the testimonials section below.

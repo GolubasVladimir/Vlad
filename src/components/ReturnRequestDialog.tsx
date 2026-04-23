@@ -53,8 +53,9 @@ const ReturnRequestDialog = ({ order, open, onOpenChange }: Props) => {
       if (!order) return [];
       const { data, error } = await supabase
         .from('order_units')
-        .select('id, product_unit_id, product_units(id, imei, product_id)')
-        .eq('order_id', order.id);
+        .select('id, imei, product_unit_id, product_units(id, imei, product_id)')
+        .eq('order_id', order.id)
+        .order('created_at', { ascending: true });
       if (error) throw error;
       return data;
     },
@@ -64,9 +65,16 @@ const ReturnRequestDialog = ({ order, open, onOpenChange }: Props) => {
   if (!order) return null;
 
   const selectedItem: PurchaseOrderItem | undefined = items[parseInt(selectedItemIdx, 10)];
-  const matchedUnit = orderUnits?.find(
+  const idx = parseInt(selectedItemIdx, 10);
+
+  // Try linked product_unit first; fallback to positional manual IMEI from order_units
+  const linkedUnit = orderUnits?.find(
     (u) => u.product_units?.product_id === selectedItem?.product_id
   );
+  const positionalUnit = orderUnits?.[idx];
+  const matchedUnit = linkedUnit ?? positionalUnit;
+  const displayImei =
+    linkedUnit?.product_units?.imei ?? positionalUnit?.imei ?? null;
   const daysLeft = daysUntilReturnExpires(order.updated_at);
 
   const handleSubmit = async () => {

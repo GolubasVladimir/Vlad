@@ -195,6 +195,24 @@ const ReturnsManagement = () => {
                     <div className="italic text-muted-foreground">"{selected.description}"</div>
                   </div>
                 )}
+                {Array.isArray((selected as any).images) && (selected as any).images.length > 0 && (
+                  <div className="col-span-2">
+                    <div className="text-xs text-muted-foreground mb-1">Poze atașate ({(selected as any).images.length})</div>
+                    <div className="flex flex-wrap gap-2">
+                      {((selected as any).images as string[]).map((url, i) => (
+                        <a
+                          key={i}
+                          href={url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="block w-20 h-20 rounded-md overflow-hidden border border-border bg-muted hover:opacity-80 transition-opacity"
+                        >
+                          <img src={url} alt={`Poza ${i + 1}`} className="w-full h-full object-cover" />
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
 
               <div className="space-y-2">

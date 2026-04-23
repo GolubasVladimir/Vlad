@@ -1,6 +1,7 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Calendar, Hash, Truck, FileText } from 'lucide-react';
 import { formatPrice } from '@/lib/currency';
+import AdminPhotoGallery from '@/components/admin/AdminPhotoGallery';
 import type { Tables } from '@/integrations/supabase/types';
 
 type SellOrder = Tables<'sell_orders'>;
@@ -88,19 +89,7 @@ const SellOrderDetailsDialog = ({ order, open, onOpenChange, statusLabel }: Prop
           {order.images && order.images.length > 0 && (
             <div>
               <h3 className="font-semibold text-foreground mb-3">Poze dispozitiv</h3>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                {order.images.map((img, i) => (
-                  <a
-                    key={i}
-                    href={img}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block aspect-square rounded-lg overflow-hidden border border-border/50 bg-muted/30 hover:opacity-90 transition-opacity"
-                  >
-                    <img src={img} alt={`Poză ${i + 1}`} className="w-full h-full object-cover" />
-                  </a>
-                ))}
-              </div>
+              <AdminPhotoGallery imagePaths={order.images} />
             </div>
           )}
 

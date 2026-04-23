@@ -69,6 +69,22 @@ const ReturnRequestDialog = ({ order, open, onOpenChange }: Props) => {
     enabled: !!order && open,
   });
 
+  // Retururi existente pentru această comandă (orice status diferit de "rejected" blochează re-trimiterea)
+  const { data: existingReturns } = useQuery({
+    queryKey: ['order-existing-returns', order?.id],
+    queryFn: async () => {
+      if (!order) return [];
+      const { data, error } = await supabase
+        .from('returns')
+        .select('id, status, product_name, product_color, product_storage, imei, product_unit_id')
+        .eq('order_id', order.id)
+        .neq('status', 'rejected');
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!order && open,
+  });
+
   if (!order) return null;
 
   const selectedItem: PurchaseOrderItem | undefined = items[parseInt(selectedItemIdx, 10)];

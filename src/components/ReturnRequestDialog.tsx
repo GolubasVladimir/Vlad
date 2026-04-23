@@ -194,6 +194,10 @@ const ReturnRequestDialog = ({ order, open, onOpenChange }: Props) => {
       toast.error('Selectează produsul');
       return;
     }
+    if (selectedHasActiveReturn) {
+      toast.error('Există deja o cerere de retur activă pentru acest produs');
+      return;
+    }
 
     try {
       setUploading(true);

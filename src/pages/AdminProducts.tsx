@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Package, ArrowLeft, Trash2, Eye, EyeOff, Images, Smartphone } from 'lucide-react';
+import { Package, ArrowLeft, Trash2, Eye, EyeOff, Images, Smartphone, Tag } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -24,6 +24,7 @@ import ProductForm from '@/components/admin/ProductForm';
 import { EditableCell, EditableImageCell } from '@/components/admin/EditableCell';
 import MultiImageUpload from '@/components/admin/MultiImageUpload';
 import ProductUnitsManager from '@/components/admin/ProductUnitsManager';
+import ProductVariantsManager from '@/components/admin/ProductVariantsManager';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAdmin } from '@/hooks/useAdmin';
 import { useAllProducts, useUpdateProduct, useDeleteProduct, type Product } from '@/hooks/useProducts';
@@ -45,6 +46,7 @@ const AdminProducts = () => {
   
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [unitsProduct, setUnitsProduct] = useState<Product | null>(null);
+  const [variantsProduct, setVariantsProduct] = useState<Product | null>(null);
   const { data: unitCounts } = useAvailableUnitsCount();
 
   useEffect(() => {
@@ -124,6 +126,7 @@ const AdminProducts = () => {
                       <TableHead>Preț</TableHead>
                       <TableHead className="min-w-[200px]">Descriere</TableHead>
                       <TableHead>Status</TableHead>
+                      <TableHead className="text-center">Variante</TableHead>
                       <TableHead className="text-center">IMEI / Stoc</TableHead>
                       <TableHead className="text-right">Acțiuni</TableHead>
                     </TableRow>
@@ -178,6 +181,17 @@ const AdminProducts = () => {
                           <Badge variant={product.is_active ? 'default' : 'outline'}>
                             {product.is_active ? 'Activ' : 'Inactiv'}
                           </Badge>
+                        </TableCell>
+                        <TableCell className="text-center">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setVariantsProduct(product)}
+                            className="gap-1.5"
+                          >
+                            <Tag className="w-3.5 h-3.5" />
+                            <span className="text-xs">Editează</span>
+                          </Button>
                         </TableCell>
                         <TableCell className="text-center">
                           <Button
@@ -263,6 +277,12 @@ const AdminProducts = () => {
           {unitsProduct && <ProductUnitsManager product={unitsProduct} />}
         </DialogContent>
       </Dialog>
+
+      <ProductVariantsManager
+        product={variantsProduct}
+        open={!!variantsProduct}
+        onOpenChange={(o) => !o && setVariantsProduct(null)}
+      />
 
       <Footer />
     </div>

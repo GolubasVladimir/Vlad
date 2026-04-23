@@ -21,6 +21,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import ProductForm from '@/components/admin/ProductForm';
@@ -381,15 +382,29 @@ const AdminProducts = () => {
 
       {/* Multi-Image Dialog */}
       <Dialog open={!!selectedProduct} onOpenChange={() => setSelectedProduct(null)}>
-        <DialogContent className="max-w-2xl">
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Gestionare Imagini - {selectedProduct?.name}</DialogTitle>
           </DialogHeader>
           {selectedProduct && (
-            <MultiImageUpload
-              product={selectedProduct}
-              onClose={() => setSelectedProduct(null)}
-            />
+            <Tabs defaultValue="general" className="w-full">
+              <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="general">Imagini generale</TabsTrigger>
+                <TabsTrigger value="by-color">
+                  <Palette className="w-3.5 h-3.5 mr-1.5" />
+                  Foto per culoare
+                </TabsTrigger>
+              </TabsList>
+              <TabsContent value="general" className="mt-4">
+                <MultiImageUpload
+                  product={selectedProduct}
+                  onClose={() => setSelectedProduct(null)}
+                />
+              </TabsContent>
+              <TabsContent value="by-color" className="mt-4">
+                <ColorImagesManager product={selectedProduct} />
+              </TabsContent>
+            </Tabs>
           )}
         </DialogContent>
       </Dialog>

@@ -1,5 +1,5 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { Package, Calendar, Hash, Truck, Mail, User } from 'lucide-react';
+import { Package, Calendar, Hash, Truck, Mail, User, MapPin, Phone } from 'lucide-react';
 import { formatPrice } from '@/lib/currency';
 import { parseOrderItems, type PurchaseOrder } from '@/hooks/usePurchaseOrders';
 import { useOrderUnits } from '@/hooks/useOrderUnits';

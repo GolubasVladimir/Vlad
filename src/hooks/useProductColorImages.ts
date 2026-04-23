@@ -51,10 +51,30 @@ export const useUpsertProductColorImages = () => {
         .select()
         .single();
       if (error) throw error;
+
+      // Sync product thumbnail (image_url) with the first image of the first color group
+      const { data: groups } = await supabase
+        .from('product_color_images')
+        .select('images, sort_order, created_at')
+        .eq('product_id', payload.product_id)
+        .order('sort_order', { ascending: true })
+        .order('created_at', { ascending: true });
+
+      const firstImage = groups?.find((g) => g.images && g.images.length > 0)?.images[0];
+      if (firstImage) {
+        await supabase
+          .from('products')
+          .update({ image_url: firstImage })
+          .eq('id', payload.product_id);
+      }
+
       return data as ProductColorImages;
     },
     onSuccess: (data) => {
       qc.invalidateQueries({ queryKey: ['product-color-images', data.product_id] });
+      qc.invalidateQueries({ queryKey: ['products'] });
+      qc.invalidateQueries({ queryKey: ['admin-products'] });
+      qc.invalidateQueries({ queryKey: ['product', data.product_id] });
       toast.success('Imagini salvate pentru această culoare');
     },
     onError: (e: Error) => toast.error(`Eroare la salvare: ${e.message}`),

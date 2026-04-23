@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Mail, Lock, User, Loader2 } from 'lucide-react';
+import { X, Mail, Lock, User, Phone, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -19,6 +19,7 @@ const AuthModal = ({ isOpen, onClose, defaultMode = 'signin' }: AuthModalProps) 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
+  const [phone, setPhone] = useState('');
   const [loading, setLoading] = useState(false);
   const { signIn, signUp } = useAuth();
 
@@ -36,7 +37,11 @@ const AuthModal = ({ isOpen, onClose, defaultMode = 'signin' }: AuthModalProps) 
         setMode('signin');
         resetForm();
       } else if (mode === 'signup') {
-        const { error } = await signUp(email, password, fullName);
+        const cleanPhone = phone.replace(/\D/g, '');
+        if (cleanPhone.length !== 9) {
+          throw new Error('Numărul de telefon trebuie să aibă exact 9 cifre');
+        }
+        const { error } = await signUp(email, password, fullName, cleanPhone);
         if (error) throw error;
         toast.success('Cont creat cu succes!');
         onClose();
@@ -57,6 +62,7 @@ const AuthModal = ({ isOpen, onClose, defaultMode = 'signin' }: AuthModalProps) 
     setEmail('');
     setPassword('');
     setFullName('');
+    setPhone('');
   };
 
   const switchMode = () => {
@@ -106,21 +112,43 @@ const AuthModal = ({ isOpen, onClose, defaultMode = 'signin' }: AuthModalProps) 
 
                 <form onSubmit={handleSubmit} className="space-y-4">
                   {mode === 'signup' && (
-                    <div className="space-y-2">
-                      <Label htmlFor="fullName">Nume Complet</Label>
-                      <div className="relative">
-                        <User className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
-                        <Input
-                          id="fullName"
-                          type="text"
-                          placeholder="Ion Popescu"
-                          value={fullName}
-                          onChange={(e) => setFullName(e.target.value)}
-                          className="pl-10"
-                          required
-                        />
+                    <>
+                      <div className="space-y-2">
+                        <Label htmlFor="fullName">Nume Complet</Label>
+                        <div className="relative">
+                          <User className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                          <Input
+                            id="fullName"
+                            type="text"
+                            placeholder="Ion Popescu"
+                            value={fullName}
+                            onChange={(e) => setFullName(e.target.value)}
+                            className="pl-10"
+                            maxLength={100}
+                            required
+                          />
+                        </div>
                       </div>
-                    </div>
+
+                      <div className="space-y-2">
+                        <Label htmlFor="phone">Număr de Telefon</Label>
+                        <div className="relative">
+                          <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                          <span className="absolute left-10 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">+373</span>
+                          <Input
+                            id="phone"
+                            type="tel"
+                            placeholder="69123456"
+                            value={phone}
+                            onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 9))}
+                            className="pl-20"
+                            maxLength={9}
+                            required
+                          />
+                        </div>
+                        <p className="text-xs text-muted-foreground">9 cifre, fără prefixul țării</p>
+                      </div>
+                    </>
                   )}
 
                   <div className="space-y-2">

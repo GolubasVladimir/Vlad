@@ -1,5 +1,5 @@
-import { useState, useMemo } from 'react';
-import { Loader2, RotateCcw, AlertCircle } from 'lucide-react';
+import { useState, useMemo, useRef } from 'react';
+import { Loader2, RotateCcw, AlertCircle, Upload, X, ImagePlus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -23,6 +23,7 @@ import { useCreateReturn, daysUntilReturnExpires } from '@/hooks/useReturns';
 import { parseOrderItems, type PurchaseOrder, type PurchaseOrderItem } from '@/hooks/usePurchaseOrders';
 import { supabase } from '@/integrations/supabase/client';
 import { useQuery } from '@tanstack/react-query';
+import { useAuth } from '@/contexts/AuthContext';
 
 interface Props {
   order: PurchaseOrder | null;
@@ -39,14 +40,20 @@ const REASONS = [
   'Altul',
 ];
 
+const MAX_PHOTOS = 5;
+const MAX_FILE_MB = 5;
+
 const ReturnRequestDialog = ({ order, open, onOpenChange }: Props) => {
+  const { user } = useAuth();
   const items = useMemo(() => (order ? parseOrderItems(order.items) : []), [order]);
   const [selectedItemIdx, setSelectedItemIdx] = useState<string>('0');
   const [reason, setReason] = useState('');
   const [description, setDescription] = useState('');
+  const [photos, setPhotos] = useState<{ file: File; preview: string }[]>([]);
+  const [uploading, setUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const createReturn = useCreateReturn();
 
-  // Get IMEI for selected item if available
   const { data: orderUnits } = useQuery({
     queryKey: ['order-units', order?.id],
     queryFn: async () => {
@@ -67,7 +74,6 @@ const ReturnRequestDialog = ({ order, open, onOpenChange }: Props) => {
   const selectedItem: PurchaseOrderItem | undefined = items[parseInt(selectedItemIdx, 10)];
   const idx = parseInt(selectedItemIdx, 10);
 
-  // Try linked product_unit first; fallback to positional manual IMEI from order_units
   const linkedUnit = orderUnits?.find(
     (u) => u.product_units?.product_id === selectedItem?.product_id
   );
@@ -76,6 +82,57 @@ const ReturnRequestDialog = ({ order, open, onOpenChange }: Props) => {
   const displayImei =
     linkedUnit?.product_units?.imei ?? positionalUnit?.imei ?? null;
   const daysLeft = daysUntilReturnExpires(order.updated_at);
+
+  const handleFilesSelected = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+
+    const remaining = MAX_PHOTOS - photos.length;
+    if (files.length > remaining) {
+      toast.error(`Poți adăuga maximum ${MAX_PHOTOS} poze`);
+    }
+
+    const accepted = files.slice(0, remaining).filter((f) => {
+      if (!f.type.startsWith('image/')) {
+        toast.error(`${f.name}: doar imagini sunt acceptate`);
+        return false;
+      }
+      if (f.size > MAX_FILE_MB * 1024 * 1024) {
+        toast.error(`${f.name}: maxim ${MAX_FILE_MB}MB`);
+        return false;
+      }
+      return true;
+    });
+
+    setPhotos((prev) => [
+      ...prev,
+      ...accepted.map((file) => ({ file, preview: URL.createObjectURL(file) })),
+    ]);
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  };
+
+  const removePhoto = (i: number) => {
+    setPhotos((prev) => {
+      URL.revokeObjectURL(prev[i].preview);
+      return prev.filter((_, idx) => idx !== i);
+    });
+  };
+
+  const uploadPhotos = async (): Promise<string[]> => {
+    if (!user || photos.length === 0) return [];
+    const urls: string[] = [];
+    for (const { file } of photos) {
+      const ext = file.name.split('.').pop() || 'jpg';
+      const path = `${user.id}/${order.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      const { error: upErr } = await supabase.storage
+        .from('return-photos')
+        .upload(path, file, { cacheControl: '3600', upsert: false });
+      if (upErr) throw upErr;
+      const { data } = supabase.storage.from('return-photos').getPublicUrl(path);
+      urls.push(data.publicUrl);
+    }
+    return urls;
+  };
 
   const handleSubmit = async () => {
     if (!reason) {
@@ -88,6 +145,10 @@ const ReturnRequestDialog = ({ order, open, onOpenChange }: Props) => {
     }
 
     try {
+      setUploading(true);
+      const imageUrls = await uploadPhotos();
+      setUploading(false);
+
       await createReturn.mutateAsync({
         order_id: order.id,
         product_unit_id: matchedUnit?.product_unit_id ?? null,
@@ -99,21 +160,27 @@ const ReturnRequestDialog = ({ order, open, onOpenChange }: Props) => {
         product_storage: selectedItem.storage ?? null,
         reason,
         description: description || null,
+        images: imageUrls,
       });
       toast.success('Cererea de retur a fost trimisă');
       onOpenChange(false);
+      photos.forEach((p) => URL.revokeObjectURL(p.preview));
+      setPhotos([]);
       setReason('');
       setDescription('');
       setSelectedItemIdx('0');
     } catch (e: unknown) {
+      setUploading(false);
       const msg = e instanceof Error ? e.message : 'Eroare la trimitere';
       toast.error(msg);
     }
   };
 
+  const isSubmitting = uploading || createReturn.isPending;
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg">
+      <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <RotateCcw className="w-5 h-5 text-primary" />
@@ -199,6 +266,53 @@ const ReturnRequestDialog = ({ order, open, onOpenChange }: Props) => {
             />
           </div>
 
+          {/* Poze */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <Label>Poze (opțional, max {MAX_PHOTOS})</Label>
+              <span className="text-xs text-muted-foreground">{photos.length}/{MAX_PHOTOS}</span>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Adaugă fotografii cu defectul/produsul pentru o evaluare mai rapidă (max {MAX_FILE_MB}MB/poză)
+            </p>
+
+            <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
+              {photos.map((p, i) => (
+                <div key={i} className="relative aspect-square rounded-lg overflow-hidden border border-border bg-muted">
+                  <img src={p.preview} alt={`Poza ${i + 1}`} className="w-full h-full object-cover" />
+                  <button
+                    type="button"
+                    onClick={() => removePhoto(i)}
+                    className="absolute top-1 right-1 w-6 h-6 rounded-full bg-destructive text-destructive-foreground flex items-center justify-center shadow-md hover:scale-110 transition-transform"
+                    aria-label="Șterge poză"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              ))}
+
+              {photos.length < MAX_PHOTOS && (
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="aspect-square rounded-lg border-2 border-dashed border-border hover:border-primary hover:bg-primary/5 transition-colors flex flex-col items-center justify-center gap-1 text-muted-foreground hover:text-primary"
+                >
+                  <ImagePlus className="w-5 h-5" />
+                  <span className="text-xs">Adaugă</span>
+                </button>
+              )}
+            </div>
+
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              multiple
+              onChange={handleFilesSelected}
+              className="hidden"
+            />
+          </div>
+
           {!displayImei && (
             <div className="flex gap-2 p-3 rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/40 text-sm">
               <AlertCircle className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
@@ -210,11 +324,14 @@ const ReturnRequestDialog = ({ order, open, onOpenChange }: Props) => {
 
           <Button
             onClick={handleSubmit}
-            disabled={createReturn.isPending}
+            disabled={isSubmitting}
             className="w-full"
           >
-            {createReturn.isPending ? (
-              <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Se trimite...</>
+            {isSubmitting ? (
+              <>
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                {uploading ? 'Se încarcă pozele...' : 'Se trimite...'}
+              </>
             ) : (
               <>Trimite cererea de retur</>
             )}

@@ -323,6 +323,7 @@ export type Database = {
           id: string
           items: Json
           notes: string | null
+          pre_return_status: string | null
           shipping_address: Json | null
           shipping_label_url: string | null
           status: string
@@ -340,6 +341,7 @@ export type Database = {
           id?: string
           items: Json
           notes?: string | null
+          pre_return_status?: string | null
           shipping_address?: Json | null
           shipping_label_url?: string | null
           status?: string
@@ -357,6 +359,7 @@ export type Database = {
           id?: string
           items?: Json
           notes?: string | null
+          pre_return_status?: string | null
           shipping_address?: Json | null
           shipping_label_url?: string | null
           status?: string
@@ -375,6 +378,7 @@ export type Database = {
           created_at: string
           description: string | null
           id: string
+          images: string[] | null
           imei: string | null
           order_id: string
           product_color: string | null
@@ -394,6 +398,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           id?: string
+          images?: string[] | null
           imei?: string | null
           order_id: string
           product_color?: string | null
@@ -413,6 +418,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           id?: string
+          images?: string[] | null
           imei?: string | null
           order_id?: string
           product_color?: string | null

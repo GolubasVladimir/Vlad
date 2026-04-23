@@ -16,6 +16,7 @@ export interface CreateReturnInput {
   product_storage?: string | null;
   reason: string;
   description?: string | null;
+  images?: string[] | null;
 }
 
 export const useUserReturns = () => {

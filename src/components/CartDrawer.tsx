@@ -114,8 +114,10 @@ const CartDrawer = ({ onAuthRequired }: CartDrawerProps) => {
             </div>
           ) : (
             <div className="space-y-4">
-              {items.map((item) => (
-                <div key={item.product.id} className="flex gap-4 p-4 bg-muted/30 rounded-xl">
+              {items.map((item) => {
+                const key = cartLineKey(item);
+                return (
+                <div key={key} className="flex gap-4 p-4 bg-muted/30 rounded-xl">
                   <div className="w-20 h-20 bg-muted rounded-lg flex items-center justify-center flex-shrink-0">
                     {item.product.image_url ? (
                       <img
@@ -130,6 +132,13 @@ const CartDrawer = ({ onAuthRequired }: CartDrawerProps) => {
                   <div className="flex-1 min-w-0">
                     <h4 className="font-medium text-foreground truncate">{item.product.name}</h4>
                     <p className="text-sm text-muted-foreground">{item.product.brand}</p>
+                    {(item.product.storage || item.product.color || item.product.condition) && (
+                      <p className="text-xs text-muted-foreground mt-0.5">
+                        {[item.product.condition, item.product.storage, item.product.color]
+                          .filter(Boolean)
+                          .join(' • ')}
+                      </p>
+                    )}
                     <p className="font-semibold text-foreground mt-1">
                       {formatPrice(item.product.price)}
                     </p>
@@ -139,7 +148,7 @@ const CartDrawer = ({ onAuthRequired }: CartDrawerProps) => {
                       variant="ghost"
                       size="icon"
                       className="h-8 w-8 text-destructive hover:text-destructive"
-                      onClick={() => removeFromCart(item.product.id)}
+                      onClick={() => removeFromCart(key)}
                     >
                       <Trash2 className="w-4 h-4" />
                     </Button>
@@ -148,7 +157,7 @@ const CartDrawer = ({ onAuthRequired }: CartDrawerProps) => {
                         variant="outline"
                         size="icon"
                         className="h-8 w-8"
-                        onClick={() => updateQuantity(item.product.id, item.quantity - 1)}
+                        onClick={() => updateQuantity(key, item.quantity - 1)}
                       >
                         <Minus className="w-4 h-4" />
                       </Button>
@@ -157,14 +166,15 @@ const CartDrawer = ({ onAuthRequired }: CartDrawerProps) => {
                         variant="outline"
                         size="icon"
                         className="h-8 w-8"
-                        onClick={() => updateQuantity(item.product.id, item.quantity + 1)}
+                        onClick={() => updateQuantity(key, item.quantity + 1)}
                       >
                         <Plus className="w-4 h-4" />
                       </Button>
                     </div>
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>

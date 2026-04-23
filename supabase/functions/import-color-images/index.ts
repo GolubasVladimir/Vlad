@@ -13,7 +13,7 @@ const corsHeaders = {
 const FIRECRAWL_V2 = 'https://api.firecrawl.dev/v2';
 const BUCKET = 'product-images';
 const MAX_IMAGES = 8;
-const MIN_BYTES = 8 * 1024; // skip tiny icons (<8KB)
+const MIN_BYTES = 3 * 1024; // skip tiny icons (<3KB)
 
 function extractImageUrls(html: string, baseUrl: string): string[] {
   const urls = new Set<string>();

@@ -263,7 +263,7 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
   const progress = stepOrder.indexOf(step) + 1;
 
   return (
-    <section id="sell" className="py-24 bg-muted/30">
+    <section id="sell" ref={sectionRef} className="py-24 bg-muted/30">
       <div className="container mx-auto px-4">
         <motion.div
           initial={{ opacity: 0, y: 20 }}

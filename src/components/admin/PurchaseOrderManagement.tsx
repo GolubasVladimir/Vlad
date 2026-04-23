@@ -34,6 +34,8 @@ const statusConfig: Record<string, { icon: typeof Clock; color: string; bg: stri
   shipped: { icon: Truck, color: 'text-purple-600', bg: 'bg-purple-100', label: 'Expediat' },
   delivered: { icon: CheckCircle, color: 'text-primary', bg: 'bg-primary/10', label: 'Livrat' },
   cancelled: { icon: XCircle, color: 'text-destructive', bg: 'bg-destructive/10', label: 'Anulat' },
+  return_pending: { icon: Clock, color: 'text-amber-600', bg: 'bg-amber-100', label: 'Retur în așteptare' },
+  returned: { icon: XCircle, color: 'text-emerald-600', bg: 'bg-emerald-100', label: 'Returnat' },
 };
 
 const statusOrder = ['pending', 'paid', 'processing', 'shipped', 'delivered'];

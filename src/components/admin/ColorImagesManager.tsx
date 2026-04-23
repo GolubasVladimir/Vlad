@@ -17,7 +17,7 @@ interface ColorImagesManagerProps {
   product: Product;
 }
 
-const colorLabel = (id: string) => colorOptions.find((c) => c.id === id)?.label || id;
+const colorLabel = (id: string) => colorOptions.find((c) => c.id === id)?.name || id;
 
 const ColorImagesManager = ({ product }: ColorImagesManagerProps) => {
   const { data: groups = [], isLoading } = useProductColorImages(product.id);

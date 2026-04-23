@@ -30,7 +30,11 @@ import {
 } from '@/components/ui/dialog';
 import { useCreateProduct, type CreateProductData } from '@/hooks/useProducts';
 import { productCategories } from '@/data/categories';
-import { deviceCategories, storageOptions, colorOptions } from '@/data/devices';
+import { deviceCategories } from '@/data/devices';
+import {
+  getStorageOptionsForModel,
+  getColorOptionsForModel,
+} from '@/data/deviceSpecs';
 
 // Map productCategory.name -> deviceCategory.id (devices.ts uses different ids in some cases)
 const productCategoryToDeviceId: Record<string, string> = {

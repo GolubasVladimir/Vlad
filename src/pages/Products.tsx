@@ -58,16 +58,18 @@ const Products = () => {
   // Filter products
   const filteredProducts = useMemo(() => {
     if (!products) return [];
-    
-    return products.filter((product) => {
+
+    const filtered = products.filter((product) => {
       // Search filter
       if (searchQuery) {
         const query = searchQuery.toLowerCase();
-        const matchesSearch =
-          product.name.toLowerCase().includes(query) ||
-          product.brand.toLowerCase().includes(query) ||
-          product.description?.toLowerCase().includes(query);
-        if (!matchesSearch) return false;
+        if (
+          !product.name.toLowerCase().includes(query) &&
+          !product.brand.toLowerCase().includes(query) &&
+          !(product.description?.toLowerCase().includes(query) ?? false)
+        ) {
+          return false;
+        }
       }
 
       // Price filter
@@ -87,6 +89,10 @@ const Products = () => {
 
       return true;
     });
+
+    // Natural sort by name (so iPhone 13 comes before iPhone 17)
+    const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+    return [...filtered].sort((a, b) => collator.compare(a.name, b.name));
   }, [products, searchQuery, filters]);
 
   const hasActiveFilters = 

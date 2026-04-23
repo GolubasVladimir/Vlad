@@ -255,11 +255,19 @@ const ReturnRequestDialog = ({ order, open, onOpenChange }: Props) => {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {items.map((item, idx) => (
-                  <SelectItem key={idx} value={String(idx)}>
-                    {item.brand ? `${item.brand} ${item.name}` : item.name}
-                  </SelectItem>
-                ))}
+                {items.map((item, i) => {
+                  const lUnit = orderUnits?.find((u) => u.product_units?.product_id === item.product_id);
+                  const pUnit = orderUnits?.[i];
+                  const mUnit = lUnit ?? pUnit;
+                  const imei = lUnit?.product_units?.imei ?? pUnit?.imei ?? null;
+                  const blocked = itemHasActiveReturn(item, imei, mUnit?.product_unit_id);
+                  return (
+                    <SelectItem key={i} value={String(i)} disabled={blocked}>
+                      {item.brand ? `${item.brand} ${item.name}` : item.name}
+                      {blocked ? ' • retur activ' : ''}
+                    </SelectItem>
+                  );
+                })}
               </SelectContent>
             </Select>
           </div>

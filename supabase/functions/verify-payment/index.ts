@@ -186,14 +186,32 @@ serve(async (req) => {
 
     console.log("Order updated:", order?.id);
 
-    // === Asociere automată unități IMEI la comandă ===
+    // === Scădere stoc variante + asociere automată unități IMEI ===
     if (order && Array.isArray(order.items)) {
       try {
-        for (const item of order.items as Array<{ product_id?: string; quantity?: number }>) {
+        for (const item of order.items as Array<{ product_id?: string; variant_id?: string | null; quantity?: number }>) {
           if (!item.product_id) continue;
           const qty = item.quantity ?? 1;
 
-          // Caută unități disponibile pentru produs
+          // Scădere stoc pe variantă (dacă există variant_id)
+          if (item.variant_id) {
+            const { data: variant } = await supabaseAdmin
+              .from("product_variants")
+              .select("stock_quantity")
+              .eq("id", item.variant_id)
+              .maybeSingle();
+
+            if (variant) {
+              const newStock = Math.max(0, (variant.stock_quantity ?? 0) - qty);
+              await supabaseAdmin
+                .from("product_variants")
+                .update({ stock_quantity: newStock })
+                .eq("id", item.variant_id);
+              console.log(`Variant ${item.variant_id} stock: ${variant.stock_quantity} → ${newStock}`);
+            }
+          }
+
+          // Caută unități disponibile pentru produs (IMEI)
           const { data: availableUnits } = await supabaseAdmin
             .from("product_units")
             .select("id")
@@ -205,7 +223,6 @@ serve(async (req) => {
           if (availableUnits && availableUnits.length > 0) {
             const unitIds = availableUnits.map((u) => u.id);
 
-            // Marchează ca vândute
             await supabaseAdmin
               .from("product_units")
               .update({
@@ -215,7 +232,6 @@ serve(async (req) => {
               })
               .in("id", unitIds);
 
-            // Creează legăturile order_units
             await supabaseAdmin.from("order_units").insert(
               unitIds.map((uid) => ({
                 order_id: order.id,
@@ -229,8 +245,7 @@ serve(async (req) => {
           }
         }
       } catch (linkErr) {
-        console.error("Error linking product units:", linkErr);
-        // Nu blocăm comanda dacă linkarea eșuează
+        console.error("Error linking product units / decrementing stock:", linkErr);
       }
     }
 

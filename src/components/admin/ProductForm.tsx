@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -29,15 +29,27 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { useCreateProduct, type CreateProductData } from '@/hooks/useProducts';
-import { productCategories, getCategoryLabel } from '@/data/categories';
+import { productCategories } from '@/data/categories';
+import { deviceCategories, storageOptions, colorOptions } from '@/data/devices';
+
+// Map productCategory.name -> deviceCategory.id (devices.ts uses different ids in some cases)
+const productCategoryToDeviceId: Record<string, string> = {
+  smartphones: 'smartphones',
+  tablets: 'tablets',
+  laptops: 'laptops',
+  gaming: 'gaming-consoles',
+  audio: 'audio',
+  cameras: 'cameras',
+  smartwatches: 'smartwatches',
+};
 
 const productSchema = z.object({
-  name: z.string().min(1, 'Numele produsului este obligatoriu').max(100),
-  brand: z.string().min(1, 'Marca este obligatorie').max(50),
+  brand: z.string().min(1, 'Marca este obligatorie'),
   category: z.string().min(1, 'Categoria este obligatorie'),
+  name: z.string().min(1, 'Modelul este obligatoriu').max(100),
   condition: z.string().min(1, 'Starea este obligatorie'),
-  storage: z.string().optional(),
-  color: z.string().optional(),
+  storage: z.string().min(1, 'Stocarea este obligatorie'),
+  color: z.string().min(1, 'Culoarea este obligatorie'),
   price: z.coerce.number().min(0.01, 'Prețul trebuie să fie mai mare ca 0'),
   description: z.string().max(500).optional(),
 });
@@ -45,26 +57,11 @@ const productSchema = z.object({
 type ProductFormData = z.infer<typeof productSchema>;
 
 const conditionLabels: Record<string, string> = {
-  'new': 'Nou',
+  new: 'Nou',
   'like-new': 'Ca Nou',
-  'used': 'Folosit',
+  used: 'Folosit',
 };
 const conditions = ['new', 'like-new', 'used'];
-const colors = [
-  { value: 'Negru', label: 'Negru' },
-  { value: 'Alb', label: 'Alb' },
-  { value: 'Argintiu', label: 'Argintiu' },
-  { value: 'Auriu', label: 'Auriu' },
-  { value: 'Roz Auriu', label: 'Roz Auriu' },
-  { value: 'Albastru', label: 'Albastru' },
-  { value: 'Roșu', label: 'Roșu' },
-  { value: 'Verde', label: 'Verde' },
-  { value: 'Violet', label: 'Violet' },
-  { value: 'Gri Spațial', label: 'Gri Spațial' },
-  { value: 'Midnight', label: 'Midnight' },
-  { value: 'Starlight', label: 'Starlight' },
-  { value: 'Altă culoare', label: 'Altă culoare' },
-];
 
 const ProductForm = () => {
   const [open, setOpen] = useState(false);
@@ -73,9 +70,9 @@ const ProductForm = () => {
   const form = useForm<ProductFormData>({
     resolver: zodResolver(productSchema),
     defaultValues: {
-      name: '',
       brand: '',
       category: '',
+      name: '',
       condition: 'new',
       storage: '',
       color: '',
@@ -84,6 +81,43 @@ const ProductForm = () => {
     },
   });
 
+  const selectedCategoryName = form.watch('category');
+  const selectedBrandName = form.watch('brand');
+
+  // Compute available brands based on selected category (or all if none)
+  const availableBrands = useMemo(() => {
+    const deviceCatId = productCategoryToDeviceId[selectedCategoryName];
+    if (!deviceCatId) {
+      // No category yet -> show all unique brands across categories
+      const seen = new Set<string>();
+      const brands: { id: string; name: string }[] = [];
+      deviceCategories.forEach((cat) => {
+        cat.brands.forEach((b) => {
+          if (!seen.has(b.name)) {
+            seen.add(b.name);
+            brands.push({ id: b.id, name: b.name });
+          }
+        });
+      });
+      return brands.sort((a, b) => a.name.localeCompare(b.name));
+    }
+    const cat = deviceCategories.find((c) => c.id === deviceCatId);
+    return (cat?.brands ?? [])
+      .map((b) => ({ id: b.id, name: b.name }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }, [selectedCategoryName]);
+
+  // Compute available models based on category + brand
+  const availableModels = useMemo(() => {
+    const deviceCatId = productCategoryToDeviceId[selectedCategoryName];
+    if (!deviceCatId || !selectedBrandName) return [];
+    const cat = deviceCategories.find((c) => c.id === deviceCatId);
+    if (!cat) return [];
+    // Match by brand name (devices.ts has duplicate brand entries per category, e.g. apple-tablet)
+    const brand = cat.brands.find((b) => b.name === selectedBrandName);
+    return brand?.models ?? [];
+  }, [selectedCategoryName, selectedBrandName]);
+
   const onSubmit = async (data: ProductFormData) => {
     const productData: CreateProductData = {
       name: data.name,
@@ -91,8 +125,8 @@ const ProductForm = () => {
       category: data.category,
       condition: data.condition,
       price: data.price,
-      storage: data.storage || undefined,
-      color: data.color || undefined,
+      storage: data.storage,
+      color: data.color,
       description: data.description || undefined,
     };
 
@@ -109,22 +143,118 @@ const ProductForm = () => {
           Adaugă Produs
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto">
+      <DialogContent className="sm:max-w-[520px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Adaugă Produs Nou</DialogTitle>
         </DialogHeader>
 
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            {/* Step 1: Category */}
+            <FormField
+              control={form.control}
+              name="category"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>1. Categorie</FormLabel>
+                  <Select
+                    onValueChange={(val) => {
+                      field.onChange(val);
+                      form.setValue('brand', '');
+                      form.setValue('name', '');
+                    }}
+                    value={field.value}
+                  >
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Selectează categoria" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {productCategories.map((cat) => (
+                        <SelectItem key={cat.id} value={cat.name}>
+                          {cat.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            {/* Step 2: Brand */}
+            <FormField
+              control={form.control}
+              name="brand"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>2. Brand</FormLabel>
+                  <Select
+                    onValueChange={(val) => {
+                      field.onChange(val);
+                      form.setValue('name', '');
+                    }}
+                    value={field.value}
+                    disabled={!selectedCategoryName}
+                  >
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue
+                          placeholder={
+                            selectedCategoryName
+                              ? 'Selectează brandul'
+                              : 'Alege întâi categoria'
+                          }
+                        />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {availableBrands.map((b) => (
+                        <SelectItem key={b.id} value={b.name}>
+                          {b.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            {/* Step 3: Model name */}
             <FormField
               control={form.control}
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Nume Produs</FormLabel>
-                  <FormControl>
-                    <Input placeholder="iPhone 15 Pro Max" {...field} />
-                  </FormControl>
+                  <FormLabel>3. Model</FormLabel>
+                  <Select
+                    onValueChange={field.onChange}
+                    value={field.value}
+                    disabled={!selectedBrandName || availableModels.length === 0}
+                  >
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue
+                          placeholder={
+                            !selectedBrandName
+                              ? 'Alege întâi brandul'
+                              : availableModels.length === 0
+                              ? 'Niciun model în lista predefinită'
+                              : 'Selectează modelul'
+                          }
+                        />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {availableModels.map((m) => (
+                        <SelectItem key={m.id} value={m.name}>
+                          {m.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                   <FormMessage />
                 </FormItem>
               )}
@@ -133,13 +263,24 @@ const ProductForm = () => {
             <div className="grid grid-cols-2 gap-4">
               <FormField
                 control={form.control}
-                name="brand"
+                name="storage"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Brand</FormLabel>
-                    <FormControl>
-                      <Input placeholder="Apple" {...field} />
-                    </FormControl>
+                    <FormLabel>Stocare</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Selectează stocarea" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {storageOptions.map((s) => (
+                          <SelectItem key={s.id} value={s.size}>
+                            {s.size}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -147,20 +288,20 @@ const ProductForm = () => {
 
               <FormField
                 control={form.control}
-                name="category"
+                name="color"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Categorie</FormLabel>
+                    <FormLabel>Culoare</FormLabel>
                     <Select onValueChange={field.onChange} value={field.value}>
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue placeholder="Selectează categoria" />
+                          <SelectValue placeholder="Selectează culoarea" />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        {productCategories.map((cat) => (
-                          <SelectItem key={cat.id} value={cat.name}>
-                            {cat.label}
+                        {colorOptions.map((c) => (
+                          <SelectItem key={c.id} value={c.name}>
+                            {c.name}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -206,47 +347,6 @@ const ProductForm = () => {
                     <FormControl>
                       <Input type="number" step="1" min="0" {...field} />
                     </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <FormField
-                control={form.control}
-                name="storage"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Stocare (opțional)</FormLabel>
-                    <FormControl>
-                      <Input placeholder="256GB" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="color"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Culoare (opțional)</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Selectează culoarea" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {colors.map((color) => (
-                          <SelectItem key={color.value} value={color.value}>
-                            {color.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
                     <FormMessage />
                   </FormItem>
                 )}

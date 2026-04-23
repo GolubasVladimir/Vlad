@@ -111,10 +111,18 @@ const ProductDetail = () => {
     return item.product.id === product.id && !item.variant;
   }) : false;
 
+  const isOutOfStock =
+    hasVariants && !!selectedVariant && selectedVariant.stock_quantity <= 0;
+  const noMatchingVariant = hasVariants && !selectedVariant;
+
   const handleAddToCart = () => {
     if (!product) return;
-    if (hasVariants && !selectedVariant) {
-      toast.error('Selectează o configurație disponibilă');
+    if (noMatchingVariant) {
+      toast.error('Această configurație nu este disponibilă');
+      return;
+    }
+    if (isOutOfStock) {
+      toast.error('Momentan nu mai este pe stoc. Alege alte specificații sau alt model.');
       return;
     }
     addToCart(product, selectedVariant);
@@ -278,8 +286,14 @@ const ProductDetail = () => {
                       </div>
                     </div>
                   )}
-                  {selectedVariant && selectedVariant.stock_quantity === 0 && (
-                    <p className="text-sm text-destructive">⚠ Stoc epuizat pentru această configurație</p>
+                  {(isOutOfStock || noMatchingVariant) && (
+                    <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
+                      ⚠ Momentan nu mai este pe stoc pentru această configurație.
+                      <br />
+                      <span className="text-foreground/80">
+                        Poți alege alte specificații (memorie, culoare, stare) sau alt model.
+                      </span>
+                    </div>
                   )}
                 </div>
               )}
@@ -328,8 +342,14 @@ const ProductDetail = () => {
                 variant={isInCart ? "secondary" : "hero"}
                 className="w-full"
                 onClick={handleAddToCart}
+                disabled={isOutOfStock || noMatchingVariant}
               >
-                {isInCart ? (
+                {isOutOfStock || noMatchingVariant ? (
+                  <>
+                    <Package className="w-5 h-5 mr-2" />
+                    Stoc epuizat
+                  </>
+                ) : isInCart ? (
                   <>
                     <Check className="w-5 h-5 mr-2" />
                     În Coș

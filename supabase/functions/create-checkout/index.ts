@@ -199,6 +199,7 @@ serve(async (req) => {
       customer_name: shippingAddress?.name || null,
       items: items.map(i => ({
         product_id: i.product.id,
+        variant_id: i.variant_id || null,
         name: i.product.name,
         brand: i.product.brand,
         category: i.product.category,

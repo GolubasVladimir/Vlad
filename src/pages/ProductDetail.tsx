@@ -286,8 +286,14 @@ const ProductDetail = () => {
                       </div>
                     </div>
                   )}
-                  {selectedVariant && selectedVariant.stock_quantity === 0 && (
-                    <p className="text-sm text-destructive">⚠ Stoc epuizat pentru această configurație</p>
+                  {(isOutOfStock || noMatchingVariant) && (
+                    <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
+                      ⚠ Momentan nu mai este pe stoc pentru această configurație.
+                      <br />
+                      <span className="text-foreground/80">
+                        Poți alege alte specificații (memorie, culoare, stare) sau alt model.
+                      </span>
+                    </div>
                   )}
                 </div>
               )}

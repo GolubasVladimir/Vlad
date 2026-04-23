@@ -1,16 +1,24 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import type { Product } from '@/hooks/useProducts';
+import type { ProductVariant } from '@/hooks/useProductVariants';
 
 export interface CartItem {
   product: Product;
   quantity: number;
+  variant?: {
+    id: string;
+    condition: string;
+    storage: string | null;
+    color: string | null;
+    price: number;
+  };
 }
 
 interface CartContextType {
   items: CartItem[];
-  addToCart: (product: Product) => void;
-  removeFromCart: (productId: string) => void;
-  updateQuantity: (productId: string, quantity: number) => void;
+  addToCart: (product: Product, variant?: ProductVariant) => void;
+  removeFromCart: (key: string) => void;
+  updateQuantity: (key: string, quantity: number) => void;
   clearCart: () => void;
   totalItems: number;
   totalPrice: number;
@@ -19,6 +27,10 @@ interface CartContextType {
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 const CART_STORAGE_KEY = 'techflip-cart';
+
+// Identify cart line by product + variant combination
+export const cartLineKey = (item: CartItem) =>
+  item.variant ? `${item.product.id}::${item.variant.id}` : item.product.id;
 
 export const CartProvider = ({ children }: { children: ReactNode }) => {
   const [items, setItems] = useState<CartItem[]>(() => {
@@ -30,33 +42,49 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
   }, [items]);
 
-  const addToCart = (product: Product) => {
+  const addToCart = (product: Product, variant?: ProductVariant) => {
+    const newItem: CartItem = variant
+      ? {
+          product: {
+            ...product,
+            condition: variant.condition,
+            storage: variant.storage,
+            color: variant.color,
+            price: Number(variant.price),
+          },
+          quantity: 1,
+          variant: {
+            id: variant.id,
+            condition: variant.condition,
+            storage: variant.storage,
+            color: variant.color,
+            price: Number(variant.price),
+          },
+        }
+      : { product, quantity: 1 };
+    const newKey = cartLineKey(newItem);
     setItems((prev) => {
-      const existing = prev.find((item) => item.product.id === product.id);
+      const existing = prev.find((it) => cartLineKey(it) === newKey);
       if (existing) {
-        return prev.map((item) =>
-          item.product.id === product.id
-            ? { ...item, quantity: item.quantity + 1 }
-            : item
+        return prev.map((it) =>
+          cartLineKey(it) === newKey ? { ...it, quantity: it.quantity + 1 } : it
         );
       }
-      return [...prev, { product, quantity: 1 }];
+      return [...prev, newItem];
     });
   };
 
-  const removeFromCart = (productId: string) => {
-    setItems((prev) => prev.filter((item) => item.product.id !== productId));
+  const removeFromCart = (key: string) => {
+    setItems((prev) => prev.filter((it) => cartLineKey(it) !== key));
   };
 
-  const updateQuantity = (productId: string, quantity: number) => {
+  const updateQuantity = (key: string, quantity: number) => {
     if (quantity <= 0) {
-      removeFromCart(productId);
+      removeFromCart(key);
       return;
     }
     setItems((prev) =>
-      prev.map((item) =>
-        item.product.id === productId ? { ...item, quantity } : item
-      )
+      prev.map((it) => (cartLineKey(it) === key ? { ...it, quantity } : it))
     );
   };
 

@@ -27,14 +27,15 @@ import { useOrderUnits, useSetOrderImei } from '@/hooks/useOrderUnits';
 import { toast } from 'sonner';
 
 const statusConfig: Record<string, { icon: typeof Clock; color: string; bg: string; label: string }> = {
-  pending: { icon: Clock, color: 'text-amber-600', bg: 'bg-amber-100', label: 'Pending' },
-  processing: { icon: Package, color: 'text-blue-600', bg: 'bg-blue-100', label: 'Processing' },
-  shipped: { icon: Truck, color: 'text-purple-600', bg: 'bg-purple-100', label: 'Shipped' },
-  delivered: { icon: CheckCircle, color: 'text-primary', bg: 'bg-primary/10', label: 'Delivered' },
-  cancelled: { icon: XCircle, color: 'text-destructive', bg: 'bg-destructive/10', label: 'Cancelled' },
+  pending: { icon: Clock, color: 'text-amber-600', bg: 'bg-amber-100', label: 'În așteptare' },
+  paid: { icon: DollarSign, color: 'text-emerald-600', bg: 'bg-emerald-100', label: 'Plătit' },
+  processing: { icon: Package, color: 'text-blue-600', bg: 'bg-blue-100', label: 'În procesare' },
+  shipped: { icon: Truck, color: 'text-purple-600', bg: 'bg-purple-100', label: 'Expediat' },
+  delivered: { icon: CheckCircle, color: 'text-primary', bg: 'bg-primary/10', label: 'Livrat' },
+  cancelled: { icon: XCircle, color: 'text-destructive', bg: 'bg-destructive/10', label: 'Anulat' },
 };
 
-const statusOrder = ['pending', 'processing', 'shipped', 'delivered'];
+const statusOrder = ['pending', 'paid', 'processing', 'shipped', 'delivered'];
 
 const PurchaseOrderManagement = () => {
   const { orders, stats, isLoading, updateOrder, isUpdating } = useAdminPurchaseOrders();

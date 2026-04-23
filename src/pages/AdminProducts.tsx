@@ -227,7 +227,7 @@ const AdminProducts = () => {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead className="w-[140px]">Imagine</TableHead>
+                      <TableHead className="w-[140px] min-w-[140px]">Imagine</TableHead>>
                       <TableHead className="min-w-[150px]">Nume</TableHead>
                       <TableHead>Brand</TableHead>
                       <TableHead>Categorie</TableHead>

@@ -56,13 +56,13 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
   const [step, setStep] = useState<Step>('category');
   const [selection, setSelection] = useState<Selection>({});
   const [devicePhotos, setDevicePhotos] = useState<string[]>([]);
-  const [phoneNumber, setPhoneNumber] = useState('');
-  const [phoneError, setPhoneError] = useState('');
   const [photoError, setPhotoError] = useState('');
   const { user } = useAuth();
   const { createOrder, isCreating } = useOrders();
+  const { profile } = useProfile();
   const navigate = useNavigate();
   const sectionRef = useRef<HTMLElement | null>(null);
+  const isFirstRender = useRef(true);
   const isFirstRender = useRef(true);
 
   // When the user advances to a new step, keep the selector in view so they

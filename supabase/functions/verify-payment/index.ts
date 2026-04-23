@@ -123,9 +123,20 @@ serve(async (req) => {
       ? session.payment_intent 
       : session.payment_intent?.id;
 
-    // Extract phone from Stripe (customer_details.phone is filled when phone_number_collection is enabled)
+    // Extract shipping details — newer Stripe API exposes them under collected_information
+    const sessAny = session as any;
+    const shippingDetails =
+      sessAny.shipping_details ||
+      sessAny.collected_information?.shipping_details ||
+      sessAny.shipping ||
+      null;
+
+    console.log("Shipping details payload:", JSON.stringify(shippingDetails));
+    console.log("Customer details payload:", JSON.stringify(session.customer_details));
+
     const customerPhone = session.customer_details?.phone || null;
-    const customerNameFromStripe = session.shipping_details?.name || session.customer_details?.name || null;
+    const customerNameFromStripe = shippingDetails?.name || session.customer_details?.name || null;
+    const addr = shippingDetails?.address || null;
 
     // Update order status to paid
     const { data: order, error: updateError } = await supabaseAdmin
@@ -134,15 +145,15 @@ serve(async (req) => {
         status: "paid",
         stripe_payment_intent_id: paymentIntentId,
         customer_name: customerNameFromStripe,
-        shipping_address: session.shipping_details?.address ? {
-          name: session.shipping_details.name,
+        shipping_address: addr ? {
+          name: shippingDetails?.name || customerNameFromStripe,
           phone: customerPhone,
-          address: session.shipping_details.address.line1,
-          city: session.shipping_details.address.city,
-          state: session.shipping_details.address.state,
-          zip: session.shipping_details.address.postal_code,
-          country: session.shipping_details.address.country,
-        } : null,
+          address: addr.line1,
+          city: addr.city,
+          state: addr.state,
+          zip: addr.postal_code,
+          country: addr.country,
+        } : (customerPhone ? { name: customerNameFromStripe, phone: customerPhone } : null),
       })
       .eq("stripe_session_id", sessionId)
       .eq("status", "pending") // Only update if still pending (idempotency)

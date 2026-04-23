@@ -87,6 +87,8 @@ const ProductForm = () => {
 
   const selectedCategoryName = form.watch('category');
   const selectedBrandName = form.watch('brand');
+  const selectedModelName = form.watch('name');
+  const selectedDeviceCatId = productCategoryToDeviceId[selectedCategoryName];
 
   // Compute available brands based on selected category (or all if none)
   const availableBrands = useMemo(() => {
@@ -121,6 +123,23 @@ const ProductForm = () => {
     const brand = cat.brands.find((b) => b.name === selectedBrandName);
     return brand?.models ?? [];
   }, [selectedCategoryName, selectedBrandName]);
+
+  // Resolve the actual DeviceModel object so we can filter storage/colors per model
+  const selectedModel = useMemo(
+    () => availableModels.find((m) => m.name === selectedModelName) ?? null,
+    [availableModels, selectedModelName],
+  );
+
+  // Filtered storage / color options for the chosen model
+  const availableStorage = useMemo(
+    () => getStorageOptionsForModel(selectedModel, selectedDeviceCatId),
+    [selectedModel, selectedDeviceCatId],
+  );
+  const availableColors = useMemo(
+    () => getColorOptionsForModel(selectedModel, selectedDeviceCatId),
+    [selectedModel, selectedDeviceCatId],
+  );
+
 
   const onSubmit = async (data: ProductFormData) => {
     const productData: CreateProductData = {

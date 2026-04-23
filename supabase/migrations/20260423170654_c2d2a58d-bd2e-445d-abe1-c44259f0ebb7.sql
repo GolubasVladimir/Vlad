@@ -1,0 +1,1 @@
+ALTER TABLE public.sell_orders ADD COLUMN IF NOT EXISTS shipping_address jsonb;

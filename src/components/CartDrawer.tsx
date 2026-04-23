@@ -12,7 +12,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { Progress } from '@/components/ui/progress';
-import { useCart } from '@/contexts/CartContext';
+import { useCart, cartLineKey } from '@/contexts/CartContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
@@ -58,8 +58,13 @@ const CartDrawer = ({ onAuthRequired }: CartDrawerProps) => {
               price: item.product.price,
               image_url: item.product.image_url,
               brand: item.product.brand,
+              category: item.product.category,
+              condition: item.product.condition,
+              storage: item.product.storage,
+              color: item.product.color,
             },
             quantity: item.quantity,
+            variant_id: item.variant?.id,
           })),
           customerEmail: user?.email,
           loyaltyDiscountPercent: discountPct,

@@ -37,6 +37,7 @@ export const useAdminPurchaseOrders = () => {
       const { data, error } = await supabase
         .from('purchase_orders')
         .select('*')
+        .neq('status', 'pending')
         .order('created_at', { ascending: false });
       if (error) throw error;
       return data.map(order => ({

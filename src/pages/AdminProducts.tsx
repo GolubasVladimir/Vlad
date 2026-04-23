@@ -1,9 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Package, ArrowLeft, Trash2, Eye, EyeOff, Images, Smartphone, Tag, Palette } from 'lucide-react';
+import { Package, ArrowLeft, Trash2, Eye, EyeOff, Images, Smartphone, Tag, Palette, Search, ArrowUpAZ, ArrowDownAZ, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { productCategories, getCategoryLabel } from '@/data/categories';
 import {
   Table,
   TableBody,
@@ -50,6 +53,35 @@ const AdminProducts = () => {
   const [variantsProduct, setVariantsProduct] = useState<Product | null>(null);
   const [colorImagesProduct, setColorImagesProduct] = useState<Product | null>(null);
   const { data: unitCounts } = useAvailableUnitsCount();
+
+  // Filters
+  const [searchName, setSearchName] = useState('');
+  const [filterCategory, setFilterCategory] = useState<string>('all');
+  const [filterBrand, setFilterBrand] = useState<string>('all');
+  const [sortDir, setSortDir] = useState<'asc' | 'desc' | null>(null);
+
+  const availableBrands = useMemo(() => {
+    if (!products) return [];
+    return Array.from(new Set(products.map((p) => p.brand))).sort();
+  }, [products]);
+
+  const filteredProducts = useMemo(() => {
+    if (!products) return [];
+    let result = products.filter((p) => {
+      if (searchName && !p.name.toLowerCase().includes(searchName.toLowerCase())) return false;
+      if (filterCategory !== 'all' && p.category !== filterCategory) return false;
+      if (filterBrand !== 'all' && p.brand !== filterBrand) return false;
+      return true;
+    });
+    if (sortDir) {
+      result = [...result].sort((a, b) =>
+        sortDir === 'asc' ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name)
+      );
+    }
+    return result;
+  }, [products, searchName, filterCategory, filterBrand, sortDir]);
+
+  const hasFilters = searchName || filterCategory !== 'all' || filterBrand !== 'all' || sortDir;
 
   useEffect(() => {
     if (!loading && !adminLoading && (!user || !isAdmin)) {
@@ -103,6 +135,75 @@ const AdminProducts = () => {
             <ProductForm />
           </div>
 
+          {/* Filters Bar */}
+          <div className="bg-card rounded-xl border border-border/50 p-4 mb-6 flex flex-col md:flex-row gap-3 md:items-center">
+            <div className="relative flex-1 min-w-[200px]">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <Input
+                placeholder="Caută după nume (ex: iPhone)..."
+                value={searchName}
+                onChange={(e) => setSearchName(e.target.value)}
+                className="pl-9"
+              />
+            </div>
+            <Select value={filterCategory} onValueChange={setFilterCategory}>
+              <SelectTrigger className="w-full md:w-[200px]">
+                <SelectValue placeholder="Categorie" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Toate categoriile</SelectItem>
+                {productCategories.map((cat) => (
+                  <SelectItem key={cat.name} value={cat.name}>
+                    {cat.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Select value={filterBrand} onValueChange={setFilterBrand}>
+              <SelectTrigger className="w-full md:w-[180px]">
+                <SelectValue placeholder="Brand" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Toate brandurile</SelectItem>
+                {availableBrands.map((brand) => (
+                  <SelectItem key={brand} value={brand}>
+                    {brand}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Button
+              variant="outline"
+              onClick={() =>
+                setSortDir(sortDir === 'asc' ? 'desc' : sortDir === 'desc' ? null : 'asc')
+              }
+              className="gap-2"
+              title="Sortează după nume"
+            >
+              {sortDir === 'desc' ? (
+                <ArrowDownAZ className="w-4 h-4" />
+              ) : (
+                <ArrowUpAZ className="w-4 h-4" />
+              )}
+              Nume {sortDir === 'asc' ? '↑' : sortDir === 'desc' ? '↓' : ''}
+            </Button>
+            {hasFilters && (
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => {
+                  setSearchName('');
+                  setFilterCategory('all');
+                  setFilterBrand('all');
+                  setSortDir(null);
+                }}
+                title="Resetează filtrele"
+              >
+                <X className="w-4 h-4" />
+              </Button>
+            )}
+          </div>
+
           {/* Products Table */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -114,6 +215,13 @@ const AdminProducts = () => {
                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
               </div>
             ) : products && products.length > 0 ? (
+              filteredProducts.length === 0 ? (
+                <div className="p-12 text-center">
+                  <Search className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+                  <h3 className="text-lg font-medium text-foreground mb-2">Niciun rezultat</h3>
+                  <p className="text-muted-foreground">Niciun produs nu corespunde filtrelor selectate</p>
+                </div>
+              ) : (
               <div className="overflow-x-auto">
                 <Table>
                   <TableHeader>
@@ -135,7 +243,7 @@ const AdminProducts = () => {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {products.map((product) => (
+                    {filteredProducts.map((product) => (
                       <TableRow key={product.id}>
                         <TableCell>
                           <div className="flex items-center gap-2">
@@ -254,6 +362,7 @@ const AdminProducts = () => {
                   </TableBody>
                 </Table>
               </div>
+              )
             ) : (
               <div className="p-12 text-center">
                 <Package className="w-12 h-12 text-muted-foreground mx-auto mb-4" />

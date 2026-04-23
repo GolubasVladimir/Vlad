@@ -325,6 +325,46 @@ const PurchaseOrderManagement = () => {
                 )}
               </div>
 
+              {/* IMEI Inputs (admin-only, visible to user read-only after save) */}
+              <div className="space-y-2 bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900 rounded-xl p-4">
+                <label className="text-sm font-medium text-foreground">
+                  IMEI dispozitive ({imeiInputs.length})
+                </label>
+                <p className="text-xs text-muted-foreground mb-2">
+                  Vizibil utilizatorului doar după salvare. Userul nu poate modifica.
+                </p>
+                <div className="space-y-2">
+                  {imeiInputs.map((val, i) => (
+                    <Input
+                      key={i}
+                      placeholder={`IMEI #${i + 1}`}
+                      value={val}
+                      onChange={(e) => {
+                        const next = [...imeiInputs];
+                        next[i] = e.target.value;
+                        setImeiInputs(next);
+                      }}
+                    />
+                  ))}
+                </div>
+                <Button
+                  size="sm"
+                  onClick={() => setOrderImei.mutate({ orderId: selectedOrder.id, imeis: imeiInputs })}
+                  disabled={setOrderImei.isPending}
+                >
+                  {setOrderImei.isPending ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+                  Salvează IMEI
+                </Button>
+                {orderUnits.length > 0 && (
+                  <div className="mt-3 pt-3 border-t border-amber-200 dark:border-amber-900 text-xs">
+                    <p className="font-medium mb-1">IMEI înregistrate:</p>
+                    {orderUnits.filter((u) => u.imei).map((u) => (
+                      <p key={u.id} className="font-mono">{u.imei}</p>
+                    ))}
+                  </div>
+                )}
+              </div>
+
               {/* Notes */}
               <div className="space-y-2">
                 <label className="text-sm font-medium text-foreground">Internal Notes</label>

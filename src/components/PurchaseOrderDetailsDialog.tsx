@@ -2,6 +2,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Package, Calendar, Hash, Truck, Mail, User } from 'lucide-react';
 import { formatPrice } from '@/lib/currency';
 import { parseOrderItems, type PurchaseOrder } from '@/hooks/usePurchaseOrders';
+import { useOrderUnits } from '@/hooks/useOrderUnits';
 
 interface Props {
   order: PurchaseOrder | null;
@@ -12,6 +13,8 @@ interface Props {
 const PurchaseOrderDetailsDialog = ({ order, open, onOpenChange }: Props) => {
   if (!order) return null;
   const items = parseOrderItems(order.items);
+  const { data: orderUnits = [] } = useOrderUnits(order.id);
+  const imeis = orderUnits.filter((u) => u.imei).map((u) => u.imei!);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -116,6 +119,25 @@ const PurchaseOrderDetailsDialog = ({ order, open, onOpenChange }: Props) => {
               ))}
             </div>
           </div>
+
+          {imeis.length > 0 && (
+            <div className="border border-primary/30 bg-primary/5 rounded-xl p-4">
+              <h4 className="font-semibold text-foreground mb-2 flex items-center gap-2">
+                <Hash className="w-4 h-4" />
+                IMEI dispozitive
+              </h4>
+              <p className="text-xs text-muted-foreground mb-2">
+                Identificator unic - util pentru garanție și retur. Nu poate fi modificat.
+              </p>
+              <div className="space-y-1">
+                {imeis.map((imei, i) => (
+                  <p key={i} className="font-mono text-sm bg-background px-3 py-2 rounded border border-border">
+                    {imei}
+                  </p>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* Total */}
           <div className="flex items-center justify-between border-t border-border/50 pt-4">

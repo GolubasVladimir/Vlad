@@ -37,6 +37,11 @@ const ProductDetail = () => {
   const [selectedStorage, setSelectedStorage] = useState<string | null>(null);
   const [selectedColor, setSelectedColor] = useState<string | null>(null);
 
+  // Scroll to top when opening a product page
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  }, [id]);
+
   const hasVariants = variants.length > 0;
 
   const conditions = useMemo(

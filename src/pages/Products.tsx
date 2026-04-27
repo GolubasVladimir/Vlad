@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Package, Search, SlidersHorizontal, X } from 'lucide-react';
 import Header from '@/components/Header';
@@ -41,6 +41,11 @@ const Products = () => {
   });
 
   const { data: products, isLoading } = useProducts(getCategoryDbName(selectedCategoryId));
+
+  // Scroll to top when arriving on the catalog
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  }, []);
 
   // Get unique brands for filters
   const availableBrands = useMemo(() => {

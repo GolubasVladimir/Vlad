@@ -15,8 +15,14 @@ interface ProductFiltersProps {
 const conditionLabels: Record<string, string> = {
   new: 'Nou',
   'like-new': 'Ca Nou',
+  excellent: 'Excelent',
+  good: 'Bun',
   used: 'Folosit',
 };
+
+// Always show all standard conditions in the filter, even if no product
+// currently has that condition — so buyers can browse by state consistently.
+const ALL_CONDITIONS = ['new', 'like-new', 'excellent', 'good', 'used'];
 
 const ProductFilters = ({
   filters,

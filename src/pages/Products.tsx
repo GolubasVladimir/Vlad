@@ -7,7 +7,7 @@ import ProductCard from '@/components/ProductCard';
 import ProductFilters from '@/components/ProductFilters';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { useProducts } from '@/hooks/useProducts';
+import { useProductsWithVariants } from '@/hooks/useProductsWithVariants';
 import AuthModal from '@/components/AuthModal';
 import { formatPrice } from '@/lib/currency';
 import { productCategories, getCategoryLabel } from '@/data/categories';

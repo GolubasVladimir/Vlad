@@ -12,7 +12,8 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { Progress } from '@/components/ui/progress';
-import { useCart, cartLineKey } from '@/contexts/CartContext';
+import { useCart, cartLineKey, lineUnitPrice } from '@/contexts/CartContext';
+import { getBatteryInfo } from '@/data/batteryOptions';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';

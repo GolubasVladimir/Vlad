@@ -38,7 +38,6 @@ const Products = () => {
     priceMin: 0,
     priceMax: 100000,
     brands: [],
-    conditions: [],
   });
 
   const { data: products, isLoading } = useProducts(getCategoryDbName(selectedCategoryId));

@@ -9,20 +9,12 @@ interface ProductFiltersProps {
   filters: FilterState;
   onFiltersChange: (filters: FilterState) => void;
   availableBrands: string[];
-  availableConditions: string[];
 }
-
-const conditionLabels: Record<string, string> = {
-  new: 'Nou',
-  'like-new': 'Ca Nou',
-  used: 'Folosit',
-};
 
 const ProductFilters = ({
   filters,
   onFiltersChange,
   availableBrands,
-  availableConditions,
 }: ProductFiltersProps) => {
   const handlePriceChange = (values: number[]) => {
     onFiltersChange({
@@ -39,17 +31,10 @@ const ProductFilters = ({
     onFiltersChange({ ...filters, brands: newBrands });
   };
 
-  const toggleCondition = (condition: string) => {
-    const newConditions = filters.conditions.includes(condition)
-      ? filters.conditions.filter((c) => c !== condition)
-      : [...filters.conditions, condition];
-    onFiltersChange({ ...filters, conditions: newConditions });
-  };
-
   return (
     <Card>
       <CardContent className="p-6">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Price Range */}
           <div>
             <Label className="text-sm font-medium mb-4 block">
@@ -90,31 +75,6 @@ const ProductFilters = ({
               ))}
               {availableBrands.length === 0 && (
                 <p className="text-sm text-muted-foreground">Nu sunt mărci disponibile</p>
-              )}
-            </div>
-          </div>
-
-          {/* Conditions */}
-          <div>
-            <Label className="text-sm font-medium mb-4 block">Stare</Label>
-            <div className="space-y-2">
-              {availableConditions.map((condition) => (
-                <div key={condition} className="flex items-center space-x-2">
-                  <Checkbox
-                    id={`condition-${condition}`}
-                    checked={filters.conditions.includes(condition)}
-                    onCheckedChange={() => toggleCondition(condition)}
-                  />
-                  <Label
-                    htmlFor={`condition-${condition}`}
-                    className="text-sm font-normal cursor-pointer capitalize"
-                  >
-                    {conditionLabels[condition] || condition}
-                  </Label>
-                </div>
-              ))}
-              {availableConditions.length === 0 && (
-                <p className="text-sm text-muted-foreground">Nu sunt stări disponibile</p>
               )}
             </div>
           </div>

@@ -27,7 +27,6 @@ export interface FilterState {
   priceMin: number;
   priceMax: number;
   brands: string[];
-  conditions: string[];
 }
 
 const Products = () => {
@@ -39,20 +38,14 @@ const Products = () => {
     priceMin: 0,
     priceMax: 100000,
     brands: [],
-    conditions: [],
   });
 
   const { data: products, isLoading } = useProducts(getCategoryDbName(selectedCategoryId));
 
-  // Get unique brands and conditions for filters
+  // Get unique brands for filters
   const availableBrands = useMemo(() => {
     if (!products) return [];
     return [...new Set(products.map((p) => p.brand))].sort();
-  }, [products]);
-
-  const availableConditions = useMemo(() => {
-    if (!products) return [];
-    return [...new Set(products.map((p) => p.condition))];
   }, [products]);
 
   // Filter products
@@ -82,11 +75,6 @@ const Products = () => {
         return false;
       }
 
-      // Condition filter
-      if (filters.conditions.length > 0 && !filters.conditions.includes(product.condition)) {
-        return false;
-      }
-
       return true;
     });
 
@@ -95,10 +83,9 @@ const Products = () => {
     return [...filtered].sort((a, b) => collator.compare(a.name, b.name));
   }, [products, searchQuery, filters]);
 
-  const hasActiveFilters = 
-    filters.brands.length > 0 || 
-    filters.conditions.length > 0 || 
-    filters.priceMin > 0 || 
+  const hasActiveFilters =
+    filters.brands.length > 0 ||
+    filters.priceMin > 0 ||
     filters.priceMax < 100000;
 
   const clearFilters = () => {
@@ -106,7 +93,6 @@ const Products = () => {
       priceMin: 0,
       priceMax: 100000,
       brands: [],
-      conditions: [],
     });
     setSearchQuery('');
   };
@@ -174,7 +160,6 @@ const Products = () => {
                 filters={filters}
                 onFiltersChange={setFilters}
                 availableBrands={availableBrands}
-                availableConditions={availableConditions}
               />
             </motion.div>
           )}
@@ -230,23 +215,6 @@ const Products = () => {
                       setFilters({
                         ...filters,
                         brands: filters.brands.filter((b) => b !== brand),
-                      })
-                    }
-                  />
-                </span>
-              ))}
-              {filters.conditions.map((condition) => (
-                <span
-                  key={condition}
-                  className="bg-primary/10 text-primary px-3 py-1 rounded-full text-sm flex items-center gap-1"
-                >
-                  {condition}
-                  <X
-                    className="w-3 h-3 cursor-pointer"
-                    onClick={() =>
-                      setFilters({
-                        ...filters,
-                        conditions: filters.conditions.filter((c) => c !== condition),
                       })
                     }
                   />

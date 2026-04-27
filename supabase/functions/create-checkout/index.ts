@@ -28,6 +28,20 @@ interface CartItem {
   };
   quantity: number;
   variant_id?: string;
+  battery_option?: 'standard' | 'new';
+  battery_fee?: number;
+}
+
+// Server-side battery fee calculation (must match src/data/batteryOptions.ts)
+function getNewBatteryFee(basePrice: number): number {
+  if (basePrice < 7000) return 500;
+  if (basePrice <= 13000) return 800;
+  return 1500;
+}
+function supportsBatteryOption(category?: string | null): boolean {
+  if (!category) return false;
+  const c = category.toLowerCase();
+  return c.includes('smartphone') || c.includes('telefon');
 }
 
 interface CheckoutRequest {
@@ -92,6 +106,17 @@ serve(async (req) => {
       }
     }
 
+    // Server-side battery fee validation: only smartphones, recompute fee from base price
+    for (const it of items) {
+      const opt = it.battery_option ?? 'standard';
+      if (opt === 'new' && supportsBatteryOption(it.product.category)) {
+        it.battery_fee = getNewBatteryFee(Number(it.product.price));
+      } else {
+        it.battery_option = 'standard';
+        it.battery_fee = 0;
+      }
+    }
+
     // Get user if authenticated
     let user = null;
     const authHeader = req.headers.get("Authorization");
@@ -118,23 +143,47 @@ serve(async (req) => {
       customerId = customers.data[0].id;
     }
 
-    // Create line items for Stripe (MDL currency)
-    const lineItems = items.map((item) => ({
+    // Create line items for Stripe (MDL currency).
+    // Battery upgrade is added as a separate line so the buyer sees it itemized.
+    const lineItems: Array<{
       price_data: {
-        currency: "mdl",
-        product_data: {
-          name: item.product.name,
-          description: item.product.brand,
-          images: item.product.image_url ? [item.product.image_url] : [],
+        currency: string;
+        product_data: { name: string; description?: string; images?: string[] };
+        unit_amount: number;
+      };
+      quantity: number;
+    }> = [];
+    for (const item of items) {
+      lineItems.push({
+        price_data: {
+          currency: "mdl",
+          product_data: {
+            name: item.product.name,
+            description: item.product.brand,
+            images: item.product.image_url ? [item.product.image_url] : [],
+          },
+          unit_amount: Math.round(item.product.price * 100),
         },
-        unit_amount: Math.round(item.product.price * 100), // Convert to bani (MDL cents)
-      },
-      quantity: item.quantity,
-    }));
+        quantity: item.quantity,
+      });
+      if ((item.battery_fee ?? 0) > 0) {
+        lineItems.push({
+          price_data: {
+            currency: "mdl",
+            product_data: {
+              name: `Baterie nouă - ${item.product.name}`,
+              description: 'Capacitate baterie 100%',
+            },
+            unit_amount: Math.round((item.battery_fee ?? 0) * 100),
+          },
+          quantity: item.quantity,
+        });
+      }
+    }
 
     // Calculate total
     const totalAmount = items.reduce(
-      (sum, item) => sum + item.product.price * item.quantity,
+      (sum, item) => sum + (item.product.price + (item.battery_fee ?? 0)) * item.quantity,
       0
     );
 
@@ -209,6 +258,8 @@ serve(async (req) => {
         price: i.product.price,
         quantity: i.quantity,
         image_url: i.product.image_url,
+        battery_option: i.battery_option ?? 'standard',
+        battery_fee: i.battery_fee ?? 0,
       })),
       total_amount: finalAmount,
       status: "pending",

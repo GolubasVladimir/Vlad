@@ -12,7 +12,8 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { Progress } from '@/components/ui/progress';
-import { useCart, cartLineKey } from '@/contexts/CartContext';
+import { useCart, cartLineKey, lineUnitPrice } from '@/contexts/CartContext';
+import { getBatteryInfo } from '@/data/batteryOptions';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
@@ -65,6 +66,8 @@ const CartDrawer = ({ onAuthRequired }: CartDrawerProps) => {
             },
             quantity: item.quantity,
             variant_id: item.variant?.id,
+            battery_option: item.batteryOption ?? 'standard',
+            battery_fee: item.batteryFee ?? 0,
           })),
           customerEmail: user?.email,
           loyaltyDiscountPercent: discountPct,
@@ -144,8 +147,14 @@ const CartDrawer = ({ onAuthRequired }: CartDrawerProps) => {
                           .join(' • ')}
                       </p>
                     )}
+                    {item.batteryOption && item.batteryOption !== 'standard' && (
+                      <p className="text-xs text-primary mt-0.5 font-medium">
+                        🔋 {getBatteryInfo(item.batteryOption).label}
+                        {item.batteryFee ? ` (+${formatPrice(item.batteryFee)})` : ''}
+                      </p>
+                    )}
                     <p className="font-semibold text-foreground mt-1">
-                      {formatPrice(item.product.price)}
+                      {formatPrice(lineUnitPrice(item))}
                     </p>
                   </div>
                   <div className="flex flex-col items-end gap-2">

@@ -16,6 +16,12 @@ import { formatPrice } from '@/lib/currency';
 import { cn } from '@/lib/utils';
 import { CONDITION_INFO, getConditionInfo, sortConditions } from '@/data/conditionInfo';
 import { getModelDescription } from '@/data/modelDescriptions';
+import {
+  BATTERY_OPTIONS,
+  getNewBatteryFee,
+  supportsBatteryOption,
+  type BatteryOption,
+} from '@/data/batteryOptions';
 
 const conditionColors: Record<string, string> = {
   new: 'bg-primary/10 text-primary',
@@ -36,6 +42,7 @@ const ProductDetail = () => {
   const [selectedCondition, setSelectedCondition] = useState<string | null>(null);
   const [selectedStorage, setSelectedStorage] = useState<string | null>(null);
   const [selectedColor, setSelectedColor] = useState<string | null>(null);
+  const [selectedBattery, setSelectedBattery] = useState<BatteryOption>('standard');
 
   // Scroll to top when opening a product page
   useEffect(() => {
@@ -111,15 +118,19 @@ const ProductDetail = () => {
     );
   }, [variants, hasVariants, selectedCondition, selectedStorage, selectedColor, storages.length, colors.length]);
 
-  const displayPrice = selectedVariant ? Number(selectedVariant.price) : product?.price ?? 0;
+  const basePrice = selectedVariant ? Number(selectedVariant.price) : product?.price ?? 0;
+  const showBatteryOption = supportsBatteryOption(product?.category);
+  const batteryFee =
+    showBatteryOption && selectedBattery === 'new' ? getNewBatteryFee(basePrice) : 0;
+  const displayPrice = basePrice + batteryFee;
   const displayCondition = selectedVariant?.condition || product?.condition || 'new';
   const displayStorage = selectedVariant?.storage || product?.storage;
   const displayColor = selectedVariant?.color || product?.color;
 
-  const cartKey = selectedVariant ? `${product?.id}::${selectedVariant.id}` : product?.id;
   const isInCart = product ? items.some((item) => {
-    if (selectedVariant) return item.variant?.id === selectedVariant.id;
-    return item.product.id === product.id && !item.variant;
+    const sameBattery = (item.batteryOption ?? 'standard') === (showBatteryOption ? selectedBattery : 'standard');
+    if (selectedVariant) return item.variant?.id === selectedVariant.id && sameBattery;
+    return item.product.id === product.id && !item.variant && sameBattery;
   }) : false;
 
   const isOutOfStock =
@@ -136,7 +147,7 @@ const ProductDetail = () => {
       toast.error('Momentan nu mai este pe stoc. Alege alte specificații sau alt model.');
       return;
     }
-    addToCart(product, selectedVariant);
+    addToCart(product, selectedVariant, showBatteryOption ? selectedBattery : 'standard');
     toast.success(`${product.name} adăugat în coș!`);
   };
 
@@ -268,6 +279,43 @@ const ProductDetail = () => {
                                   {info.description}
                                 </div>
                               )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                  {showBatteryOption && (
+                    <div>
+                      <p className="text-sm font-medium text-foreground mb-2">Baterie</p>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        {BATTERY_OPTIONS.map((opt) => {
+                          const isSelected = selectedBattery === opt.key;
+                          const fee = opt.key === 'new' ? getNewBatteryFee(basePrice) : 0;
+                          return (
+                            <button
+                              key={opt.key}
+                              onClick={() => setSelectedBattery(opt.key)}
+                              className={cn(
+                                'text-left px-4 py-3 rounded-lg border transition-all',
+                                isSelected
+                                  ? 'border-primary bg-primary/10'
+                                  : 'border-border hover:border-primary/50'
+                              )}
+                            >
+                              <div className="flex items-center justify-between gap-2">
+                                <div className={cn('font-medium text-sm', isSelected ? 'text-primary' : 'text-foreground')}>
+                                  {opt.label}
+                                </div>
+                                {fee > 0 && (
+                                  <div className={cn('text-xs font-semibold', isSelected ? 'text-primary' : 'text-muted-foreground')}>
+                                    +{formatPrice(fee)}
+                                  </div>
+                                )}
+                              </div>
+                              <div className="text-xs text-muted-foreground mt-0.5 leading-snug">
+                                {opt.description}
+                              </div>
                             </button>
                           );
                         })}

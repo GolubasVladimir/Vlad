@@ -95,9 +95,17 @@ const ProductDetail = () => {
 
   const selectedVariant: ProductVariant | undefined = useMemo(() => {
     if (!hasVariants) return undefined;
-    return variants.find(
+    // Try exact match first
+    const exact = variants.find(
       (v) =>
         v.condition === selectedCondition &&
+        (storages.length === 0 || v.storage === selectedStorage) &&
+        (colors.length === 0 || v.color === selectedColor)
+    );
+    if (exact) return exact;
+    // Fallback: same color+storage, any condition (so buyer still sees a price/photo)
+    return variants.find(
+      (v) =>
         (storages.length === 0 || v.storage === selectedStorage) &&
         (colors.length === 0 || v.color === selectedColor)
     );

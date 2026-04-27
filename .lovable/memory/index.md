@@ -33,4 +33,5 @@ Admin Setup: Roles assigned via manual SQL entry to `user_roles` table, checked 
 - [Navigation Logic](mem://tech/navigation-logic) — Anchor link cross-page navigation
 - [Notifications](mem://features/notifications) — Automated email system for buyback and purchase orders
 - [Model Specs System](mem://features/model-specs-system) — Per-model storage/color filtering across sell flow, admin product form, and variants manager
+- [Battery Upgrade Option](mem://features/battery-upgrade-option) — Optional "Baterie nouă" add-on for smartphones with tiered pricing
 - [Auto-import Color Images](mem://features/auto-import-color-images) — Scrape retail product URLs via Firecrawl to auto-fill per-color galleries

@@ -1,6 +1,8 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import type { Product } from '@/hooks/useProducts';
 import type { ProductVariant } from '@/hooks/useProductVariants';
+import type { BatteryOption } from '@/data/batteryOptions';
+import { getNewBatteryFee } from '@/data/batteryOptions';
 
 export interface CartItem {
   product: Product;
@@ -12,11 +14,13 @@ export interface CartItem {
     color: string | null;
     price: number;
   };
+  batteryOption?: BatteryOption;
+  batteryFee?: number;
 }
 
 interface CartContextType {
   items: CartItem[];
-  addToCart: (product: Product, variant?: ProductVariant) => void;
+  addToCart: (product: Product, variant?: ProductVariant, batteryOption?: BatteryOption) => void;
   removeFromCart: (key: string) => void;
   updateQuantity: (key: string, quantity: number) => void;
   clearCart: () => void;
@@ -28,9 +32,16 @@ const CartContext = createContext<CartContextType | undefined>(undefined);
 
 const CART_STORAGE_KEY = 'techflip-cart';
 
-// Identify cart line by product + variant combination
-export const cartLineKey = (item: CartItem) =>
-  item.variant ? `${item.product.id}::${item.variant.id}` : item.product.id;
+// Identify cart line by product + variant + battery option combination
+export const cartLineKey = (item: CartItem) => {
+  const base = item.variant ? `${item.product.id}::${item.variant.id}` : item.product.id;
+  return item.batteryOption && item.batteryOption !== 'standard'
+    ? `${base}::bat-${item.batteryOption}`
+    : base;
+};
+
+export const lineUnitPrice = (item: CartItem) =>
+  item.product.price + (item.batteryFee ?? 0);
 
 export const CartProvider = ({ children }: { children: ReactNode }) => {
   const [items, setItems] = useState<CartItem[]>(() => {
@@ -42,7 +53,10 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
   }, [items]);
 
-  const addToCart = (product: Product, variant?: ProductVariant) => {
+  const addToCart = (product: Product, variant?: ProductVariant, batteryOption: BatteryOption = 'standard') => {
+    const basePrice = variant ? Number(variant.price) : product.price;
+    const batteryFee = batteryOption === 'new' ? getNewBatteryFee(basePrice) : 0;
+
     const newItem: CartItem = variant
       ? {
           product: {
@@ -60,8 +74,10 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
             color: variant.color,
             price: Number(variant.price),
           },
+          batteryOption,
+          batteryFee,
         }
-      : { product, quantity: 1 };
+      : { product, quantity: 1, batteryOption, batteryFee };
     const newKey = cartLineKey(newItem);
     setItems((prev) => {
       const existing = prev.find((it) => cartLineKey(it) === newKey);
@@ -94,7 +110,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
 
   const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
   const totalPrice = items.reduce(
-    (sum, item) => sum + item.product.price * item.quantity,
+    (sum, item) => sum + lineUnitPrice(item) * item.quantity,
     0
   );
 

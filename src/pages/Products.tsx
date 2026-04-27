@@ -27,7 +27,6 @@ export interface FilterState {
   priceMin: number;
   priceMax: number;
   brands: string[];
-  conditions: string[];
 }
 
 const Products = () => {

@@ -60,7 +60,10 @@ const PurchaseOrderDetailsDialog = ({ order, open, onOpenChange }: Props) => {
           <div>
             <h3 className="font-semibold text-foreground mb-3">Produse achiziționate</h3>
             <div className="space-y-3">
-              {items.map((item, i) => (
+              {items.map((item, i) => {
+                const batteryFee = Number((item as any).battery_fee || 0);
+                const hasNewBattery = (item as any).battery_option === 'new' && batteryFee > 0;
+                return (
                 <div key={i} className="border border-border/50 rounded-xl p-4 bg-muted/20">
                   <div className="flex gap-4">
                     {item.image_url ? (
@@ -80,6 +83,7 @@ const PurchaseOrderDetailsDialog = ({ order, open, onOpenChange }: Props) => {
                       </h4>
                       <p className="text-sm text-muted-foreground mb-3">
                         Cantitate: {item.quantity} • {formatPrice(item.price)}
+                        {hasNewBattery && ` + Baterie nouă ${formatPrice(batteryFee)}`}
                       </p>
                       <div className="grid grid-cols-2 gap-2 text-sm">
                         {item.brand && (
@@ -112,11 +116,18 @@ const PurchaseOrderDetailsDialog = ({ order, open, onOpenChange }: Props) => {
                             <p className="font-medium text-foreground capitalize">{item.category}</p>
                           </div>
                         )}
+                        {hasNewBattery && (
+                          <div>
+                            <span className="text-muted-foreground">Baterie</span>
+                            <p className="font-medium text-primary">🔋 Baterie nouă (+{formatPrice(batteryFee)})</p>
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
           </div>
 

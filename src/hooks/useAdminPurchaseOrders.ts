@@ -11,6 +11,8 @@ interface OrderItem {
   price: number;
   quantity: number;
   image_url?: string;
+  battery_option?: 'standard' | 'new';
+  battery_fee?: number;
 }
 
 interface ShippingAddress {

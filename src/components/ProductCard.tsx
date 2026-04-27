@@ -3,15 +3,20 @@ import { motion } from 'framer-motion';
 import { ShoppingCart, Package, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { useCart } from '@/contexts/CartContext';
+import { useCart, cartLineKey } from '@/contexts/CartContext';
 import { toast } from 'sonner';
 import type { Product } from '@/hooks/useProducts';
-import { cn } from '@/lib/utils';
+import type { ProductVariant } from '@/hooks/useProductVariants';
 import { formatPrice } from '@/lib/currency';
 
 interface ProductCardProps {
   product: Product;
   index?: number;
+  variant?: ProductVariant;
+  displayPrice?: number;
+  displayCondition?: string;
+  displayStorage?: string | null;
+  displayColor?: string | null;
 }
 
 import { getConditionInfo } from '@/data/conditionInfo';
@@ -24,18 +29,39 @@ const conditionColors: Record<string, string> = {
   used: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400',
 };
 
-const ProductCard = ({ product, index = 0 }: ProductCardProps) => {
+const ProductCard = ({
+  product,
+  index = 0,
+  variant,
+  displayPrice,
+  displayCondition,
+  displayStorage,
+  displayColor,
+}: ProductCardProps) => {
   const { addToCart, items } = useCart();
-  const isInCart = items.some((item) => item.product.id === product.id);
+
+  const condition = displayCondition ?? product.condition;
+  const price = displayPrice ?? Number(product.price);
+  const storage = displayStorage ?? product.storage;
+  const color = displayColor ?? product.color;
+
+  // Cart key matching CartContext.cartLineKey logic
+  const lineKey = variant ? `${product.id}::${variant.id}` : product.id;
+  const isInCart = items.some((item) => cartLineKey(item) === lineKey);
 
   const thumbnail = product.image_url || product.images?.[0] || null;
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    addToCart(product);
-    toast.success(`${product.name} adăugat în coș!`);
+    addToCart(product, variant);
+    toast.success(`${product.name} (${getConditionInfo(condition).label}) adăugat în coș!`);
   };
+
+  // Link to product detail; preselect this condition if we have a variant
+  const detailHref = variant
+    ? `/products/${product.id}?condition=${encodeURIComponent(condition)}&variant=${variant.id}`
+    : `/products/${product.id}`;
 
   return (
     <motion.div
@@ -44,7 +70,7 @@ const ProductCard = ({ product, index = 0 }: ProductCardProps) => {
       transition={{ delay: index * 0.05 }}
       className="group bg-card rounded-2xl border border-border/50 shadow-card overflow-hidden hover:shadow-lg transition-all duration-300"
     >
-      <Link to={`/products/${product.id}`}>
+      <Link to={detailHref}>
         {/* Image Section — single thumbnail only */}
         <div className="relative aspect-square bg-muted/30 flex items-center justify-center p-8">
           {thumbnail ? (
@@ -64,10 +90,10 @@ const ProductCard = ({ product, index = 0 }: ProductCardProps) => {
               {product.brand}
             </Badge>
             <Badge
-              className={`text-xs ${conditionColors[product.condition] || 'bg-secondary text-secondary-foreground'}`}
-              title={getConditionInfo(product.condition).description}
+              className={`text-xs ${conditionColors[condition] || 'bg-secondary text-secondary-foreground'}`}
+              title={getConditionInfo(condition).description}
             >
-              {getConditionInfo(product.condition).label}
+              {getConditionInfo(condition).label}
             </Badge>
           </div>
 
@@ -76,9 +102,9 @@ const ProductCard = ({ product, index = 0 }: ProductCardProps) => {
           </h3>
 
           {/* Condition description — gives buyers context at a glance */}
-          {getConditionInfo(product.condition).description && (
+          {getConditionInfo(condition).description && (
             <p className="text-xs text-muted-foreground/90 italic mb-2 line-clamp-2">
-              {getConditionInfo(product.condition).description}
+              {getConditionInfo(condition).description}
             </p>
           )}
 
@@ -87,17 +113,17 @@ const ProductCard = ({ product, index = 0 }: ProductCardProps) => {
           </p>
 
           <div className="flex items-center gap-2 text-xs text-muted-foreground mb-4">
-            {product.storage && <span>{product.storage}</span>}
-            {product.storage && product.color && <span>•</span>}
-            {product.color && <span>{product.color}</span>}
+            {storage && <span>{storage}</span>}
+            {storage && color && <span>•</span>}
+            {color && <span>{color}</span>}
           </div>
 
           <div className="flex items-center justify-between">
             <span className="text-2xl font-bold text-foreground">
-              {formatPrice(product.price)}
+              {formatPrice(price)}
             </span>
-            <Button 
-              size="sm" 
+            <Button
+              size="sm"
               variant={isInCart ? "secondary" : "hero"}
               onClick={handleAddToCart}
             >

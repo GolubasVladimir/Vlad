@@ -42,15 +42,10 @@ const Products = () => {
 
   const { data: products, isLoading } = useProducts(getCategoryDbName(selectedCategoryId));
 
-  // Get unique brands and conditions for filters
+  // Get unique brands for filters
   const availableBrands = useMemo(() => {
     if (!products) return [];
     return [...new Set(products.map((p) => p.brand))].sort();
-  }, [products]);
-
-  const availableConditions = useMemo(() => {
-    if (!products) return [];
-    return [...new Set(products.map((p) => p.condition))];
   }, [products]);
 
   // Filter products
@@ -80,11 +75,6 @@ const Products = () => {
         return false;
       }
 
-      // Condition filter
-      if (filters.conditions.length > 0 && !filters.conditions.includes(product.condition)) {
-        return false;
-      }
-
       return true;
     });
 
@@ -93,10 +83,9 @@ const Products = () => {
     return [...filtered].sort((a, b) => collator.compare(a.name, b.name));
   }, [products, searchQuery, filters]);
 
-  const hasActiveFilters = 
-    filters.brands.length > 0 || 
-    filters.conditions.length > 0 || 
-    filters.priceMin > 0 || 
+  const hasActiveFilters =
+    filters.brands.length > 0 ||
+    filters.priceMin > 0 ||
     filters.priceMax < 100000;
 
   const clearFilters = () => {
@@ -104,7 +93,6 @@ const Products = () => {
       priceMin: 0,
       priceMax: 100000,
       brands: [],
-      conditions: [],
     });
     setSearchQuery('');
   };

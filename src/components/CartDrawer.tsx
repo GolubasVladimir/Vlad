@@ -145,8 +145,14 @@ const CartDrawer = ({ onAuthRequired }: CartDrawerProps) => {
                           .join(' • ')}
                       </p>
                     )}
+                    {item.batteryOption && item.batteryOption !== 'standard' && (
+                      <p className="text-xs text-primary mt-0.5 font-medium">
+                        🔋 {getBatteryInfo(item.batteryOption).label}
+                        {item.batteryFee ? ` (+${formatPrice(item.batteryFee)})` : ''}
+                      </p>
+                    )}
                     <p className="font-semibold text-foreground mt-1">
-                      {formatPrice(item.product.price)}
+                      {formatPrice(lineUnitPrice(item))}
                     </p>
                   </div>
                   <div className="flex flex-col items-end gap-2">

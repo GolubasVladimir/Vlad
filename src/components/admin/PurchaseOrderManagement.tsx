@@ -307,27 +307,37 @@ const PurchaseOrderManagement = () => {
               <div className="bg-muted/50 rounded-xl p-4">
                 <h3 className="font-semibold text-foreground mb-3">Order Items</h3>
                 <div className="space-y-3">
-                  {selectedOrder.items.map((item, idx) => (
-                    <div key={idx} className="flex items-center gap-4">
-                      {item.image_url && (
-                        <img 
-                          src={item.image_url} 
-                          alt={item.name}
-                          className="w-12 h-12 object-cover rounded-lg"
-                        />
-                      )}
-                      <div className="flex-1">
-                        <p className="font-medium text-foreground">{item.name}</p>
-                        <p className="text-sm text-muted-foreground">
-                          Qty: {item.quantity}
-                          {(item as any).condition && ` • ${(item as any).condition}`}
-                          {(item as any).storage && ` • ${(item as any).storage}`}
-                          {(item as any).color && ` • ${(item as any).color}`}
-                        </p>
+                  {selectedOrder.items.map((item, idx) => {
+                    const batteryFee = Number((item as any).battery_fee || 0);
+                    const hasNewBattery = (item as any).battery_option === 'new' && batteryFee > 0;
+                    const lineTotal = (item.price + (hasNewBattery ? batteryFee : 0)) * item.quantity;
+                    return (
+                      <div key={idx} className="flex items-center gap-4">
+                        {item.image_url && (
+                          <img 
+                            src={item.image_url} 
+                            alt={item.name}
+                            className="w-12 h-12 object-cover rounded-lg"
+                          />
+                        )}
+                        <div className="flex-1">
+                          <p className="font-medium text-foreground">{item.name}</p>
+                          <p className="text-sm text-muted-foreground">
+                            Qty: {item.quantity}
+                            {(item as any).condition && ` • ${(item as any).condition}`}
+                            {(item as any).storage && ` • ${(item as any).storage}`}
+                            {(item as any).color && ` • ${(item as any).color}`}
+                          </p>
+                          {hasNewBattery && (
+                            <p className="text-sm text-primary font-medium mt-1">
+                              🔋 Baterie nouă: +{formatPrice(batteryFee)} / buc
+                            </p>
+                          )}
+                        </div>
+                        <p className="font-bold text-foreground">{formatPrice(lineTotal)}</p>
                       </div>
-                      <p className="font-bold text-foreground">{formatPrice(item.price * item.quantity)}</p>
-                    </div>
-                  ))}
+                    );
+                  })}
                   <div className="border-t border-border pt-3 flex justify-between">
                     <span className="font-semibold">Total</span>
                     <span className="font-bold text-primary">{formatPrice(Number(selectedOrder.total_amount))}</span>

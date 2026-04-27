@@ -17,7 +17,7 @@ const CheckoutSuccess = () => {
   const [orderDetails, setOrderDetails] = useState<{
     id: string;
     total: number;
-    items: Array<{ name: string; quantity: number; price: number }>;
+    items: Array<{ name: string; quantity: number; price: number; battery_option?: string; battery_fee?: number }>;
   } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -120,16 +120,32 @@ const CheckoutSuccess = () => {
                 </p>
                 
                 <div className="space-y-3 mb-4">
-                  {orderDetails.items.map((item, index) => (
-                    <div key={index} className="flex justify-between text-sm">
-                      <span className="text-muted-foreground">
-                        {item.name} × {item.quantity}
-                      </span>
-                      <span className="font-medium text-foreground">
-                        {formatPrice(item.price * item.quantity)}
-                      </span>
-                    </div>
-                  ))}
+                  {orderDetails.items.map((item, index) => {
+                    const batteryFee = Number(item.battery_fee || 0);
+                    const hasNewBattery = item.battery_option === 'new' && batteryFee > 0;
+                    return (
+                      <div key={index} className="space-y-1">
+                        <div className="flex justify-between text-sm">
+                          <span className="text-muted-foreground">
+                            {item.name} × {item.quantity}
+                          </span>
+                          <span className="font-medium text-foreground">
+                            {formatPrice(item.price * item.quantity)}
+                          </span>
+                        </div>
+                        {hasNewBattery && (
+                          <div className="flex justify-between text-xs pl-3">
+                            <span className="text-muted-foreground">
+                              🔋 Baterie nouă × {item.quantity}
+                            </span>
+                            <span className="font-medium text-foreground">
+                              +{formatPrice(batteryFee * item.quantity)}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
                 
                 <div className="border-t border-border pt-4 flex justify-between">

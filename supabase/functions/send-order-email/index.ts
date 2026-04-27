@@ -20,6 +20,8 @@ interface OrderItem {
   price: number;
   quantity: number;
   image_url?: string;
+  battery_option?: 'standard' | 'new';
+  battery_fee?: number;
 }
 
 interface EmailRequest {
@@ -105,14 +107,23 @@ serve(async (req) => {
     let to: string[];
 
     const itemsList = items
-      .map(
-        (item) =>
-          `<tr>
+      .map((item) => {
+        const fee = Number(item.battery_fee || 0);
+        const hasNewBattery = item.battery_option === 'new' && fee > 0;
+        const lineTotal = (item.price + (hasNewBattery ? fee : 0)) * item.quantity;
+        const batteryRow = hasNewBattery
+          ? `<tr>
+              <td style="padding: 8px 12px 8px 24px; border-bottom: 1px solid #eee; color: #666; font-size: 13px;">🔋 Baterie nouă (100% sănătate)</td>
+              <td style="padding: 8px 12px; border-bottom: 1px solid #eee; text-align: center; color: #666; font-size: 13px;">${item.quantity}</td>
+              <td style="padding: 8px 12px; border-bottom: 1px solid #eee; text-align: right; color: #666; font-size: 13px;">+${fee.toFixed(2)} MDL</td>
+            </tr>`
+          : '';
+        return `<tr>
             <td style="padding: 12px; border-bottom: 1px solid #eee;">${item.name}</td>
             <td style="padding: 12px; border-bottom: 1px solid #eee; text-align: center;">${item.quantity}</td>
-            <td style="padding: 12px; border-bottom: 1px solid #eee; text-align: right;">${item.price.toFixed(2)} MDL</td>
-          </tr>`
-      )
+            <td style="padding: 12px; border-bottom: 1px solid #eee; text-align: right;">${lineTotal.toFixed(2)} MDL</td>
+          </tr>${batteryRow}`;
+      })
       .join("");
 
     const orderTable = `

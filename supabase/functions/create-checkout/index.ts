@@ -258,6 +258,8 @@ serve(async (req) => {
         price: i.product.price,
         quantity: i.quantity,
         image_url: i.product.image_url,
+        battery_option: i.battery_option ?? 'standard',
+        battery_fee: i.battery_fee ?? 0,
       })),
       total_amount: finalAmount,
       status: "pending",

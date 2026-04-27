@@ -42,24 +42,26 @@ const Products = () => {
     conditions: [],
   });
 
-  const { data: products, isLoading } = useProducts(getCategoryDbName(selectedCategoryId));
+  const { data: cards, isLoading } = useProductsWithVariants(getCategoryDbName(selectedCategoryId));
 
-  // Get unique brands and conditions for filters
-  const availableBrands = useMemo(() => {
-    if (!products) return [];
-    return [...new Set(products.map((p) => p.brand))].sort();
-  }, [products]);
+  // Get unique brands and conditions for filters (from expanded cards)
+  const availableBrands = useMemo<string[]>(() => {
+    if (!cards) return [];
+    return [...new Set(cards.map((c) => c.product.brand))].sort();
+  }, [cards]);
 
-  const availableConditions = useMemo(() => {
-    if (!products) return [];
-    return [...new Set(products.map((p) => p.condition))];
-  }, [products]);
+  const availableConditions = useMemo<string[]>(() => {
+    if (!cards) return [];
+    return [...new Set(cards.map((c) => c.displayCondition))];
+  }, [cards]);
 
-  // Filter products
-  const filteredProducts = useMemo(() => {
-    if (!products) return [];
+  // Filter cards
+  const filteredCards = useMemo(() => {
+    if (!cards) return [];
 
-    const filtered = products.filter((product) => {
+    const filtered = cards.filter((card) => {
+      const product = card.product;
+
       // Search filter
       if (searchQuery) {
         const query = searchQuery.toLowerCase();
@@ -72,8 +74,8 @@ const Products = () => {
         }
       }
 
-      // Price filter
-      if (product.price < filters.priceMin || product.price > filters.priceMax) {
+      // Price filter (use card display price = variant price when present)
+      if (card.displayPrice < filters.priceMin || card.displayPrice > filters.priceMax) {
         return false;
       }
 
@@ -82,18 +84,22 @@ const Products = () => {
         return false;
       }
 
-      // Condition filter
-      if (filters.conditions.length > 0 && !filters.conditions.includes(product.condition)) {
+      // Condition filter (use the card's resolved condition)
+      if (filters.conditions.length > 0 && !filters.conditions.includes(card.displayCondition)) {
         return false;
       }
 
       return true;
     });
 
-    // Natural sort by name (so iPhone 13 comes before iPhone 17)
+    // Natural sort by name then condition
     const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
-    return [...filtered].sort((a, b) => collator.compare(a.name, b.name));
-  }, [products, searchQuery, filters]);
+    return [...filtered].sort((a, b) => {
+      const byName = collator.compare(a.product.name, b.product.name);
+      if (byName !== 0) return byName;
+      return collator.compare(a.displayCondition, b.displayCondition);
+    });
+  }, [cards, searchQuery, filters]);
 
   const hasActiveFilters = 
     filters.brands.length > 0 || 

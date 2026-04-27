@@ -106,6 +106,17 @@ serve(async (req) => {
       }
     }
 
+    // Server-side battery fee validation: only smartphones, recompute fee from base price
+    for (const it of items) {
+      const opt = it.battery_option ?? 'standard';
+      if (opt === 'new' && supportsBatteryOption(it.product.category)) {
+        it.battery_fee = getNewBatteryFee(Number(it.product.price));
+      } else {
+        it.battery_option = 'standard';
+        it.battery_fee = 0;
+      }
+    }
+
     // Get user if authenticated
     let user = null;
     const authHeader = req.headers.get("Authorization");
@@ -132,23 +143,47 @@ serve(async (req) => {
       customerId = customers.data[0].id;
     }
 
-    // Create line items for Stripe (MDL currency)
-    const lineItems = items.map((item) => ({
+    // Create line items for Stripe (MDL currency).
+    // Battery upgrade is added as a separate line so the buyer sees it itemized.
+    const lineItems: Array<{
       price_data: {
-        currency: "mdl",
-        product_data: {
-          name: item.product.name,
-          description: item.product.brand,
-          images: item.product.image_url ? [item.product.image_url] : [],
+        currency: string;
+        product_data: { name: string; description?: string; images?: string[] };
+        unit_amount: number;
+      };
+      quantity: number;
+    }> = [];
+    for (const item of items) {
+      lineItems.push({
+        price_data: {
+          currency: "mdl",
+          product_data: {
+            name: item.product.name,
+            description: item.product.brand,
+            images: item.product.image_url ? [item.product.image_url] : [],
+          },
+          unit_amount: Math.round(item.product.price * 100),
         },
-        unit_amount: Math.round(item.product.price * 100), // Convert to bani (MDL cents)
-      },
-      quantity: item.quantity,
-    }));
+        quantity: item.quantity,
+      });
+      if ((item.battery_fee ?? 0) > 0) {
+        lineItems.push({
+          price_data: {
+            currency: "mdl",
+            product_data: {
+              name: `Baterie nouă - ${item.product.name}`,
+              description: 'Capacitate baterie 100%',
+            },
+            unit_amount: Math.round((item.battery_fee ?? 0) * 100),
+          },
+          quantity: item.quantity,
+        });
+      }
+    }
 
     // Calculate total
     const totalAmount = items.reduce(
-      (sum, item) => sum + item.product.price * item.quantity,
+      (sum, item) => sum + (item.product.price + (item.battery_fee ?? 0)) * item.quantity,
       0
     );
 

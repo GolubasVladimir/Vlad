@@ -285,6 +285,43 @@ const ProductDetail = () => {
                       </div>
                     </div>
                   )}
+                  {showBatteryOption && (
+                    <div>
+                      <p className="text-sm font-medium text-foreground mb-2">Baterie</p>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        {BATTERY_OPTIONS.map((opt) => {
+                          const isSelected = selectedBattery === opt.key;
+                          const fee = opt.key === 'new' ? getNewBatteryFee(basePrice) : 0;
+                          return (
+                            <button
+                              key={opt.key}
+                              onClick={() => setSelectedBattery(opt.key)}
+                              className={cn(
+                                'text-left px-4 py-3 rounded-lg border transition-all',
+                                isSelected
+                                  ? 'border-primary bg-primary/10'
+                                  : 'border-border hover:border-primary/50'
+                              )}
+                            >
+                              <div className="flex items-center justify-between gap-2">
+                                <div className={cn('font-medium text-sm', isSelected ? 'text-primary' : 'text-foreground')}>
+                                  {opt.label}
+                                </div>
+                                {fee > 0 && (
+                                  <div className={cn('text-xs font-semibold', isSelected ? 'text-primary' : 'text-muted-foreground')}>
+                                    +{formatPrice(fee)}
+                                  </div>
+                                )}
+                              </div>
+                              <div className="text-xs text-muted-foreground mt-0.5 leading-snug">
+                                {opt.description}
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
                   {storages.length > 0 && (
                     <div>
                       <p className="text-sm font-medium text-foreground mb-2">Memorie</p>

@@ -17,6 +17,8 @@ export interface PurchaseOrderItem {
   price: number;
   quantity: number;
   image_url?: string;
+  battery_option?: 'standard' | 'new';
+  battery_fee?: number;
 }
 
 export const usePurchaseOrders = () => {

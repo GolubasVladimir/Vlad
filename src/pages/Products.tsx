@@ -83,9 +83,24 @@ const Products = () => {
       return true;
     });
 
-    // Natural sort by name (so iPhone 13 comes before iPhone 17)
+    // Sort by category priority first (phones → tablets → laptops → ... → audio last),
+    // then natural sort by name (so iPhone 13 comes before iPhone 17)
+    const categoryPriority: Record<string, number> = {
+      smartphones: 0,
+      tablets: 1,
+      laptops: 2,
+      smartwatches: 3,
+      gaming: 4,
+      cameras: 5,
+      audio: 6,
+    };
     const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
-    return [...filtered].sort((a, b) => collator.compare(a.name, b.name));
+    return [...filtered].sort((a, b) => {
+      const pa = categoryPriority[a.category] ?? 99;
+      const pb = categoryPriority[b.category] ?? 99;
+      if (pa !== pb) return pa - pb;
+      return collator.compare(a.name, b.name);
+    });
   }, [products, searchQuery, filters]);
 
   const hasActiveFilters =

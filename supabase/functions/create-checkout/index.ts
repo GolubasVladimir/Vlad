@@ -28,6 +28,20 @@ interface CartItem {
   };
   quantity: number;
   variant_id?: string;
+  battery_option?: 'standard' | 'new';
+  battery_fee?: number;
+}
+
+// Server-side battery fee calculation (must match src/data/batteryOptions.ts)
+function getNewBatteryFee(basePrice: number): number {
+  if (basePrice < 7000) return 500;
+  if (basePrice <= 13000) return 800;
+  return 1500;
+}
+function supportsBatteryOption(category?: string | null): boolean {
+  if (!category) return false;
+  const c = category.toLowerCase();
+  return c.includes('smartphone') || c.includes('telefon');
 }
 
 interface CheckoutRequest {

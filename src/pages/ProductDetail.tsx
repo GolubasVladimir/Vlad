@@ -45,7 +45,7 @@ const ProductDetail = () => {
   const hasVariants = variants.length > 0;
 
   const conditions = useMemo(
-    () => Array.from(new Set(variants.map((v) => v.condition))),
+    () => sortConditions(Array.from(new Set(variants.map((v) => v.condition)))),
     [variants]
   );
   // Show all storages and colors that exist on the product, regardless of the

@@ -7,7 +7,7 @@ import ProductCard from '@/components/ProductCard';
 import ProductFilters from '@/components/ProductFilters';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { useProductsWithVariants } from '@/hooks/useProductsWithVariants';
+import { useProducts } from '@/hooks/useProducts';
 import AuthModal from '@/components/AuthModal';
 import { formatPrice } from '@/lib/currency';
 import { productCategories, getCategoryLabel } from '@/data/categories';
@@ -42,26 +42,24 @@ const Products = () => {
     conditions: [],
   });
 
-  const { data: cards, isLoading } = useProductsWithVariants(getCategoryDbName(selectedCategoryId));
+  const { data: products, isLoading } = useProducts(getCategoryDbName(selectedCategoryId));
 
-  // Get unique brands and conditions for filters (from expanded cards)
-  const availableBrands = useMemo<string[]>(() => {
-    if (!cards) return [];
-    return [...new Set(cards.map((c) => c.product.brand))].sort();
-  }, [cards]);
+  // Get unique brands and conditions for filters
+  const availableBrands = useMemo(() => {
+    if (!products) return [];
+    return [...new Set(products.map((p) => p.brand))].sort();
+  }, [products]);
 
-  const availableConditions = useMemo<string[]>(() => {
-    if (!cards) return [];
-    return [...new Set(cards.map((c) => c.displayCondition))];
-  }, [cards]);
+  const availableConditions = useMemo(() => {
+    if (!products) return [];
+    return [...new Set(products.map((p) => p.condition))];
+  }, [products]);
 
-  // Filter cards
-  const filteredCards = useMemo(() => {
-    if (!cards) return [];
+  // Filter products
+  const filteredProducts = useMemo(() => {
+    if (!products) return [];
 
-    const filtered = cards.filter((card) => {
-      const product = card.product;
-
+    const filtered = products.filter((product) => {
       // Search filter
       if (searchQuery) {
         const query = searchQuery.toLowerCase();
@@ -74,8 +72,8 @@ const Products = () => {
         }
       }
 
-      // Price filter (use card display price = variant price when present)
-      if (card.displayPrice < filters.priceMin || card.displayPrice > filters.priceMax) {
+      // Price filter
+      if (product.price < filters.priceMin || product.price > filters.priceMax) {
         return false;
       }
 
@@ -84,22 +82,18 @@ const Products = () => {
         return false;
       }
 
-      // Condition filter (use the card's resolved condition)
-      if (filters.conditions.length > 0 && !filters.conditions.includes(card.displayCondition)) {
+      // Condition filter
+      if (filters.conditions.length > 0 && !filters.conditions.includes(product.condition)) {
         return false;
       }
 
       return true;
     });
 
-    // Natural sort by name then condition
+    // Natural sort by name (so iPhone 13 comes before iPhone 17)
     const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
-    return [...filtered].sort((a, b) => {
-      const byName = collator.compare(a.product.name, b.product.name);
-      if (byName !== 0) return byName;
-      return collator.compare(a.displayCondition, b.displayCondition);
-    });
-  }, [cards, searchQuery, filters]);
+    return [...filtered].sort((a, b) => collator.compare(a.name, b.name));
+  }, [products, searchQuery, filters]);
 
   const hasActiveFilters = 
     filters.brands.length > 0 || 
@@ -275,9 +269,9 @@ const Products = () => {
           )}
 
           {/* Results Count */}
-          {!isLoading && cards && (
+          {!isLoading && products && (
             <p className="text-sm text-muted-foreground mb-4">
-              Se afișează {filteredCards.length} din {cards.length} variante
+              Se afișează {filteredProducts.length} din {products.length} produse
             </p>
           )}
 
@@ -286,19 +280,10 @@ const Products = () => {
             <div className="flex items-center justify-center py-20">
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
             </div>
-          ) : filteredCards.length > 0 ? (
+          ) : filteredProducts.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-              {filteredCards.map((card, index) => (
-                <ProductCard
-                  key={card.cardKey}
-                  product={card.product}
-                  variant={card.variant}
-                  displayPrice={card.displayPrice}
-                  displayCondition={card.displayCondition}
-                  displayStorage={card.displayStorage}
-                  displayColor={card.displayColor}
-                  index={index}
-                />
+              {filteredProducts.map((product, index) => (
+                <ProductCard key={product.id} product={product} index={index} />
               ))}
             </div>
           ) : (

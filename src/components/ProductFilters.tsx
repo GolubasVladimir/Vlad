@@ -15,14 +15,8 @@ interface ProductFiltersProps {
 const conditionLabels: Record<string, string> = {
   new: 'Nou',
   'like-new': 'Ca Nou',
-  excellent: 'Excelent',
-  good: 'Bun',
   used: 'Folosit',
 };
-
-// Always show all standard conditions in the filter, even if no product
-// currently has that condition — so buyers can browse by state consistently.
-const ALL_CONDITIONS = ['new', 'like-new', 'excellent', 'good', 'used'];
 
 const ProductFilters = ({
   filters,
@@ -104,24 +98,24 @@ const ProductFilters = ({
           <div>
             <Label className="text-sm font-medium mb-4 block">Stare</Label>
             <div className="space-y-2">
-              {(() => {
-                const merged = Array.from(new Set([...ALL_CONDITIONS, ...availableConditions]));
-                return merged.map((condition) => (
-                  <div key={condition} className="flex items-center space-x-2">
-                    <Checkbox
-                      id={`condition-${condition}`}
-                      checked={filters.conditions.includes(condition)}
-                      onCheckedChange={() => toggleCondition(condition)}
-                    />
-                    <Label
-                      htmlFor={`condition-${condition}`}
-                      className="text-sm font-normal cursor-pointer capitalize"
-                    >
-                      {conditionLabels[condition] || condition}
-                    </Label>
-                  </div>
-                ));
-              })()}
+              {availableConditions.map((condition) => (
+                <div key={condition} className="flex items-center space-x-2">
+                  <Checkbox
+                    id={`condition-${condition}`}
+                    checked={filters.conditions.includes(condition)}
+                    onCheckedChange={() => toggleCondition(condition)}
+                  />
+                  <Label
+                    htmlFor={`condition-${condition}`}
+                    className="text-sm font-normal cursor-pointer capitalize"
+                  >
+                    {conditionLabels[condition] || condition}
+                  </Label>
+                </div>
+              ))}
+              {availableConditions.length === 0 && (
+                <p className="text-sm text-muted-foreground">Nu sunt stări disponibile</p>
+              )}
             </div>
           </div>
         </div>

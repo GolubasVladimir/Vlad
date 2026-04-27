@@ -104,24 +104,24 @@ const ProductFilters = ({
           <div>
             <Label className="text-sm font-medium mb-4 block">Stare</Label>
             <div className="space-y-2">
-              {availableConditions.map((condition) => (
-                <div key={condition} className="flex items-center space-x-2">
-                  <Checkbox
-                    id={`condition-${condition}`}
-                    checked={filters.conditions.includes(condition)}
-                    onCheckedChange={() => toggleCondition(condition)}
-                  />
-                  <Label
-                    htmlFor={`condition-${condition}`}
-                    className="text-sm font-normal cursor-pointer capitalize"
-                  >
-                    {conditionLabels[condition] || condition}
-                  </Label>
-                </div>
-              ))}
-              {availableConditions.length === 0 && (
-                <p className="text-sm text-muted-foreground">Nu sunt stări disponibile</p>
-              )}
+              {(() => {
+                const merged = Array.from(new Set([...ALL_CONDITIONS, ...availableConditions]));
+                return merged.map((condition) => (
+                  <div key={condition} className="flex items-center space-x-2">
+                    <Checkbox
+                      id={`condition-${condition}`}
+                      checked={filters.conditions.includes(condition)}
+                      onCheckedChange={() => toggleCondition(condition)}
+                    />
+                    <Label
+                      htmlFor={`condition-${condition}`}
+                      className="text-sm font-normal cursor-pointer capitalize"
+                    >
+                      {conditionLabels[condition] || condition}
+                    </Label>
+                  </div>
+                ));
+              })()}
             </div>
           </div>
         </div>

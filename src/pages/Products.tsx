@@ -275,9 +275,9 @@ const Products = () => {
           )}
 
           {/* Results Count */}
-          {!isLoading && products && (
+          {!isLoading && cards && (
             <p className="text-sm text-muted-foreground mb-4">
-              Se afișează {filteredProducts.length} din {products.length} produse
+              Se afișează {filteredCards.length} din {cards.length} variante
             </p>
           )}
 
@@ -286,10 +286,19 @@ const Products = () => {
             <div className="flex items-center justify-center py-20">
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
             </div>
-          ) : filteredProducts.length > 0 ? (
+          ) : filteredCards.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-              {filteredProducts.map((product, index) => (
-                <ProductCard key={product.id} product={product} index={index} />
+              {filteredCards.map((card, index) => (
+                <ProductCard
+                  key={card.cardKey}
+                  product={card.product}
+                  variant={card.variant}
+                  displayPrice={card.displayPrice}
+                  displayCondition={card.displayCondition}
+                  displayStorage={card.displayStorage}
+                  displayColor={card.displayColor}
+                  index={index}
+                />
               ))}
             </div>
           ) : (

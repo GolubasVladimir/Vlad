@@ -226,11 +226,6 @@ const ProductDetail = () => {
                   {getConditionInfo(displayCondition).label}
                 </Badge>
               </div>
-              {getConditionInfo(displayCondition).description && (
-                <p className="text-sm text-muted-foreground italic -mt-3">
-                  Stare <span className="font-medium not-italic text-foreground">{getConditionInfo(displayCondition).label}</span>: {getConditionInfo(displayCondition).description}
-                </p>
-              )}
 
               {/* Title */}
               <h1 className="text-3xl lg:text-4xl font-bold text-foreground">

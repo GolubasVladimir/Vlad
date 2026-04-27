@@ -48,33 +48,31 @@ const ProductDetail = () => {
     () => Array.from(new Set(variants.map((v) => v.condition))),
     [variants]
   );
+  // Show all storages and colors that exist on the product, regardless of the
+  // current condition/storage selection. This way the buyer always sees every
+  // option (e.g. both colours of Galaxy S21+) even when the variants are split
+  // across different conditions or memory tiers.
   const storages = useMemo(
     () =>
       Array.from(
         new Set(
           variants
-            .filter((v) => !selectedCondition || v.condition === selectedCondition)
             .map((v) => v.storage)
             .filter((s): s is string => !!s)
         )
       ),
-    [variants, selectedCondition]
+    [variants]
   );
   const colors = useMemo(
     () =>
       Array.from(
         new Set(
           variants
-            .filter(
-              (v) =>
-                (!selectedCondition || v.condition === selectedCondition) &&
-                (!selectedStorage || v.storage === selectedStorage)
-            )
             .map((v) => v.color)
             .filter((c): c is string => !!c)
         )
       ),
-    [variants, selectedCondition, selectedStorage]
+    [variants]
   );
 
   // Default selections

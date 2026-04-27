@@ -160,7 +160,6 @@ const Products = () => {
                 filters={filters}
                 onFiltersChange={setFilters}
                 availableBrands={availableBrands}
-                availableConditions={availableConditions}
               />
             </motion.div>
           )}

@@ -16,6 +16,12 @@ import { formatPrice } from '@/lib/currency';
 import { cn } from '@/lib/utils';
 import { CONDITION_INFO, getConditionInfo, sortConditions } from '@/data/conditionInfo';
 import { getModelDescription } from '@/data/modelDescriptions';
+import {
+  BATTERY_OPTIONS,
+  getNewBatteryFee,
+  supportsBatteryOption,
+  type BatteryOption,
+} from '@/data/batteryOptions';
 
 const conditionColors: Record<string, string> = {
   new: 'bg-primary/10 text-primary',

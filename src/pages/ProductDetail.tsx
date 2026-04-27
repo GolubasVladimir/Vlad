@@ -118,15 +118,19 @@ const ProductDetail = () => {
     );
   }, [variants, hasVariants, selectedCondition, selectedStorage, selectedColor, storages.length, colors.length]);
 
-  const displayPrice = selectedVariant ? Number(selectedVariant.price) : product?.price ?? 0;
+  const basePrice = selectedVariant ? Number(selectedVariant.price) : product?.price ?? 0;
+  const showBatteryOption = supportsBatteryOption(product?.category);
+  const batteryFee =
+    showBatteryOption && selectedBattery === 'new' ? getNewBatteryFee(basePrice) : 0;
+  const displayPrice = basePrice + batteryFee;
   const displayCondition = selectedVariant?.condition || product?.condition || 'new';
   const displayStorage = selectedVariant?.storage || product?.storage;
   const displayColor = selectedVariant?.color || product?.color;
 
-  const cartKey = selectedVariant ? `${product?.id}::${selectedVariant.id}` : product?.id;
   const isInCart = product ? items.some((item) => {
-    if (selectedVariant) return item.variant?.id === selectedVariant.id;
-    return item.product.id === product.id && !item.variant;
+    const sameBattery = (item.batteryOption ?? 'standard') === (showBatteryOption ? selectedBattery : 'standard');
+    if (selectedVariant) return item.variant?.id === selectedVariant.id && sameBattery;
+    return item.product.id === product.id && !item.variant && sameBattery;
   }) : false;
 
   const isOutOfStock =

@@ -48,33 +48,31 @@ const ProductDetail = () => {
     () => Array.from(new Set(variants.map((v) => v.condition))),
     [variants]
   );
+  // Show all storages and colors that exist on the product, regardless of the
+  // current condition/storage selection. This way the buyer always sees every
+  // option (e.g. both colours of Galaxy S21+) even when the variants are split
+  // across different conditions or memory tiers.
   const storages = useMemo(
     () =>
       Array.from(
         new Set(
           variants
-            .filter((v) => !selectedCondition || v.condition === selectedCondition)
             .map((v) => v.storage)
             .filter((s): s is string => !!s)
         )
       ),
-    [variants, selectedCondition]
+    [variants]
   );
   const colors = useMemo(
     () =>
       Array.from(
         new Set(
           variants
-            .filter(
-              (v) =>
-                (!selectedCondition || v.condition === selectedCondition) &&
-                (!selectedStorage || v.storage === selectedStorage)
-            )
             .map((v) => v.color)
             .filter((c): c is string => !!c)
         )
       ),
-    [variants, selectedCondition, selectedStorage]
+    [variants]
   );
 
   // Default selections
@@ -97,9 +95,17 @@ const ProductDetail = () => {
 
   const selectedVariant: ProductVariant | undefined = useMemo(() => {
     if (!hasVariants) return undefined;
-    return variants.find(
+    // Try exact match first
+    const exact = variants.find(
       (v) =>
         v.condition === selectedCondition &&
+        (storages.length === 0 || v.storage === selectedStorage) &&
+        (colors.length === 0 || v.color === selectedColor)
+    );
+    if (exact) return exact;
+    // Fallback: same color+storage, any condition (so buyer still sees a price/photo)
+    return variants.find(
+      (v) =>
         (storages.length === 0 || v.storage === selectedStorage) &&
         (colors.length === 0 || v.color === selectedColor)
     );

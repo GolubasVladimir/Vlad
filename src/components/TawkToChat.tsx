@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
-
+import { useAdmin } from '@/hooks/useAdmin';
+import { useAuth } from '@/contexts/AuthContext';
 
 declare global {
   interface Window {
@@ -14,8 +15,22 @@ interface TawkToChatProps {
 }
 
 const TawkToChat = ({ propertyId, widgetId }: TawkToChatProps) => {
+  const { loading: authLoading } = useAuth();
+  const { isAdmin, isLoading: adminLoading } = useAdmin();
+
   useEffect(() => {
-    // Initialize Tawk_API - show widget for everyone (including admins)
+    // Wait until we know whether the user is admin
+    if (authLoading || adminLoading) return;
+
+    // For admins: hide widget if already loaded, and never inject the script
+    if (isAdmin) {
+      if (window.Tawk_API?.hideWidget) {
+        try { window.Tawk_API.hideWidget(); } catch (e) { /* noop */ }
+      }
+      return;
+    }
+
+    // Initialize Tawk_API for regular users
     window.Tawk_API = window.Tawk_API || {};
     window.Tawk_LoadStart = new Date();
 
@@ -47,11 +62,7 @@ const TawkToChat = ({ propertyId, widgetId }: TawkToChatProps) => {
     } else {
       document.head.appendChild(s1);
     }
-
-    return () => {
-      // Don't remove on cleanup to prevent flickering during React re-renders
-    };
-  }, [propertyId, widgetId]);
+  }, [propertyId, widgetId, isAdmin, authLoading, adminLoading]);
 
   return null;
 };

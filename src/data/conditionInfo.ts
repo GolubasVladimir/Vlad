@@ -9,26 +9,38 @@ export interface ConditionInfo {
 }
 
 export const CONDITION_INFO: Record<string, ConditionInfo> = {
-  new: {
-    label: 'Nou',
-    description: 'Produs verificat, adus la viață și gata de performanță',
-  },
   'like-new': {
-    label: 'Ca Nou',
-    description: 'Stare perfectă, fără zgârieturi sau semne de utilizare',
+    label: 'Ca nou',
+    description: 'Produsul este în stare nouă sau aproape perfectă',
   },
   excellent: {
     label: 'Excelent',
-    description: 'Semne minore de utilizare, fără zgârieturi vizibile',
+    description: 'Carcasa sau ecranul pot prezenta câteva zgârieturi foarte fine',
   },
   good: {
     label: 'Bun',
-    description: 'Zgârieturi ușoare, complet funcțional',
+    description: 'Ecranul poate prezenta zgârieturi superficiale iar carcasa poate prezenta zgârieturi puțin vizibile, puncte sau decolorări',
+  },
+  // Legacy fallbacks (nu ar trebui sa mai apara in date)
+  new: {
+    label: 'Ca nou',
+    description: 'Produsul este în stare nouă sau aproape perfectă',
   },
   used: {
-    label: 'Folosit',
-    description: 'Semne vizibile de utilizare, complet funcțional',
+    label: 'Bun',
+    description: 'Ecranul poate prezenta zgârieturi superficiale iar carcasa poate prezenta zgârieturi puțin vizibile, puncte sau decolorări',
   },
+};
+
+// Ordinea fixa de afisare in catalog: Ca nou -> Excelent -> Bun
+export const CONDITION_ORDER: string[] = ['like-new', 'excellent', 'good'];
+
+export const sortConditions = (conds: string[]): string[] => {
+  const rank = (c: string) => {
+    const i = CONDITION_ORDER.indexOf(c);
+    return i === -1 ? 999 : i;
+  };
+  return [...conds].sort((a, b) => rank(a) - rank(b));
 };
 
 export const getConditionInfo = (condition: string): ConditionInfo =>

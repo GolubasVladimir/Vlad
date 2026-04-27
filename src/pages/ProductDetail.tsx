@@ -14,7 +14,7 @@ import { useCart } from '@/contexts/CartContext';
 import { toast } from 'sonner';
 import { formatPrice } from '@/lib/currency';
 import { cn } from '@/lib/utils';
-import { CONDITION_INFO, getConditionInfo } from '@/data/conditionInfo';
+import { CONDITION_INFO, getConditionInfo, sortConditions } from '@/data/conditionInfo';
 import { getModelDescription } from '@/data/modelDescriptions';
 
 const conditionColors: Record<string, string> = {

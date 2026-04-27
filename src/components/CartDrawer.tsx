@@ -66,6 +66,8 @@ const CartDrawer = ({ onAuthRequired }: CartDrawerProps) => {
             },
             quantity: item.quantity,
             variant_id: item.variant?.id,
+            battery_option: item.batteryOption ?? 'standard',
+            battery_fee: item.batteryFee ?? 0,
           })),
           customerEmail: user?.email,
           loyaltyDiscountPercent: discountPct,

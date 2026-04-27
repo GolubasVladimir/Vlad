@@ -220,23 +220,6 @@ const Products = () => {
                   />
                 </span>
               ))}
-              {filters.conditions.map((condition) => (
-                <span
-                  key={condition}
-                  className="bg-primary/10 text-primary px-3 py-1 rounded-full text-sm flex items-center gap-1"
-                >
-                  {condition}
-                  <X
-                    className="w-3 h-3 cursor-pointer"
-                    onClick={() =>
-                      setFilters({
-                        ...filters,
-                        conditions: filters.conditions.filter((c) => c !== condition),
-                      })
-                    }
-                  />
-                </span>
-              ))}
               {(filters.priceMin > 0 || filters.priceMax < 100000) && (
                 <span className="bg-primary/10 text-primary px-3 py-1 rounded-full text-sm">
                   {formatPrice(filters.priceMin)} - {formatPrice(filters.priceMax)}

@@ -22,6 +22,17 @@ import {
   supportsBatteryOption,
   type BatteryOption,
 } from '@/data/batteryOptions';
+import { storageOptions } from '@/data/devices';
+
+// Map a storage label like "256 GB" or "256GB" / "1TB" to its priceModifier.
+function getStorageModifier(label: string | null | undefined): number {
+  if (!label) return 1;
+  const normalized = label.toLowerCase().replace(/\s+/g, '');
+  const match = storageOptions.find(
+    (s) => s.size.toLowerCase().replace(/\s+/g, '') === normalized
+  );
+  return match?.priceModifier ?? 1;
+}
 
 const conditionColors: Record<string, string> = {
   new: 'bg-primary/10 text-primary',

@@ -5,7 +5,6 @@ const Footer = () => {
   const links = {
     company: [
       { label: 'Despre Noi', href: '/about' },
-      { label: 'Cariere', href: '/careers' },
       { label: 'Presă', href: '/press' },
       
     ],
@@ -13,7 +12,6 @@ const Footer = () => {
       { label: 'Centru de Ajutor', href: '/help' },
       { label: 'Contactează-ne', href: '/contact' },
       { label: 'Info Livrare', href: '/shipping' },
-      { label: 'Urmărește Comanda', href: '/track-order' },
     ],
     legal: [
       { label: 'Politica de Confidențialitate', href: '/privacy' },

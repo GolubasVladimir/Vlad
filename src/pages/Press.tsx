@@ -99,17 +99,7 @@ const Press = () => {
         </section>
 
         <section className="container mx-auto px-4 mb-20 max-w-5xl">
-          <div className="grid md:grid-cols-2 gap-6">
-            <div className="p-8 rounded-2xl border border-border bg-card">
-              <Download className="w-10 h-10 text-primary mb-4" />
-              <h3 className="text-xl font-semibold mb-2">Press Kit</h3>
-              <p className="text-muted-foreground mb-4">
-                Logo-uri, fotografii oficiale și ghid de brand pentru utilizare media.
-              </p>
-              <Button variant="outline" asChild>
-                <a href="mailto:contact@techflip.md?subject=Solicitare Press Kit">Solicită press kit</a>
-              </Button>
-            </div>
+          <div className="grid md:grid-cols-1 gap-6 max-w-2xl mx-auto">
             <div className="p-8 rounded-2xl border border-border bg-card">
               <Mail className="w-10 h-10 text-primary mb-4" />
               <h3 className="text-xl font-semibold mb-2">Contact presă</h3>

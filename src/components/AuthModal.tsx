@@ -67,6 +67,7 @@ const AuthModal = ({ isOpen, onClose, defaultMode = 'signin' }: AuthModalProps) 
     setPassword('');
     setFullName('');
     setPhone('');
+    setAcceptedTerms(false);
   };
 
   const switchMode = () => {

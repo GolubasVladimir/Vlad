@@ -65,7 +65,7 @@ const Admin = () => {
 
   useEffect(() => {
     if (!adminLoading && !isAdmin && user) {
-      toast.error('Access denied. Admin privileges required.');
+      toast.error('Acces refuzat. Sunt necesare privilegii de administrator.');
       navigate('/dashboard');
     }
   }, [isAdmin, adminLoading, user, navigate]);
@@ -73,11 +73,11 @@ const Admin = () => {
   const handleStatusChange = async (orderId: string, newStatus: OrderStatus) => {
     try {
       await updateStatus({ id: orderId, status: newStatus, notes: notes || undefined });
-      toast.success(`Order status updated to ${statusConfig[newStatus].label}`);
+      toast.success(`Status comandă actualizat: ${statusConfig[newStatus].label}`);
       setSelectedOrder(null);
       setNotes('');
     } catch (error: any) {
-      toast.error(error.message || 'Failed to update status');
+      toast.error(error.message || 'Eroare la actualizarea statusului');
     }
   };
 
@@ -311,7 +311,7 @@ const Admin = () => {
                               </span>
                             </td>
                             <td className="px-6 py-4 text-sm text-muted-foreground">
-                              {new Date(order.created_at).toLocaleDateString()}
+                              {new Date(order.created_at).toLocaleDateString('ro-RO')}
                             </td>
                             <td className="px-6 py-4">
                               <div className="flex items-center gap-2">

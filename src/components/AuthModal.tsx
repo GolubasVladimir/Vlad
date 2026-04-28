@@ -203,12 +203,36 @@ const AuthModal = ({ isOpen, onClose, defaultMode = 'signin' }: AuthModalProps) 
                     </div>
                   )}
 
+                  {mode === 'signup' && (
+                    <div className="flex items-start gap-2">
+                      <input
+                        id="acceptTerms"
+                        type="checkbox"
+                        checked={acceptedTerms}
+                        onChange={(e) => setAcceptedTerms(e.target.checked)}
+                        className="mt-1 w-4 h-4 rounded border-border accent-primary cursor-pointer"
+                        required
+                      />
+                      <Label htmlFor="acceptTerms" className="text-sm font-normal text-muted-foreground cursor-pointer leading-snug">
+                        Sunt de acord cu{' '}
+                        <a
+                          href="/terms-and-conditions"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-primary hover:underline font-medium"
+                        >
+                          Termenii și Condițiile
+                        </a>
+                      </Label>
+                    </div>
+                  )}
+
                   <Button
                     type="submit"
                     variant="hero"
                     size="lg"
                     className="w-full"
-                    disabled={loading}
+                    disabled={loading || (mode === 'signup' && !acceptedTerms)}
                   >
                     {loading ? (
                       <Loader2 className="w-5 h-5 animate-spin" />

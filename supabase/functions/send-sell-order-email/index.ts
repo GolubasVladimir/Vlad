@@ -296,10 +296,7 @@ serve(async (req) => {
                 <ol style="margin: 0; padding-left: 20px; color: #444;">
                   <li style="margin-bottom: 8px;">Împachetează dispozitivul în siguranță, de preferință în cutia originală</li>
                   <li style="margin-bottom: 8px;">Include toate accesoriile (încărcător, cabluri, etc.)</li>
-                  <li style="margin-bottom: 8px;">Trimite coletul la adresa de mai jos prin curier (Nova Poshta, Posta Moldovei sau alt curier preferat):</li>
-                </ol>
-                ${techflipAddressBox}
-                <ol start="4" style="margin: 0; padding-left: 20px; color: #444;">
+                  <li style="margin-bottom: 8px;">Curierul te va contacta când va fi prin apropiere pentru a prelua telefonul. Fii sigur că ai inclus accesoriile menționate mai sus.</li>
                   <li style="margin-bottom: 8px;">După ce primim și verificăm dispozitivul, plata ta de <strong style="color: #22c55e;">${formatMDL(deviceInfo.quotedPrice)}</strong> va fi procesată în 1-2 zile lucrătoare</li>
                 </ol>
               </div>

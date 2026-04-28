@@ -17,13 +17,11 @@ import CheckoutSuccess from "./pages/CheckoutSuccess";
 import ResetPassword from "./pages/ResetPassword";
 import NotFound from "./pages/NotFound";
 import AboutUs from "./pages/AboutUs";
-import Careers from "./pages/Careers";
 import Press from "./pages/Press";
 
 import HelpCenter from "./pages/HelpCenter";
 import Contact from "./pages/Contact";
 import ShippingInfo from "./pages/ShippingInfo";
-import TrackOrder from "./pages/TrackOrder";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import TermsAndConditions from "./pages/TermsAndConditions";
 import CookiePolicy from "./pages/CookiePolicy";
@@ -54,13 +52,11 @@ const App = () => (
               <Route path="/reset-password" element={<ResetPassword />} />
               <Route path="/checkout-success" element={<CheckoutSuccess />} />
               <Route path="/about" element={<AboutUs />} />
-              <Route path="/careers" element={<Careers />} />
               <Route path="/press" element={<Press />} />
               
               <Route path="/help" element={<HelpCenter />} />
               <Route path="/contact" element={<Contact />} />
               <Route path="/shipping" element={<ShippingInfo />} />
-              <Route path="/track-order" element={<TrackOrder />} />
               <Route path="/privacy" element={<PrivacyPolicy />} />
               <Route path="/terms" element={<TermsAndConditions />} />
               <Route path="/cookies" element={<CookiePolicy />} />

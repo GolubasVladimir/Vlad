@@ -15,16 +15,38 @@ const ResetPassword = () => {
   const [isRecovery, setIsRecovery] = useState(false);
   const navigate = useNavigate();
 
+  const [checking, setChecking] = useState(true);
+
   useEffect(() => {
     const hashParams = new URLSearchParams(window.location.hash.substring(1));
-    if (hashParams.get('type') === 'recovery') {
+    const queryParams = new URLSearchParams(window.location.search);
+
+    // Hash-based recovery (legacy implicit flow)
+    if (hashParams.get('type') === 'recovery' || hashParams.get('access_token')) {
       setIsRecovery(true);
     }
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
-      if (event === 'PASSWORD_RECOVERY') {
+    // Query-based recovery (PKCE / verify flow)
+    if (queryParams.get('type') === 'recovery' || queryParams.get('code')) {
+      setIsRecovery(true);
+    }
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'PASSWORD_RECOVERY' || event === 'SIGNED_IN') {
         setIsRecovery(true);
       }
+      if (session) {
+        setIsRecovery(true);
+      }
+    });
+
+    // If user already has an active session when landing here from an email link,
+    // treat as a valid recovery flow.
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (session) {
+        setIsRecovery(true);
+      }
+      setChecking(false);
     });
 
     return () => subscription.unsubscribe();
@@ -57,13 +79,21 @@ const ResetPassword = () => {
     }
   };
 
+  if (checking) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center p-4">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
   if (!isRecovery) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center p-4">
         <div className="bg-card rounded-2xl border border-border/50 shadow-card p-8 max-w-md w-full text-center">
           <h2 className="text-2xl font-bold text-foreground mb-4">Link Invalid</h2>
           <p className="text-muted-foreground mb-6">
-            Acest link de resetare a parolei este invalid sau a expirat.
+            Acest link de resetare a parolei este invalid sau a expirat. Te rugăm să soliciți un nou link de resetare.
           </p>
           <Button variant="hero" onClick={() => navigate('/')}>
             Înapoi la Pagina Principală

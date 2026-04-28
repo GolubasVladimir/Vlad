@@ -45,10 +45,10 @@ interface EmailRequest {
 
 // Testing mode: All emails go to your Resend account email during development
 // To enable production emails, verify your domain at https://resend.com/domains
-const TESTING_MODE = Deno.env.get("EMAIL_TESTING_MODE") !== "false";
+const TESTING_MODE = false;
 const TESTING_EMAIL = Deno.env.get("TESTING_EMAIL") || "delivered@resend.dev";
-const ADMIN_EMAIL = Deno.env.get("ADMIN_EMAIL") || TESTING_EMAIL;
-const FROM_EMAIL = "TechFlip <onboarding@resend.dev>";
+const ADMIN_EMAIL = Deno.env.get("ADMIN_EMAIL") || "noreply@techflip.app";
+const FROM_EMAIL = "TechFlip <noreply@techflip.app>";
 
 async function sendEmail(to: string[], subject: string, html: string) {
   const res = await fetch("https://api.resend.com/emails", {

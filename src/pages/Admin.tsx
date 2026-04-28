@@ -262,12 +262,18 @@ const Admin = () => {
                               />
                             </td>
                             <td className="px-6 py-4">
-                              <div>
-                                <p className="font-medium text-foreground">{order.brand} {order.model}</p>
+                              <button
+                                type="button"
+                                onClick={() => setSelectedOrder(order)}
+                                className="text-left group"
+                              >
+                                <p className="font-medium text-foreground group-hover:text-primary group-hover:underline transition-colors">
+                                  {order.brand} {order.model}
+                                </p>
                                 <p className="text-sm text-muted-foreground">
                                   {order.storage && `${order.storage} • `}{order.condition}
                                 </p>
-                              </div>
+                              </button>
                             </td>
                             <td className="px-6 py-4">
                               {(order as any).color ? (

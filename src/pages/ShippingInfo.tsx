@@ -9,10 +9,7 @@ const ShippingInfo = () => {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 
   const zones = [
-    { city: 'Chișinău', time: '24h', cost: 'GRATUIT', highlight: true },
-    { city: 'Bălți, Cahul, Ungheni', time: '1-2 zile', cost: '50 MDL' },
-    { city: 'Restul Moldovei', time: '2-3 zile', cost: '70 MDL' },
-    { city: 'Comenzi peste 3000 MDL', time: 'Variabil', cost: 'GRATUIT', highlight: true },
+    { city: 'Toată țara', time: '2-3 zile', cost: 'GRATUIT', highlight: true },
   ];
 
   const steps = [

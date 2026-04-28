@@ -20,7 +20,12 @@ export interface CartItem {
 
 interface CartContextType {
   items: CartItem[];
-  addToCart: (product: Product, variant?: ProductVariant, batteryOption?: BatteryOption) => void;
+  addToCart: (
+    product: Product,
+    variant?: ProductVariant,
+    batteryOption?: BatteryOption,
+    unitPrice?: number,
+  ) => void;
   removeFromCart: (key: string) => void;
   updateQuantity: (key: string, quantity: number) => void;
   clearCart: () => void;
@@ -53,8 +58,20 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
   }, [items]);
 
-  const addToCart = (product: Product, variant?: ProductVariant, batteryOption: BatteryOption = 'standard') => {
-    const basePrice = variant ? Number(variant.price) : product.price;
+  const addToCart = (
+    product: Product,
+    variant?: ProductVariant,
+    batteryOption: BatteryOption = 'standard',
+    unitPrice?: number,
+  ) => {
+    // Use the scaled price provided by the caller (accounts for memory upgrade
+    // pricing in the shop). Fallback to raw variant/product price.
+    const basePrice =
+      typeof unitPrice === 'number'
+        ? unitPrice
+        : variant
+          ? Number(variant.price)
+          : product.price;
     const batteryFee = batteryOption === 'new' ? getNewBatteryFee(basePrice) : 0;
 
     const newItem: CartItem = variant
@@ -64,7 +81,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
             condition: variant.condition,
             storage: variant.storage,
             color: variant.color,
-            price: Number(variant.price),
+            price: basePrice,
           },
           quantity: 1,
           variant: {
@@ -72,12 +89,12 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
             condition: variant.condition,
             storage: variant.storage,
             color: variant.color,
-            price: Number(variant.price),
+            price: basePrice,
           },
           batteryOption,
           batteryFee,
         }
-      : { product, quantity: 1, batteryOption, batteryFee };
+      : { product: { ...product, price: basePrice }, quantity: 1, batteryOption, batteryFee };
     const newKey = cartLineKey(newItem);
     setItems((prev) => {
       const existing = prev.find((it) => cartLineKey(it) === newKey);

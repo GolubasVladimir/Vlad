@@ -22,6 +22,17 @@ import {
   supportsBatteryOption,
   type BatteryOption,
 } from '@/data/batteryOptions';
+import { storageOptions } from '@/data/devices';
+
+// Map a storage label like "256 GB" or "256GB" / "1TB" to its priceModifier.
+function getStorageModifier(label: string | null | undefined): number {
+  if (!label) return 1;
+  const normalized = label.toLowerCase().replace(/\s+/g, '');
+  const match = storageOptions.find(
+    (s) => s.size.toLowerCase().replace(/\s+/g, '') === normalized
+  );
+  return match?.priceModifier ?? 1;
+}
 
 const conditionColors: Record<string, string> = {
   new: 'bg-primary/10 text-primary',
@@ -118,7 +129,15 @@ const ProductDetail = () => {
     );
   }, [variants, hasVariants, selectedCondition, selectedStorage, selectedColor, storages.length, colors.length]);
 
-  const basePrice = selectedVariant ? Number(selectedVariant.price) : product?.price ?? 0;
+  const rawVariantPrice = selectedVariant ? Number(selectedVariant.price) : product?.price ?? 0;
+  // Variant prices in DB are stored for the product's MINIMUM available storage.
+  // Scale up proportionally when the buyer picks a larger memory option.
+  const minStorageModifier = storages.length > 0
+    ? Math.min(...storages.map((s) => getStorageModifier(s)))
+    : 1;
+  const selectedStorageModifier = getStorageModifier(selectedStorage);
+  const storageScale = minStorageModifier > 0 ? selectedStorageModifier / minStorageModifier : 1;
+  const basePrice = Math.round(rawVariantPrice * storageScale);
   const showBatteryOption = supportsBatteryOption(product?.category);
   const batteryFee =
     showBatteryOption && selectedBattery === 'new' ? getNewBatteryFee(basePrice) : 0;
@@ -147,7 +166,7 @@ const ProductDetail = () => {
       toast.error('Momentan nu mai este pe stoc. Alege alte specificații sau alt model.');
       return;
     }
-    addToCart(product, selectedVariant, showBatteryOption ? selectedBattery : 'standard');
+    addToCart(product, selectedVariant, showBatteryOption ? selectedBattery : 'standard', basePrice);
     toast.success(`${product.name} adăugat în coș!`);
   };
 

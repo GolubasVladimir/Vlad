@@ -78,7 +78,7 @@ const ProductDetail = () => {
             .map((v) => v.storage)
             .filter((s): s is string => !!s)
         )
-      ),
+      ).sort((a, b) => getStorageModifier(a) - getStorageModifier(b)),
     [variants]
   );
   const colors = useMemo(

@@ -1,8 +1,8 @@
-import Header from '@/components/Header';
-import Footer from '@/components/Footer';
-import { useState } from 'react';
-import AuthModal from '@/components/AuthModal';
-import { Shield, Lock, Eye, FileText, UserCheck, Database, Mail, AlertTriangle } from 'lucide-react';
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
+import { useState } from "react";
+import AuthModal from "@/components/AuthModal";
+import { Shield, Lock, Eye, FileText, UserCheck, Database, Mail, AlertTriangle } from "lucide-react";
 
 const PrivacyPolicy = () => {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
@@ -10,64 +10,83 @@ const PrivacyPolicy = () => {
   const sections = [
     {
       icon: Database,
-      title: '1. Informații pe care le colectăm',
+      title: "1. Informații pe care le colectăm",
       content: [
-        { sub: 'Date de identificare', text: 'Nume, prenume, dată naștere (opțional), CNP doar pentru facturare fiscală.' },
-        { sub: 'Date de contact', text: 'Adresă email, număr telefon, adresă livrare și facturare.' },
-        { sub: 'Date despre dispozitive', text: 'Modele, serii IMEI, fotografii și descrieri pentru produsele vândute sau cumpărate.' },
-        { sub: 'Date tehnice', text: 'Adresă IP, tip browser, sistem operare, cookie-uri și interacțiuni cu site-ul.' },
-        { sub: 'Date financiare', text: 'IBAN pentru încasări (vânzători). Datele cardului NU sunt stocate de noi — sunt procesate exclusiv de Stripe.' },
+        { sub: "Date de identificare", text: "Nume, prenume, ." },
+        { sub: "Date de contact", text: "Adresă email, număr telefon, adresă livrare și facturare." },
+        {
+          sub: "Date despre dispozitive",
+          text: "Modele, serii IMEI, fotografii și descrieri pentru produsele vândute sau cumpărate.",
+        },
+        { sub: "Date tehnice", text: "Adresă IP, tip browser, sistem operare, cookie-uri și interacțiuni cu site-ul." },
+        {
+          sub: "Date financiare",
+          text: "IBAN pentru încasări (vânzători). Datele cardului NU sunt stocate de noi — sunt procesate exclusiv de Stripe.",
+        },
       ],
     },
     {
       icon: Eye,
-      title: '2. Cum folosim datele tale',
+      title: "2. Cum folosim datele tale",
       content: [
-        { sub: 'Procesarea comenzilor', text: 'Pentru a livra produsele, emite facturi și efectua plăți.' },
-        { sub: 'Comunicare', text: 'Confirmări de comandă, actualizări status, suport clienți.' },
-        { sub: 'Marketing', text: 'Newslettere și oferte personalizate — doar cu consimțământul tău explicit, oricând revocabil.' },
-        { sub: 'Îmbunătățire serviciu', text: 'Analize agregate, anonimizate, pentru a optimiza experiența.' },
-        { sub: 'Obligații legale', text: 'Arhivare facturi 10 ani conform legislației fiscale moldovenești.' },
+        { sub: "Comunicare", text: "Confirmări de comandă, actualizări status, suport clienți." },
+        {
+          sub: "Marketing",
+          text: "Newslettere și oferte personalizate — doar cu consimțământul tău explicit, oricând revocabil.",
+        },
+        { sub: "Îmbunătățire serviciu", text: "Analize agregate, anonimizate, pentru a optimiza experiența." },
       ],
     },
     {
       icon: Shield,
-      title: '3. Cum protejăm datele',
+      title: "3. Cum protejăm datele",
       content: [
-        { sub: 'Criptare', text: 'Toate datele sunt transmise prin HTTPS (TLS 1.3) și stocate criptat.' },
-        { sub: 'Acces restricționat', text: 'Doar personalul autorizat are acces la date personale, pe baza principiului need-to-know.' },
-        { sub: 'Audit regular', text: 'Sisteme monitorizate 24/7, audituri de securitate trimestriale.' },
-        { sub: 'Backup securizat', text: 'Copii de siguranță zilnice, criptate, în locații geografice multiple.' },
+        { sub: "Criptare", text: "Toate datele sunt transmise prin HTTPS (TLS 1.3) și stocate criptat." },
+        {
+          sub: "Acces restricționat",
+          text: "Doar personalul autorizat are acces la date personale, pe baza principiului need-to-know.",
+        },
+        { sub: "Audit regular", text: "Sisteme monitorizate 24/7, audituri de securitate trimestriale." },
+        { sub: "Backup securizat", text: "Copii de siguranță zilnice, criptate, în locații geografice multiple." },
       ],
     },
     {
       icon: UserCheck,
-      title: '4. Drepturile tale (GDPR)',
+      title: "4. Drepturile tale (GDPR)",
       content: [
-        { sub: 'Acces', text: 'Poți cere o copie a tuturor datelor pe care le avem despre tine.' },
-        { sub: 'Rectificare', text: 'Poți corecta orice informație inexactă.' },
-        { sub: 'Ștergere', text: 'Poți cere ștergerea contului și datelor (excepție: facturi, păstrate 10 ani legal).' },
-        { sub: 'Portabilitate', text: 'Poți primi datele într-un format structurat, transferabil.' },
-        { sub: 'Opoziție', text: 'Poți te opune procesării pentru marketing oricând.' },
-        { sub: 'Plângere', text: 'Poți depune plângere la Centrul Național pentru Protecția Datelor cu Caracter Personal.' },
+        { sub: "Acces", text: "Poți cere o copie a tuturor datelor pe care le avem despre tine." },
+        { sub: "Rectificare", text: "Poți corecta orice informație inexactă." },
+        {
+          sub: "Ștergere",
+          text: "Poți cere ștergerea contului și datelor (excepție: facturi, păstrate 10 ani legal).",
+        },
+        { sub: "Portabilitate", text: "Poți primi datele într-un format structurat, transferabil." },
+        { sub: "Opoziție", text: "Poți te opune procesării pentru marketing oricând." },
+        {
+          sub: "Plângere",
+          text: "Poți depune plângere la Centrul Național pentru Protecția Datelor cu Caracter Personal.",
+        },
       ],
     },
     {
       icon: FileText,
-      title: '5. Partajarea cu terți',
+      title: "5. Partajarea cu terți",
       content: [
-        { sub: 'Niciodată vândute', text: 'Nu vindem și nu închiriem datele tale către terți pentru marketing.' },
-        { sub: 'Procesatori autorizați', text: 'Stripe (plăți), curieri (livrare), email providers — toți cu acorduri DPA conform GDPR.' },
-        { sub: 'Autorități', text: 'Doar la solicitare legală, justificată, conform legislației.' },
+        { sub: "Niciodată vândute", text: "Nu vindem și nu închiriem datele tale către terți pentru marketing." },
+        {
+          sub: "Procesatori autorizați",
+          text: "Stripe (plăți), curieri (livrare), email providers — toți cu acorduri DPA conform GDPR.",
+        },
+        { sub: "Autorități", text: "Doar la solicitare legală, justificată, conform legislației." },
       ],
     },
     {
       icon: Lock,
-      title: '6. Cookie-uri și tracking',
+      title: "6. Cookie-uri și tracking",
       content: [
-        { sub: 'Esențiale', text: 'Sesiune login, coș de cumpărături — necesare, nu pot fi dezactivate.' },
-        { sub: 'Analitice', text: 'Statistici anonime de utilizare — opționale.' },
-        { sub: 'Marketing', text: 'Pentru reclame personalizate — opționale, dezactivate by default.' },
+        { sub: "Esențiale", text: "Sesiune login, coș de cumpărături — necesare, nu pot fi dezactivate." },
+        { sub: "Analitice", text: "Statistici anonime de utilizare — opționale." },
+        { sub: "Marketing", text: "Pentru reclame personalizate — opționale, dezactivate by default." },
       ],
     },
   ];
@@ -83,8 +102,12 @@ const PrivacyPolicy = () => {
               Confidențialitatea ta contează
             </div>
             <h1 className="text-5xl md:text-6xl font-bold mb-6">Politica de confidențialitate</h1>
-            <p className="text-lg text-muted-foreground mb-2">Datele tale sunt în siguranță. Iată exact ce facem cu ele.</p>
-            <p className="text-sm text-muted-foreground">Ultima actualizare: <span className="font-semibold">Aprilie 2026</span> · Versiunea 3.1</p>
+            <p className="text-lg text-muted-foreground mb-2">
+              Datele tale sunt în siguranță. Iată exact ce facem cu ele.
+            </p>
+            <p className="text-sm text-muted-foreground">
+              Ultima actualizare: <span className="font-semibold">Aprilie 2026</span> · Versiunea 3.1
+            </p>
           </div>
         </section>
 
@@ -93,7 +116,10 @@ const PrivacyPolicy = () => {
             <AlertTriangle className="w-6 h-6 text-primary shrink-0 mt-1" />
             <div>
               <h3 className="font-semibold mb-1">Pe scurt</h3>
-              <p className="text-sm text-muted-foreground">Colectăm doar ce e necesar pentru a-ți oferi serviciul. Nu vindem date. Poți cere ștergerea oricând. Suntem conformi cu GDPR și legislația moldovenească.</p>
+              <p className="text-sm text-muted-foreground">
+                Colectăm doar ce e necesar pentru a-ți oferi serviciul. Nu vindem date. Poți cere ștergerea oricând.
+                Suntem conformi cu GDPR și legislația moldovenească.
+              </p>
             </div>
           </div>
         </section>
@@ -126,7 +152,10 @@ const PrivacyPolicy = () => {
             <Mail className="w-10 h-10 mx-auto mb-4 opacity-90" />
             <h2 className="text-2xl font-bold mb-3">Întrebări despre datele tale?</h2>
             <p className="opacity-90 mb-4">Responsabilul nostru cu protecția datelor răspunde în max 30 de zile.</p>
-            <a href="mailto:contact@techflip.md" className="inline-block px-6 py-3 rounded-xl bg-primary-foreground text-primary font-semibold hover:opacity-90 transition-opacity">
+            <a
+              href="mailto:contact@techflip.md"
+              className="inline-block px-6 py-3 rounded-xl bg-primary-foreground text-primary font-semibold hover:opacity-90 transition-opacity"
+            >
               contact@techflip.md
             </a>
           </div>

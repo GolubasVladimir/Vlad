@@ -78,7 +78,7 @@ const AdminPhotoGallery = ({ imagePaths, compact = false }: AdminPhotoGalleryPro
         <ImageIcon className="w-5 h-5 text-destructive" />
       </div>
     ) : (
-      <div className="text-sm text-muted-foreground">Unable to load photos</div>
+      <div className="text-sm text-muted-foreground">Nu se pot încărca pozele</div>
     );
   }
 

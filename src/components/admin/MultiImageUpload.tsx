@@ -72,7 +72,7 @@ const MultiImageUpload = ({ product, onClose }: MultiImageUploadProps) => {
         image_url: images[0] || null,
         images: images.slice(1),
       });
-      toast.success('Images updated!');
+      toast.success('Imagini actualizate!');
       onClose?.();
     } catch (error) {
       console.error('Failed to update images:', error);
@@ -82,8 +82,8 @@ const MultiImageUpload = ({ product, onClose }: MultiImageUploadProps) => {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h3 className="font-semibold text-foreground">Product Images</h3>
-        <p className="text-xs text-muted-foreground">Drag to reorder. First image is the main image.</p>
+        <h3 className="font-semibold text-foreground">Imagini Produs</h3>
+        <p className="text-xs text-muted-foreground">Trage pentru reordonare. Prima imagine este cea principală.</p>
       </div>
 
       {/* Image Grid */}
@@ -103,7 +103,7 @@ const MultiImageUpload = ({ product, onClose }: MultiImageUploadProps) => {
           >
             <img
               src={img}
-              alt={`Product ${index + 1}`}
+              alt={`Produs ${index + 1}`}
               className="w-full h-full object-contain bg-muted/30"
             />
             <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
@@ -117,7 +117,7 @@ const MultiImageUpload = ({ product, onClose }: MultiImageUploadProps) => {
             </button>
             {index === 0 && (
               <span className="absolute bottom-1 left-1 text-xs bg-primary text-primary-foreground px-1.5 py-0.5 rounded">
-                Main
+                Principală
               </span>
             )}
           </div>
@@ -134,7 +134,7 @@ const MultiImageUpload = ({ product, onClose }: MultiImageUploadProps) => {
           ) : (
             <>
               <Plus className="w-6 h-6" />
-              <span className="text-xs">Add</span>
+              <span className="text-xs">Adaugă</span>
             </>
           )}
         </button>

@@ -27,8 +27,8 @@ export const useProductImageUpload = () => {
 
       return data.publicUrl;
     } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : 'Unknown error';
-      toast.error(`Error uploading image: ${message}`);
+      const message = error instanceof Error ? error.message : 'Eroare necunoscută';
+      toast.error(`Eroare la încărcarea imaginii: ${message}`);
       throw error;
     } finally {
       setUploading(false);
@@ -53,7 +53,7 @@ export const useProductImageUpload = () => {
 
       return true;
     } catch (error: any) {
-      toast.error(`Error deleting image: ${error.message}`);
+      toast.error(`Eroare la ștergerea imaginii: ${error.message}`);
       return false;
     }
   };

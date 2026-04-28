@@ -110,18 +110,18 @@ serve(async (req) => {
       .map((item) => {
         const fee = Number(item.battery_fee || 0);
         const hasNewBattery = item.battery_option === 'new' && fee > 0;
-        const lineTotal = (item.price + (hasNewBattery ? fee : 0)) * item.quantity;
+        const productLineTotal = item.price * item.quantity;
         const batteryRow = hasNewBattery
           ? `<tr>
               <td style="padding: 8px 12px 8px 24px; border-bottom: 1px solid #eee; color: #666; font-size: 13px;">🔋 Baterie nouă (100% sănătate)</td>
               <td style="padding: 8px 12px; border-bottom: 1px solid #eee; text-align: center; color: #666; font-size: 13px;">${item.quantity}</td>
-              <td style="padding: 8px 12px; border-bottom: 1px solid #eee; text-align: right; color: #666; font-size: 13px;">+${fee.toFixed(2)} MDL</td>
+              <td style="padding: 8px 12px; border-bottom: 1px solid #eee; text-align: right; color: #666; font-size: 13px;">+${(fee * item.quantity).toFixed(2)} MDL</td>
             </tr>`
           : '';
         return `<tr>
             <td style="padding: 12px; border-bottom: 1px solid #eee;">${item.name}</td>
             <td style="padding: 12px; border-bottom: 1px solid #eee; text-align: center;">${item.quantity}</td>
-            <td style="padding: 12px; border-bottom: 1px solid #eee; text-align: right;">${lineTotal.toFixed(2)} MDL</td>
+            <td style="padding: 12px; border-bottom: 1px solid #eee; text-align: right;">${productLineTotal.toFixed(2)} MDL</td>
           </tr>${batteryRow}`;
       })
       .join("");
@@ -130,9 +130,9 @@ serve(async (req) => {
       <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
         <thead>
           <tr style="background: #f5f5f5;">
-            <th style="padding: 12px; text-align: left;">Product</th>
-            <th style="padding: 12px; text-align: center;">Qty</th>
-            <th style="padding: 12px; text-align: right;">Price</th>
+            <th style="padding: 12px; text-align: left;">Produs</th>
+            <th style="padding: 12px; text-align: center;">Cant.</th>
+            <th style="padding: 12px; text-align: right;">Preț</th>
           </tr>
         </thead>
         <tbody>
@@ -150,7 +150,7 @@ serve(async (req) => {
     const shippingHtml = shippingAddress
       ? `
         <div style="background: #f9f9f9; padding: 16px; border-radius: 8px; margin: 20px 0;">
-          <h3 style="margin: 0 0 10px 0; color: #333;">Shipping Address</h3>
+          <h3 style="margin: 0 0 10px 0; color: #333;">Adresă de livrare</h3>
           <p style="margin: 0; color: #666;">
             ${shippingAddress.name || customerName}<br>
             ${shippingAddress.address}<br>
@@ -164,21 +164,22 @@ serve(async (req) => {
     switch (type) {
       case "confirmation":
         to = TESTING_MODE ? [TESTING_EMAIL] : [customerEmail];
-        subject = `Order Confirmed - #${orderId.slice(0, 8).toUpperCase()}`;
+        subject = `✅ Comandă confirmată - #${orderId.slice(0, 8).toUpperCase()}`;
         html = `
           <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-            <div style="background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); padding: 30px; text-align: center; border-radius: 12px 12px 0 0;">
-              <h1 style="color: white; margin: 0;">Order Confirmed! 🎉</h1>
+            <div style="background: linear-gradient(135deg, #14b8a6 0%, #22c55e 100%); padding: 30px; text-align: center; border-radius: 12px 12px 0 0;">
+              <h1 style="color: white; margin: 0;">Comandă confirmată! 🎉</h1>
             </div>
             <div style="padding: 30px; background: white;">
-              ${TESTING_MODE ? `<div style="background: #fef3c7; border: 2px solid #f59e0b; padding: 12px; border-radius: 8px; margin-bottom: 20px;"><strong>⚠️ TESTING MODE:</strong> Original recipient: ${customerEmail}</div>` : ''}
-              <p>Hi ${customerName || "there"},</p>
-              <p>Thank you for your order! We've received your payment and are preparing your items for shipment.</p>
-              <p><strong>Order ID:</strong> #${orderId.slice(0, 8).toUpperCase()}</p>
+              ${TESTING_MODE ? `<div style="background: #fef3c7; border: 2px solid #f59e0b; padding: 12px; border-radius: 8px; margin-bottom: 20px;"><strong>⚠️ MOD TESTARE:</strong> Destinatar real: ${customerEmail}</div>` : ''}
+              <p>Bună ${customerName || ""},</p>
+              <p>Îți mulțumim pentru comandă! Am primit plata ta și pregătim produsele pentru expediere.</p>
+              <p><strong>ID Comandă:</strong> #${orderId.slice(0, 8).toUpperCase()}</p>
               ${orderTable}
               ${shippingHtml}
-              <p style="color: #666;">We'll send you a shipping confirmation with tracking information once your order ships.</p>
-              <p>Best regards,<br>The TechFlip Team</p>
+              <p style="color: #666;">Îți vom trimite un email de confirmare cu informațiile de tracking imediat ce comanda este expediată.</p>
+              <p style="color: #666; font-size: 13px;">📦 Reține: ai 30 de zile retur gratuit și 6 luni garanție.</p>
+              <p>Cu stimă,<br><strong>Echipa TechFlip</strong></p>
             </div>
           </div>
         `;

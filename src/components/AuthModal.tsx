@@ -219,7 +219,12 @@ const AuthModal = ({ isOpen, onClose, defaultMode = 'signin' }: AuthModalProps) 
                           href="/terms-and-conditions"
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-primary hover:underline font-medium"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            window.open('/terms-and-conditions', '_blank', 'noopener,noreferrer');
+                            e.preventDefault();
+                          }}
+                          className="text-primary hover:underline font-medium cursor-pointer"
                         >
                           Termenii și Condițiile
                         </a>

@@ -1,41 +1,41 @@
-import Header from '@/components/Header';
-import Footer from '@/components/Footer';
-import { useState } from 'react';
-import AuthModal from '@/components/AuthModal';
-import { Newspaper, Download, Mail, Calendar, TrendingUp, Award, Users, Quote } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
+import { useState } from "react";
+import AuthModal from "@/components/AuthModal";
+import { Newspaper, Download, Mail, Calendar, TrendingUp, Award, Users, Quote } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 const Press = () => {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 
   const facts = [
-    { value: '2023', label: 'Anul fondării' },
-    { value: '10K+', label: 'Dispozitive vândute' },
-    { value: '8.5K+', label: 'Clienți activi' },
-    { value: '#1', label: 'Marketplace tech recondiționat MD' },
+    { value: "2023", label: "Anul fondării" },
+    { value: "10K+", label: "Dispozitive vândute" },
+    { value: "8.5K+", label: "Clienți activi" },
+    { value: "#1", label: "Marketplace tech recondiționat MD" },
   ];
 
   const news = [
     {
-      date: 'Martie 2026',
-      title: 'TechFlip atinge pragul de 10.000 dispozitive recondiționate',
-      excerpt: 'Platforma moldovenească celebrează un nou prag în misiunea de a face tehnologia premium accesibilă.',
+      date: "Martie 2026",
+      title: "TechFlip atinge pragul de 10.000 dispozitive recondiționate",
+      excerpt: "Platforma moldovenească celebrează un nou prag în misiunea de a face tehnologia premium accesibilă.",
     },
     {
-      date: 'Ianuarie 2026',
-      title: 'Parteneriat strategic cu rețele de service autorizate',
-      excerpt: 'TechFlip extinde standardele de calitate prin colaborări cu cei mai buni tehnicieni din regiune.',
+      date: "Ianuarie 2026",
+      title: "Parteneriat strategic cu rețele de service autorizate",
+      excerpt: "TechFlip extinde standardele de calitate prin colaborări cu cei mai buni tehnicieni din regiune.",
     },
     {
-      date: 'Noiembrie 2025',
-      title: 'Lansarea programului de buyback instant',
-      excerpt: 'Utilizatorii primesc oferte în mai puțin de 60 de secunde și plata în 24 de ore.',
+      date: "Noiembrie 2025",
+      title: "Lansarea programului de buyback instant",
+      excerpt: "Utilizatorii primesc oferte în mai puțin de 60 de secunde și plata în 24 de ore.",
     },
   ];
 
   const quotes = [
-    { text: '"Cea mai serioasă platformă de electronice recondiționate din Moldova."', source: 'TechReview MD' },
-    { text: '"Au reușit să transforme cumpărarea second-hand într-o experiență premium."', source: 'Digital.md' },
+    { text: '"Cea mai serioasă platformă de electronice recondiționate din Moldova."', source: "TechReview MD" },
+    { text: '"Au reușit să transforme cumpărarea second-hand într-o experiență premium."', source: "Digital.md" },
   ];
 
   return (
@@ -70,7 +70,10 @@ const Press = () => {
           <h2 className="text-3xl md:text-4xl font-bold mb-8">Ultimele noutăți</h2>
           <div className="space-y-4">
             {news.map((n) => (
-              <article key={n.title} className="p-6 rounded-2xl border border-border bg-card hover:border-primary/50 transition-colors">
+              <article
+                key={n.title}
+                className="p-6 rounded-2xl border border-border bg-card hover:border-primary/50 transition-colors"
+              >
                 <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
                   <Calendar className="w-4 h-4" />
                   {n.date}
@@ -100,7 +103,9 @@ const Press = () => {
             <div className="p-8 rounded-2xl border border-border bg-card">
               <Download className="w-10 h-10 text-primary mb-4" />
               <h3 className="text-xl font-semibold mb-2">Press Kit</h3>
-              <p className="text-muted-foreground mb-4">Logo-uri, fotografii oficiale și ghid de brand pentru utilizare media.</p>
+              <p className="text-muted-foreground mb-4">
+                Logo-uri, fotografii oficiale și ghid de brand pentru utilizare media.
+              </p>
               <Button variant="outline" asChild>
                 <a href="mailto:contact@techflip.md?subject=Solicitare Press Kit">Solicită press kit</a>
               </Button>
@@ -120,10 +125,13 @@ const Press = () => {
           <div className="rounded-3xl bg-card border border-border p-8 md:p-12">
             <h2 className="text-2xl font-bold mb-4">Despre TechFlip</h2>
             <p className="text-muted-foreground leading-relaxed mb-4">
-              TechFlip este platforma #1 din Republica Moldova pentru cumpărarea și vânzarea dispozitivelor electronice recondiționate. Fondată în 2023 la Chișinău, compania a transformat experiența de second-hand într-un proces premium, transparent și sigur.
+              TechFlip este platforma #1 din Republica Moldova pentru cumpărarea și vânzarea dispozitivelor electronice
+              recondiționate. Fondată în 2023 la Chișinău, compania a transformat experiența de second-hand într-un
+              proces premium, transparent și sigur.
             </p>
             <p className="text-muted-foreground leading-relaxed">
-              Platforma combină tehnologie proprietară de evaluare instant cu o rețea de tehnicieni certificați, oferind clienților produse verificate în 40+ puncte, garanție 12 luni și politică de retur 14 zile.
+              Platforma combină tehnologie proprietară de evaluare instant cu o rețea de tehnicieni certificați, oferind
+              clienților produse verificate în 40+ puncte, garanție 12 luni și politică de retur 14 zile.
             </p>
           </div>
         </section>

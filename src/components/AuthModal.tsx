@@ -21,6 +21,7 @@ const AuthModal = ({ isOpen, onClose, defaultMode = 'signin' }: AuthModalProps) 
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
   const [loading, setLoading] = useState(false);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const { signIn, signUp } = useAuth();
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -37,6 +38,9 @@ const AuthModal = ({ isOpen, onClose, defaultMode = 'signin' }: AuthModalProps) 
         setMode('signin');
         resetForm();
       } else if (mode === 'signup') {
+        if (!acceptedTerms) {
+          throw new Error('Trebuie să accepți Termenii și Condițiile pentru a crea cont');
+        }
         const cleanPhone = phone.replace(/\D/g, '');
         if (cleanPhone.length !== 9) {
           throw new Error('Numărul de telefon trebuie să aibă exact 9 cifre');
@@ -63,6 +67,7 @@ const AuthModal = ({ isOpen, onClose, defaultMode = 'signin' }: AuthModalProps) 
     setPassword('');
     setFullName('');
     setPhone('');
+    setAcceptedTerms(false);
   };
 
   const switchMode = () => {
@@ -198,12 +203,36 @@ const AuthModal = ({ isOpen, onClose, defaultMode = 'signin' }: AuthModalProps) 
                     </div>
                   )}
 
+                  {mode === 'signup' && (
+                    <div className="flex items-start gap-2">
+                      <input
+                        id="acceptTerms"
+                        type="checkbox"
+                        checked={acceptedTerms}
+                        onChange={(e) => setAcceptedTerms(e.target.checked)}
+                        className="mt-1 w-4 h-4 rounded border-border accent-primary cursor-pointer"
+                        required
+                      />
+                      <Label htmlFor="acceptTerms" className="text-sm font-normal text-muted-foreground cursor-pointer leading-snug">
+                        Sunt de acord cu{' '}
+                        <a
+                          href="/terms-and-conditions"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-primary hover:underline font-medium"
+                        >
+                          Termenii și Condițiile
+                        </a>
+                      </Label>
+                    </div>
+                  )}
+
                   <Button
                     type="submit"
                     variant="hero"
                     size="lg"
                     className="w-full"
-                    disabled={loading}
+                    disabled={loading || (mode === 'signup' && !acceptedTerms)}
                   >
                     {loading ? (
                       <Loader2 className="w-5 h-5 animate-spin" />

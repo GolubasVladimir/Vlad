@@ -1,8 +1,8 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
-const ADMIN_EMAIL = Deno.env.get("ADMIN_EMAIL") || Deno.env.get("TESTING_EMAIL") || "delivered@resend.dev";
-const FROM_EMAIL = "TechFlip <onboarding@resend.dev>";
+const ADMIN_EMAIL = Deno.env.get("ADMIN_EMAIL") || "noreply@techflip.app";
+const FROM_EMAIL = "TechFlip <noreply@techflip.app>";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",

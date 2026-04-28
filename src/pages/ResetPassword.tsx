@@ -79,13 +79,21 @@ const ResetPassword = () => {
     }
   };
 
+  if (checking) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center p-4">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
   if (!isRecovery) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center p-4">
         <div className="bg-card rounded-2xl border border-border/50 shadow-card p-8 max-w-md w-full text-center">
           <h2 className="text-2xl font-bold text-foreground mb-4">Link Invalid</h2>
           <p className="text-muted-foreground mb-6">
-            Acest link de resetare a parolei este invalid sau a expirat.
+            Acest link de resetare a parolei este invalid sau a expirat. Te rugăm să soliciți un nou link de resetare.
           </p>
           <Button variant="hero" onClick={() => navigate('/')}>
             Înapoi la Pagina Principală

@@ -54,15 +54,17 @@ const Dashboard = () => {
     );
   }
 
+  // Total câștiguri: suma tuturor vânzărilor finalizate (acceptate sau plătite)
   const totalEarnings = orders
-    .filter((o) => o.status === 'paid')
-    .reduce((sum, o) => sum + o.quoted_price, 0);
+    .filter((o) => ['accepted', 'paid', 'completed'].includes(o.status))
+    .reduce((sum, o) => sum + Number(o.quoted_price || 0), 0);
 
-  const pendingOrders = orders.filter((o) => !['paid', 'cancelled'].includes(o.status));
+  const pendingOrders = orders.filter((o) => !['paid', 'completed', 'cancelled', 'rejected'].includes(o.status));
 
+  // Total cheltuit: suma tuturor cumpărăturilor (excluzând cele anulate)
   const totalSpent = (purchaseOrders || [])
-    .filter((o) => o.status !== 'cancelled')
-    .reduce((sum, o) => sum + Number(o.total_amount), 0);
+    .filter((o) => !['cancelled', 'refunded'].includes(o.status))
+    .reduce((sum, o) => sum + Number(o.total_amount || 0), 0);
 
   return (
     <div className="min-h-screen bg-background">

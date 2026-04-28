@@ -29,8 +29,8 @@ const HelpCenter = () => {
     { icon: ShoppingBag, title: "Cumpărare", desc: "Comenzi, plăți, produse" },
     { icon: Smartphone, title: "Vânzare", desc: "Buyback, evaluări, plată" },
     { icon: Truck, title: "Livrare", desc: "Termene, costuri, urmărire" },
-    { icon: RotateCcw, title: "Returnări", desc: "Politica de retur 14 zile" },
-    { icon: Shield, title: "Garanție", desc: "Acoperire 12 luni" },
+    { icon: RotateCcw, title: "Returnări", desc: "Politica de retur 30 de zile gratuit" },
+    { icon: Shield, title: "Garanție", desc: "Acoperire 6 luni" },
     { icon: CreditCard, title: "Plăți", desc: "Card, virament, rate" },
   ];
 
@@ -45,7 +45,7 @@ const HelpCenter = () => {
     },
     {
       q: "Care este politica de retur?",
-      a: "Ai 14 zile calendaristice de la primire pentru a returna produsul fără motiv. Banii sunt returnați integral în 5-7 zile lucrătoare după primirea coletului în starea originală.",
+      a: "Ai 30 de zile calendaristice de la primire pentru a returna produsul gratuit, fără motiv. Banii sunt returnați integral în 5-7 zile lucrătoare după primirea coletului în starea originală.",
     },
     {
       q: "Cât durează livrarea?",
@@ -57,7 +57,7 @@ const HelpCenter = () => {
     },
     {
       q: "Garanția acoperă defectele de baterie?",
-      a: "Da. Garanția de 12 luni acoperă toate defectele de fabricație și componentele recondiționate, inclusiv bateria. Excepție: daune fizice cauzate de utilizator.",
+      a: "Da. Garanția de 6 luni acoperă toate defectele de fabricație și componentele recondiționate, inclusiv bateria. Excepție: daune fizice cauzate de utilizator.",
     },
     {
       q: "Pot vinde un dispozitiv cu ecran spart?",

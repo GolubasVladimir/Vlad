@@ -36,7 +36,7 @@ const AboutUs = () => {
     {
       icon: Award,
       title: 'Calitate garantată',
-      description: 'Toate produsele vin cu garanție de 12 luni și politică de retur 14 zile, fără întrebări.',
+      description: 'Toate produsele vin cu garanție de 6 luni și politică de retur 30 de zile gratuit, fără întrebări.',
     },
   ];
 

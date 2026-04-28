@@ -93,12 +93,12 @@ const PurchaseOrderManagement = () => {
         ...updates,
         sendNotification,
       });
-      toast.success('Order updated successfully');
+      toast.success('Comandă actualizată cu succes');
       if (updates.status) {
         setSelectedOrder(null);
       }
     } catch (error: any) {
-      toast.error(error.message || 'Failed to update order');
+      toast.error(error.message || 'Eroare la actualizarea comenzii');
     }
   };
 
@@ -147,7 +147,7 @@ const PurchaseOrderManagement = () => {
             animate={{ opacity: 1, y: 0 }}
             className="bg-card rounded-xl border border-border/50 p-4 shadow-card"
           >
-            <p className="text-sm text-muted-foreground">Total Orders</p>
+            <p className="text-sm text-muted-foreground">Total Comenzi</p>
             <p className="text-2xl font-bold text-foreground">{stats.total}</p>
           </motion.div>
           {Object.entries(statusConfig).slice(0, 4).map(([status, config], index) => (
@@ -170,7 +170,7 @@ const PurchaseOrderManagement = () => {
             transition={{ delay: 0.3 }}
             className="bg-card rounded-xl border border-border/50 p-4 shadow-card"
           >
-            <p className="text-sm text-muted-foreground">Revenue</p>
+            <p className="text-sm text-muted-foreground">Venituri</p>
             <p className="text-2xl font-bold text-primary">{formatPrice(stats.totalRevenue)}</p>
           </motion.div>
         </div>
@@ -178,7 +178,7 @@ const PurchaseOrderManagement = () => {
 
       {/* Filter & Search */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <h2 className="text-lg font-semibold text-foreground">Purchase Orders</h2>
+        <h2 className="text-lg font-semibold text-foreground">Comenzi Cumpărare</h2>
         <div className="flex flex-col sm:flex-row gap-2 sm:items-center w-full sm:w-auto">
           <div className="relative flex-1 sm:w-80">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
@@ -201,10 +201,10 @@ const PurchaseOrderManagement = () => {
           </div>
           <Select value={statusFilter} onValueChange={setStatusFilter}>
             <SelectTrigger className="w-full sm:w-40">
-              <SelectValue placeholder="Filter status" />
+              <SelectValue placeholder="Filtrează status" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All Status</SelectItem>
+              <SelectItem value="all">Toate Statusurile</SelectItem>
               {Object.entries(statusConfig).map(([status, config]) => (
                 <SelectItem key={status} value={status}>{config.label}</SelectItem>
               ))}
@@ -218,20 +218,20 @@ const PurchaseOrderManagement = () => {
         {filteredOrders.length === 0 ? (
           <div className="p-12 text-center">
             <ShoppingCart className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-            <p className="text-muted-foreground">No purchase orders found</p>
+            <p className="text-muted-foreground">Nu s-au găsit comenzi</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead className="bg-muted/50">
                 <tr>
-                  <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Order ID</th>
-                  <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Customer</th>
-                  <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Items</th>
+                  <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">ID Comandă</th>
+                  <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Client</th>
+                  <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Articole</th>
                   <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Total</th>
                   <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Status</th>
-                  <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Date</th>
-                  <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Actions</th>
+                  <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Data</th>
+                  <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Acțiuni</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/50">
@@ -247,13 +247,13 @@ const PurchaseOrderManagement = () => {
                       </td>
                       <td className="px-6 py-4">
                         <div>
-                          <p className="font-medium text-foreground">{order.customer_name || 'Guest'}</p>
+                          <p className="font-medium text-foreground">{order.customer_name || 'Vizitator'}</p>
                           <p className="text-sm text-muted-foreground">{order.customer_email}</p>
                         </div>
                       </td>
                       <td className="px-6 py-4">
                         <p className="text-sm text-foreground">
-                          {order.items.length} item{order.items.length !== 1 ? 's' : ''}
+                          {order.items.length} {order.items.length === 1 ? 'articol' : 'articole'}
                         </p>
                       </td>
                       <td className="px-6 py-4">
@@ -266,7 +266,7 @@ const PurchaseOrderManagement = () => {
                         </span>
                       </td>
                       <td className="px-6 py-4 text-sm text-muted-foreground">
-                        {new Date(order.created_at).toLocaleDateString()}
+                        {new Date(order.created_at).toLocaleDateString('ro-RO')}
                       </td>
                       <td className="px-6 py-4">
                         <Button
@@ -281,7 +281,7 @@ const PurchaseOrderManagement = () => {
                           }}
                         >
                           <Eye className="w-4 h-4 mr-1" />
-                          Manage
+                          Gestionează
                         </Button>
                       </td>
                     </tr>
@@ -298,14 +298,14 @@ const PurchaseOrderManagement = () => {
         <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>
-              Order #{selectedOrder?.id.slice(0, 8).toUpperCase()}
+              Comandă #{selectedOrder?.id.slice(0, 8).toUpperCase()}
             </DialogTitle>
           </DialogHeader>
           {selectedOrder && (
             <div className="space-y-6">
               {/* Order Items */}
               <div className="bg-muted/50 rounded-xl p-4">
-                <h3 className="font-semibold text-foreground mb-3">Order Items</h3>
+                <h3 className="font-semibold text-foreground mb-3">Articole Comandă</h3>
                 <div className="space-y-3">
                   {selectedOrder.items.map((item, idx) => {
                     const batteryFee = Number((item as any).battery_fee || 0);
@@ -323,7 +323,7 @@ const PurchaseOrderManagement = () => {
                         <div className="flex-1">
                           <p className="font-medium text-foreground">{item.name}</p>
                           <p className="text-sm text-muted-foreground">
-                            Qty: {item.quantity}
+                            Cant.: {item.quantity}
                             {(item as any).condition && ` • ${(item as any).condition}`}
                             {(item as any).storage && ` • ${(item as any).storage}`}
                             {(item as any).color && ` • ${(item as any).color}`}
@@ -395,10 +395,10 @@ const PurchaseOrderManagement = () => {
 
               {/* Tracking Number */}
               <div className="space-y-2">
-                <label className="text-sm font-medium text-foreground">Tracking Number</label>
+                <label className="text-sm font-medium text-foreground">Număr de Tracking</label>
                 <div className="flex gap-2">
                   <Input
-                    placeholder="Enter tracking number..."
+                    placeholder="Introdu numărul de tracking..."
                     value={trackingNumber}
                     onChange={(e) => setTrackingNumber(e.target.value)}
                   />
@@ -412,7 +412,7 @@ const PurchaseOrderManagement = () => {
                 </div>
                 {selectedOrder.tracking_number && (
                   <p className="text-sm text-muted-foreground">
-                    Current: {selectedOrder.tracking_number}
+                    Curent: {selectedOrder.tracking_number}
                   </p>
                 )}
               </div>
@@ -459,9 +459,9 @@ const PurchaseOrderManagement = () => {
 
               {/* Notes */}
               <div className="space-y-2">
-                <label className="text-sm font-medium text-foreground">Internal Notes</label>
+                <label className="text-sm font-medium text-foreground">Note Interne</label>
                 <Textarea
-                  placeholder="Add internal notes..."
+                  placeholder="Adaugă note interne..."
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   rows={2}
@@ -472,7 +472,7 @@ const PurchaseOrderManagement = () => {
                   onClick={() => handleUpdateOrder(selectedOrder.id, { notes })}
                   disabled={isUpdating}
                 >
-                  Save Notes
+                  Salvează Note
                 </Button>
               </div>
 
@@ -484,13 +484,13 @@ const PurchaseOrderManagement = () => {
                   onCheckedChange={(checked) => setSendNotification(checked as boolean)}
                 />
                 <label htmlFor="sendNotification" className="text-sm text-foreground">
-                  Send email notification to customer on status change
+                  Trimite notificare email clientului la schimbarea statusului
                 </label>
               </div>
 
               {/* Status Update */}
               <div className="space-y-3">
-                <h3 className="font-semibold text-foreground">Update Status</h3>
+                <h3 className="font-semibold text-foreground">Actualizare Status</h3>
                 <div className="flex flex-wrap gap-2">
                   {statusOrder.map((status) => {
                     const config = statusConfig[status];
@@ -518,7 +518,7 @@ const PurchaseOrderManagement = () => {
                     className="text-destructive border-destructive hover:bg-destructive hover:text-destructive-foreground"
                   >
                     <XCircle className="w-4 h-4 mr-1" />
-                    Cancel
+                    Anulează
                   </Button>
                 </div>
               </div>

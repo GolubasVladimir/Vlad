@@ -129,7 +129,15 @@ const ProductDetail = () => {
     );
   }, [variants, hasVariants, selectedCondition, selectedStorage, selectedColor, storages.length, colors.length]);
 
-  const basePrice = selectedVariant ? Number(selectedVariant.price) : product?.price ?? 0;
+  const rawVariantPrice = selectedVariant ? Number(selectedVariant.price) : product?.price ?? 0;
+  // Variant prices in DB are stored for the product's MINIMUM available storage.
+  // Scale up proportionally when the buyer picks a larger memory option.
+  const minStorageModifier = storages.length > 0
+    ? Math.min(...storages.map((s) => getStorageModifier(s)))
+    : 1;
+  const selectedStorageModifier = getStorageModifier(selectedStorage);
+  const storageScale = minStorageModifier > 0 ? selectedStorageModifier / minStorageModifier : 1;
+  const basePrice = Math.round(rawVariantPrice * storageScale);
   const showBatteryOption = supportsBatteryOption(product?.category);
   const batteryFee =
     showBatteryOption && selectedBattery === 'new' ? getNewBatteryFee(basePrice) : 0;

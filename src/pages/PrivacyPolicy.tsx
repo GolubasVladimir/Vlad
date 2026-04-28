@@ -12,7 +12,7 @@ const PrivacyPolicy = () => {
       icon: Database,
       title: "1. Informații pe care le colectăm",
       content: [
-        { sub: "Date de identificare", text: "Nume, prenume, ." },
+        { sub: "Date de identificare", text: "Nume, prenume." },
         { sub: "Date de contact", text: "Adresă email, număr telefon, adresă livrare și facturare." },
         {
           sub: "Date despre dispozitive",

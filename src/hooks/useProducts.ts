@@ -85,10 +85,10 @@ export const useCreateProduct = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['products'] });
-      toast.success('Product added successfully!');
+      toast.success('Produs adăugat cu succes!');
     },
     onError: (error: Error) => {
-      toast.error(`Failed to add product: ${error.message}`);
+      toast.error(`Eroare la adăugarea produsului: ${error.message}`);
     },
   });
 };
@@ -110,10 +110,10 @@ export const useUpdateProduct = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['products'] });
-      toast.success('Product updated successfully!');
+      toast.success('Produs actualizat cu succes!');
     },
     onError: (error: Error) => {
-      toast.error(`Failed to update product: ${error.message}`);
+      toast.error(`Eroare la actualizarea produsului: ${error.message}`);
     },
   });
 };

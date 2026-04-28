@@ -14,7 +14,7 @@ export const useDevicePhotos = () => {
 
   const uploadPhotos = async (files: File[]): Promise<UploadResult> => {
     if (!user) {
-      toast.error('You must be logged in to upload photos');
+      toast.error('Trebuie să fii autentificat pentru a încărca poze');
       return { paths: [], signedUrls: [] };
     }
 
@@ -51,13 +51,13 @@ export const useDevicePhotos = () => {
       }
 
       if (paths.length > 0) {
-        toast.success(`${paths.length} photo${paths.length > 1 ? 's' : ''} uploaded successfully`);
+        toast.success(`${paths.length} ${paths.length === 1 ? 'poză încărcată' : 'poze încărcate'} cu succes`);
       }
 
       return { paths, signedUrls };
     } catch (error) {
       console.error('Error uploading photos:', error);
-      toast.error('Failed to upload some photos');
+      toast.error('Eroare la încărcarea unor poze');
       return { paths, signedUrls };
     } finally {
       setUploading(false);

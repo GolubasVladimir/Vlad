@@ -115,7 +115,7 @@ export const useUpdateReturn = () => {
 
 /** Verifică dacă o comandă este eligibilă pentru retur (status valid + < 30 zile) */
 export const isOrderReturnable = (status: string, updatedAt: string): boolean => {
-  if (!['paid', 'delivered', 'shipped'].includes(status)) return false;
+  if (status !== 'delivered') return false;
   const updated = new Date(updatedAt).getTime();
   const thirtyDaysAgo = Date.now() - 30 * 24 * 60 * 60 * 1000;
   return updated > thirtyDaysAgo;

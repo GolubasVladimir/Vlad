@@ -294,10 +294,10 @@ serve(async (req) => {
               <div style="background: #f0fdf4; padding: 20px; border-radius: 8px; margin: 20px 0; border: 2px solid #22c55e;">
                 <h3 style="margin: 0 0 10px 0; color: #166534;">✅ Pașii următori</h3>
                 <ol style="margin: 0; padding-left: 20px; color: #444;">
-                  <li style="margin-bottom: 8px;">Împachetează dispozitivul în siguranță, de preferință în cutia originală</li>
-                  <li style="margin-bottom: 8px;">Include toate accesoriile (încărcător, cabluri, etc.)</li>
-                  <li style="margin-bottom: 8px;">Curierul te va contacta când va fi prin apropiere pentru a prelua telefonul. Fii sigur că ai inclus accesoriile menționate mai sus.</li>
-                  <li style="margin-bottom: 8px;">După ce primim și verificăm dispozitivul, plata ta de <strong style="color: #22c55e;">${formatMDL(deviceInfo.quotedPrice)}</strong> va fi procesată în 1-2 zile lucrătoare</li>
+                  <li style="margin-bottom: 8px;"><strong>Ambalare:</strong> Împachetați dispozitivul în siguranță, pe cât posibil în cutia originală, pentru a preveni orice deteriorare în timpul transportului.</li>
+                  <li style="margin-bottom: 8px;"><strong>Accesorii:</strong> Includeți toate accesoriile primite inițial (încărcător, cabluri etc.).</li>
+                  <li style="margin-bottom: 8px;"><strong>Preluare:</strong> Reprezentantul firmei de curierat vă va contacta telefonic pentru a stabili detaliile ridicării. Vă rugăm să aveți coletul pregătit pentru predare.</li>
+                  <li style="margin-bottom: 8px;">După ce primim și verificăm dispozitivul, plata ta de <strong style="color: #22c55e;">${formatMDL(deviceInfo.quotedPrice)}</strong> va fi procesată în 1-2 zile lucrătoare.</li>
                 </ol>
               </div>
               

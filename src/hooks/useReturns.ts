@@ -86,6 +86,22 @@ export const useCreateReturn = () => {
         console.warn('Failed to send return notification email:', e);
       }
 
+      // Trimite email "in analiza" catre client (best-effort)
+      try {
+        await supabase.functions.invoke('send-return-status-email', {
+          body: {
+            returnId: data.id,
+            orderId: data.order_id,
+            customerEmail: user.email,
+            customerName: user.user_metadata?.full_name,
+            productName: data.product_name,
+            status: 'in_review',
+          },
+        });
+      } catch (e) {
+        console.warn('Failed to send return in_review email:', e);
+      }
+
       return data;
     },
     onSuccess: () => {
@@ -102,8 +118,42 @@ export const useUpdateReturn = () => {
       id,
       ...updates
     }: { id: string; status?: ReturnStatus; admin_notes?: string; refund_amount?: number; received_at?: string; refunded_at?: string }) => {
+      // Obtine starea curenta inainte de update pentru a detecta schimbarea
+      const { data: prev } = await supabase.from('returns').select('status').eq('id', id).maybeSingle();
+
       const { data, error } = await supabase.from('returns').update(updates).eq('id', id).select().single();
       if (error) throw error;
+
+      // Daca s-a schimbat statusul, trimite email clientului (best-effort)
+      if (updates.status && prev?.status !== updates.status &&
+          ['in_review', 'received', 'refunded', 'rejected'].includes(updates.status)) {
+        try {
+          // Obtine email-ul clientului din comanda
+          const { data: order } = await supabase
+            .from('purchase_orders')
+            .select('customer_email, customer_name')
+            .eq('id', data.order_id)
+            .maybeSingle();
+
+          if (order?.customer_email) {
+            await supabase.functions.invoke('send-return-status-email', {
+              body: {
+                returnId: data.id,
+                orderId: data.order_id,
+                customerEmail: order.customer_email,
+                customerName: order.customer_name,
+                productName: data.product_name,
+                status: updates.status,
+                refundAmount: data.refund_amount,
+                adminNotes: data.admin_notes,
+              },
+            });
+          }
+        } catch (e) {
+          console.warn('Failed to send return status email:', e);
+        }
+      }
+
       return data;
     },
     onSuccess: () => {
@@ -115,7 +165,7 @@ export const useUpdateReturn = () => {
 
 /** Verifică dacă o comandă este eligibilă pentru retur (status valid + < 30 zile) */
 export const isOrderReturnable = (status: string, updatedAt: string): boolean => {
-  if (!['paid', 'delivered', 'shipped'].includes(status)) return false;
+  if (status !== 'delivered') return false;
   const updated = new Date(updatedAt).getTime();
   const thirtyDaysAgo = Date.now() - 30 * 24 * 60 * 60 * 1000;
   return updated > thirtyDaysAgo;

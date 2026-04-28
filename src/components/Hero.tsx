@@ -1,17 +1,17 @@
-import { motion } from "framer-motion";
-import { ArrowRight, Shield, Zap, Banknote } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import heroBanner from "@/assets/hero-banner.png";
+import { motion } from 'framer-motion';
+import { ArrowRight, Shield, Zap, Banknote } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import heroBanner from '@/assets/hero-summer-sales.png';
 
 const Hero = () => {
   const scrollTo = (id: string) => {
     const el = document.getElementById(id);
-    el?.scrollIntoView({ behavior: "smooth" });
+    el?.scrollIntoView({ behavior: 'smooth' });
   };
   const features = [
-    { icon: Zap, text: "Ofertă Instantă" },
-    { icon: Shield, text: "Livrare Gratuită" },
-    { icon: Banknote, text: "Plată Rapidă" },
+    { icon: Zap, text: 'Ofertă Instantă' },
+    { icon: Shield, text: 'Livrare Gratuită' },
+    { icon: Banknote, text: 'Plată Rapidă' },
   ];
 
   return (
@@ -32,7 +32,9 @@ const Hero = () => {
             className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 mb-8"
           >
             <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-            <span className="text-sm font-medium text-primary">Ales de peste 10.000 de vânzători</span>
+            <span className="text-sm font-medium text-primary">
+              Ales de peste 100.000 de vânzători
+            </span>
           </motion.div>
 
           {/* Heading */}
@@ -42,7 +44,8 @@ const Hero = () => {
             transition={{ duration: 0.5, delay: 0.1 }}
             className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-foreground leading-tight mb-6"
           >
-            Transformă Vechea Ta Tehnologie în <span className="text-gradient">Fonduri pe Cardul Tău</span>
+            Transformă Vechea Ta Tehnologie în{' '}
+            <span className="text-gradient">Fonduri pe Cardul Tău</span>
           </motion.h1>
 
           {/* Subtitle */}
@@ -52,8 +55,8 @@ const Hero = () => {
             transition={{ duration: 0.5, delay: 0.2 }}
             className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto mb-10"
           >
-            Vinde-ți smartphone-urile, tabletele și laptopurile folosite în câteva minute. Primești cel mai bun preț,
-            livrare gratuită și plată rapidă garantată.
+            Vinde-ți smartphone-urile, tabletele și laptopurile folosite în câteva minute. 
+            Primești cel mai bun preț, livrare gratuită și plată rapidă garantată.
           </motion.p>
 
           {/* CTA Buttons */}
@@ -63,11 +66,11 @@ const Hero = () => {
             transition={{ duration: 0.5, delay: 0.3 }}
             className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-12"
           >
-            <Button variant="hero" size="xl" className="group" onClick={() => scrollTo("sell")}>
+            <Button variant="hero" size="xl" className="group" onClick={() => scrollTo('sell')}>
               Vinde Dispozitivul
               <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
             </Button>
-            <Button variant="hero-outline" size="xl" onClick={() => scrollTo("how-it-works")}>
+            <Button variant="hero-outline" size="xl" onClick={() => scrollTo('how-it-works')}>
               Vezi Cum Funcționează
             </Button>
           </motion.div>
@@ -84,7 +87,9 @@ const Hero = () => {
                 <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
                   <feature.icon className="w-5 h-5 text-primary" />
                 </div>
-                <span className="text-sm font-medium text-foreground">{feature.text}</span>
+                <span className="text-sm font-medium text-foreground">
+                  {feature.text}
+                </span>
               </div>
             ))}
           </motion.div>
@@ -98,9 +103,9 @@ const Hero = () => {
           className="mt-16 relative max-w-5xl mx-auto"
         >
           <div className="relative rounded-2xl overflow-hidden shadow-card border border-border/50">
-            <img
-              src={heroBanner}
-              alt="Reduceri de Iarnă - Smart înseamnă mai bun, nu mai scump!"
+            <img 
+              src={heroBanner} 
+              alt="Reduceri de Iarnă - Smart înseamnă mai bun, nu mai scump!" 
               className="w-full h-auto object-cover"
             />
           </div>

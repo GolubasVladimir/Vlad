@@ -260,12 +260,19 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
   };
 
   const storageModifier = selection.storage?.priceModifier ?? 1;
+  const availableStorages = selection.model
+    ? getStorageOptionsForModel(selection.model, selection.category?.id)
+    : [];
+  const minStorageModifier = availableStorages.length > 0
+    ? Math.min(...availableStorages.map((s) => s.priceModifier))
+    : 1;
   const calculatedPrice =
     selection.model && selection.condition
       ? calculatePrice(
           selection.model.basePrice,
           storageModifier,
-          selection.condition.priceModifier
+          selection.condition.priceModifier,
+          minStorageModifier
         )
       : 0;
 

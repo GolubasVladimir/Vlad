@@ -33,7 +33,7 @@ const Hero = () => {
           >
             <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
             <span className="text-sm font-medium text-primary">
-              Ales de peste 100.000 de vânzători
+              Ales de peste 10.000 de vânzători
             </span>
           </motion.div>
 

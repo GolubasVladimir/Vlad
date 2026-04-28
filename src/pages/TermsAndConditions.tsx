@@ -26,7 +26,7 @@ const TermsAndConditions = () => {
     {
       icon: RotateCcw,
       title: '4. Returnări și garanție',
-      text: 'Politica de retur 14 zile: poți returna orice produs în 14 zile calendaristice de la primire, fără motiv, în starea originală. Banii sunt rambursați în 5-7 zile lucrătoare. Garanție 12 luni pentru toate produsele recondiționate, acoperind defecte de fabricație și componente. Excluse: daune cauzate de utilizator (lichide, șocuri, software modificat).',
+      text: 'Politica de retur 30 de zile gratuit: poți returna orice produs în 30 de zile calendaristice de la primire, fără motiv, în starea originală. Banii sunt rambursați în 5-7 zile lucrătoare. Garanție 6 luni pentru toate produsele recondiționate, acoperind defecte de fabricație și componente. Excluse: daune cauzate de utilizator (lichide, șocuri, software modificat).',
     },
     {
       icon: ScrollText,

@@ -121,7 +121,7 @@ const Press = () => {
             </p>
             <p className="text-muted-foreground leading-relaxed">
               Platforma combină tehnologie proprietară de evaluare instant cu o rețea de tehnicieni certificați, oferind
-              clienților produse verificate în 40+ puncte, garanție 12 luni și politică de retur 14 zile.
+              clienților produse verificate în 40+ puncte, garanție 6 luni și politică de retur 30 de zile gratuit.
             </p>
           </div>
         </section>

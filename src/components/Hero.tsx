@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import { ArrowRight, Shield, Zap, Banknote } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import heroBanner from '@/assets/hero-banner.png';
+import heroBanner from '@/assets/hero-summer-sales.png';
 
 const Hero = () => {
   const scrollTo = (id: string) => {

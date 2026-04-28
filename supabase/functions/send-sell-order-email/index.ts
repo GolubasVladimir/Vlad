@@ -34,7 +34,7 @@ interface SellOrderEmailRequest {
     country?: string;
     estimatedMethod?: string;
   };
-  type: "seller_confirmation" | "admin_notification" | "offer_accepted" | "offer_rejected";
+  type: "seller_confirmation" | "admin_notification" | "offer_accepted" | "offer_rejected" | "device_received" | "payment_sent";
   rejectionReason?: string;
 }
 
@@ -350,6 +350,73 @@ serve(async (req) => {
               
               <p style="color: #666; font-size: 14px;">Îți mulțumim pentru înțelegere și sperăm să colaborăm în viitor!</p>
               
+              <p style="margin-top: 30px;">Cu stimă,<br><strong>Echipa TechFlip</strong></p>
+            </div>
+          </div>
+        `;
+        break;
+
+      case "device_received":
+        to = TESTING_MODE ? [TESTING_EMAIL] : [sellerEmail];
+        subject = `📦 Dispozitivul tău a fost primit - ${deviceInfo.brand} ${deviceInfo.model}`;
+        html = `
+          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+            <div style="background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%); padding: 30px; text-align: center; border-radius: 12px 12px 0 0;">
+              <h1 style="color: white; margin: 0;">Colet primit cu succes! 📦</h1>
+            </div>
+            <div style="padding: 30px; background: white; border: 1px solid #eee; border-top: none; border-radius: 0 0 12px 12px;">
+              ${TESTING_MODE ? '<div style="background: #fef3c7; border: 2px solid #f59e0b; padding: 12px; border-radius: 8px; margin-bottom: 20px;"><strong>⚠️ MOD TESTARE:</strong> Vânzător real: ' + sellerEmail + '</div>' : ''}
+              <p style="font-size: 16px;">Bună ${sellerName || ''},</p>
+              <p style="font-size: 16px; color: #444;">Te informăm că <strong>dispozitivul tău a fost primit</strong> în depozitul nostru. Echipa noastră îl va analiza cu atenție în următoarele 24-48 de ore.</p>
+
+              <p style="font-size: 14px; color: #666; margin-top: 20px;"><strong>ID Comandă:</strong> #${orderId.slice(0, 8).toUpperCase()}</p>
+
+              <h3 style="color: #333; margin-top: 25px;">Detalii dispozitiv</h3>
+              ${deviceTable}
+
+              <div style="background: #f0f9ff; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #0ea5e9;">
+                <h3 style="margin: 0 0 10px 0; color: #075985;">🔍 Ce urmează</h3>
+                <ul style="margin: 0; padding-left: 20px; color: #444; line-height: 1.7;">
+                  <li>Dacă totul corespunde descrierii inițiale, vei primi <strong style="color: #0ea5e9;">${formatMDL(deviceInfo.quotedPrice)}</strong>, suma indicată inițial.</li>
+                  <li>Dacă starea reală diferă de descriere, te vom <strong>contacta telefonic</strong> pentru un recalcul transparent al ofertei și acordul tău.</li>
+                </ul>
+              </div>
+
+              <p style="color: #666; font-size: 14px;">Îți mulțumim pentru încrederea acordată echipei TechFlip!</p>
+
+              <p style="margin-top: 30px;">Cu stimă,<br><strong>Echipa TechFlip</strong></p>
+            </div>
+          </div>
+        `;
+        break;
+
+      case "payment_sent":
+        to = TESTING_MODE ? [TESTING_EMAIL] : [sellerEmail];
+        subject = `💸 Plata a fost inițiată - ${formatMDL(deviceInfo.quotedPrice)}`;
+        html = `
+          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+            <div style="background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%); padding: 30px; text-align: center; border-radius: 12px 12px 0 0;">
+              <h1 style="color: white; margin: 0;">Plata a fost trimisă! 💸</h1>
+            </div>
+            <div style="padding: 30px; background: white; border: 1px solid #eee; border-top: none; border-radius: 0 0 12px 12px;">
+              ${TESTING_MODE ? '<div style="background: #fef3c7; border: 2px solid #f59e0b; padding: 12px; border-radius: 8px; margin-bottom: 20px;"><strong>⚠️ MOD TESTARE:</strong> Vânzător real: ' + sellerEmail + '</div>' : ''}
+              <p style="font-size: 16px;">Bună ${sellerName || ''},</p>
+              <p style="font-size: 16px; color: #444;">Avem o veste excelentă: <strong>transferul bancar a fost inițiat</strong> către contul tău!</p>
+
+              <div style="background: #f0fdf4; padding: 24px; border-radius: 12px; margin: 20px 0; text-align: center; border: 2px solid #22c55e;">
+                <p style="margin: 0; color: #166534; font-size: 14px;">Sumă transferată</p>
+                <p style="margin: 8px 0 0 0; color: #16a34a; font-size: 32px; font-weight: bold;">${formatMDL(deviceInfo.quotedPrice)}</p>
+              </div>
+
+              <p style="font-size: 14px; color: #666;"><strong>ID Comandă:</strong> #${orderId.slice(0, 8).toUpperCase()}</p>
+
+              <div style="background: #eff6ff; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #3b82f6;">
+                <h3 style="margin: 0 0 10px 0; color: #1e40af;">🏦 Termen de procesare</h3>
+                <p style="margin: 0; color: #444; line-height: 1.6;">Banii pot ajunge în contul tău în <strong>5-7 zile lucrătoare</strong>. Termenul exact depinde de banca la care ești deservit și de procesările interbancare.</p>
+              </div>
+
+              <p style="color: #666; font-size: 14px;">Îți mulțumim că ai ales TechFlip! Așteptăm cu drag să te revedem.</p>
+
               <p style="margin-top: 30px;">Cu stimă,<br><strong>Echipa TechFlip</strong></p>
             </div>
           </div>

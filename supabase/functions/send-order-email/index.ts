@@ -184,31 +184,75 @@ serve(async (req) => {
         `;
         break;
 
-      case "status_update":
+      case "status_update": {
         to = TESTING_MODE ? [TESTING_EMAIL] : [customerEmail];
-        subject = `Order Update - #${orderId.slice(0, 8).toUpperCase()} is ${newStatus}`;
+
+        // Mesaje personalizate pe status
+        let headerTitle = 'Actualizare comandă';
+        let headerGradient = 'linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)';
+        let statusBadge = (newStatus || '').toUpperCase();
+        let statusColor = '#22c55e';
+        let statusBg = '#f0fdf4';
+        let statusBorder = '#22c55e';
+        let bodyHtml = `<p>Comanda ta a fost actualizată.</p>`;
+
+        if (newStatus === 'shipped') {
+          headerTitle = 'Comanda ta a fost expediată! 🚚';
+          headerGradient = 'linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%)';
+          statusBadge = 'EXPEDIAT';
+          statusColor = '#7c3aed';
+          statusBg = '#f5f3ff';
+          statusBorder = '#a78bfa';
+          subject = `🚚 Comanda #${orderId.slice(0, 8).toUpperCase()} a fost expediată`;
+          bodyHtml = `
+            <p style="font-size: 16px; color: #444;">Produsul tău a fost <strong>predat curierului</strong> și este pe drum către tine!</p>
+            <div style="background: #faf5ff; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #8b5cf6;">
+              <h3 style="margin: 0 0 10px 0; color: #6b21a8;">📞 Ce urmează</h3>
+              <p style="margin: 0; color: #444; line-height: 1.6;">Curierul te va <strong>telefona cu aproximativ 30 de minute înainte</strong> să ajungă la tine. Te rugăm să fii disponibil pentru a ridica coletul.</p>
+            </div>
+          `;
+        } else if (newStatus === 'delivered') {
+          headerTitle = 'Comanda livrată cu succes! ✅';
+          headerGradient = 'linear-gradient(135deg, #22c55e 0%, #15803d 100%)';
+          statusBadge = 'LIVRAT';
+          statusColor = '#16a34a';
+          statusBg = '#f0fdf4';
+          statusBorder = '#22c55e';
+          subject = `✅ Comanda #${orderId.slice(0, 8).toUpperCase()} a fost livrată`;
+          bodyHtml = `
+            <p style="font-size: 16px; color: #444;">Produsul tău a fost <strong>livrat cu succes</strong>. Îți mulțumim din suflet pentru încrederea acordată TechFlip! 💚</p>
+            <div style="background: #fffbeb; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #f59e0b;">
+              <h3 style="margin: 0 0 10px 0; color: #92400e;">🛡️ Important - Garanție</h3>
+              <p style="margin: 0; color: #444; line-height: 1.6;">Îți reamintim că <strong>garanția nu acoperă daunele fizice</strong> cauzate de utilizator (căzături, lichide, ecran spart etc.). Ai grijă de noul tău dispozitiv!</p>
+            </div>
+            <p style="color: #666; font-size: 14px;">Dacă ești mulțumit de experiență, te-am bucura să lași o recenzie. Iar dacă apare orice problemă, suntem aici să te ajutăm.</p>
+          `;
+        } else {
+          subject = `Actualizare comandă - #${orderId.slice(0, 8).toUpperCase()} este ${newStatus}`;
+        }
+
         html = `
           <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-            <div style="background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); padding: 30px; text-align: center; border-radius: 12px 12px 0 0;">
-              <h1 style="color: white; margin: 0;">Order Status Update</h1>
+            <div style="background: ${headerGradient}; padding: 30px; text-align: center; border-radius: 12px 12px 0 0;">
+              <h1 style="color: white; margin: 0;">${headerTitle}</h1>
             </div>
-            <div style="padding: 30px; background: white;">
-              ${TESTING_MODE ? `<div style="background: #fef3c7; border: 2px solid #f59e0b; padding: 12px; border-radius: 8px; margin-bottom: 20px;"><strong>⚠️ TESTING MODE:</strong> Original recipient: ${customerEmail}</div>` : ''}
-              <p>Hi ${customerName || "there"},</p>
-              <p>Your order status has been updated:</p>
-              <div style="background: #f0fdf4; border: 1px solid #22c55e; padding: 20px; border-radius: 8px; text-align: center; margin: 20px 0;">
-                <p style="font-size: 24px; margin: 0; color: #22c55e; font-weight: bold;">
-                  ${newStatus?.toUpperCase()}
-                </p>
+            <div style="padding: 30px; background: white; border: 1px solid #eee; border-top: none; border-radius: 0 0 12px 12px;">
+              ${TESTING_MODE ? `<div style="background: #fef3c7; border: 2px solid #f59e0b; padding: 12px; border-radius: 8px; margin-bottom: 20px;"><strong>⚠️ MOD TESTARE:</strong> Destinatar real: ${customerEmail}</div>` : ''}
+              <p style="font-size: 16px;">Bună ${customerName || ''},</p>
+              ${bodyHtml}
+              <div style="background: ${statusBg}; border: 1px solid ${statusBorder}; padding: 16px; border-radius: 8px; text-align: center; margin: 20px 0;">
+                <p style="font-size: 20px; margin: 0; color: ${statusColor}; font-weight: bold;">${statusBadge}</p>
               </div>
-              <p><strong>Order ID:</strong> #${orderId.slice(0, 8).toUpperCase()}</p>
-              ${trackingNumber ? `<p><strong>Tracking Number:</strong> ${trackingNumber}</p>` : ""}
+              <p style="font-size: 14px; color: #666;"><strong>ID Comandă:</strong> #${orderId.slice(0, 8).toUpperCase()}</p>
+              ${trackingNumber ? `<p style="font-size: 14px; color: #666;"><strong>Număr tracking:</strong> ${trackingNumber}</p>` : ""}
               ${orderTable}
-              <p>Best regards,<br>The TechFlip Team</p>
+              ${shippingHtml}
+              <p style="margin-top: 30px;">Cu stimă,<br><strong>Echipa TechFlip</strong></p>
             </div>
           </div>
         `;
         break;
+      }
 
       case "admin_alert":
         to = [ADMIN_EMAIL];

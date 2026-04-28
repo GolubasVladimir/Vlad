@@ -94,8 +94,16 @@ export const useAdminOrders = () => {
         .single();
       if (error) throw error;
 
-      // Send email notification if status changed to verified (accepted) or cancelled (rejected)
-      if (sendEmail && (status === 'verified' || status === 'cancelled')) {
+      // Send email notification for relevant status transitions
+      const emailTypeMap: Record<string, 'offer_accepted' | 'offer_rejected' | 'device_received' | 'payment_sent'> = {
+        verified: 'offer_accepted',
+        cancelled: 'offer_rejected',
+        received: 'device_received',
+        paid: 'payment_sent',
+      };
+      const emailType = emailTypeMap[status as string];
+
+      if (sendEmail && emailType) {
         try {
           const emailPayload = {
             orderId: id,
@@ -109,7 +117,7 @@ export const useAdminOrders = () => {
               condition: orderData.condition,
               quotedPrice: orderData.quoted_price,
             },
-            type: status === 'verified' ? 'offer_accepted' : 'offer_rejected',
+            type: emailType,
             rejectionReason: status === 'cancelled' ? notes : undefined,
           };
 

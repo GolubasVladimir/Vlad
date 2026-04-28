@@ -38,6 +38,9 @@ const AuthModal = ({ isOpen, onClose, defaultMode = 'signin' }: AuthModalProps) 
         setMode('signin');
         resetForm();
       } else if (mode === 'signup') {
+        if (!acceptedTerms) {
+          throw new Error('Trebuie să accepți Termenii și Condițiile pentru a crea cont');
+        }
         const cleanPhone = phone.replace(/\D/g, '');
         if (cleanPhone.length !== 9) {
           throw new Error('Numărul de telefon trebuie să aibă exact 9 cifre');

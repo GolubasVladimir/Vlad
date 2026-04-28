@@ -951,9 +951,14 @@ export const conditionOptions: ConditionOption[] = [
 export function calculatePrice(
   basePrice: number,
   storageModifier: number,
-  conditionModifier: number
+  conditionModifier: number,
+  minStorageModifier: number = 1
 ): number {
-  return Math.round(basePrice * storageModifier * conditionModifier);
+  // basePrice corresponds to the model's MINIMUM available storage. Scale up
+  // proportionally when the user picks a larger memory option.
+  const safeMin = minStorageModifier > 0 ? minStorageModifier : 1;
+  const ratio = storageModifier / safeMin;
+  return Math.round(basePrice * ratio * conditionModifier);
 }
 
 /**

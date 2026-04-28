@@ -463,7 +463,7 @@ const DeviceSelector = ({ onAuthRequired }: DeviceSelectorProps) => {
                             </span>
                             {supported ? (
                               <span className="block text-sm text-muted-foreground mt-1">
-                                Până la {formatPrice(model.basePrice)}
+                                De la {formatPrice(model.basePrice)}
                               </span>
                             ) : (
                               <span className="block text-xs text-destructive/80 mt-1">

@@ -126,7 +126,7 @@ export const getBrandLogo = (brandId: string): string | null => {
 export const deviceCategories: DeviceCategory[] = [
   {
     id: 'smartphones',
-    name: 'Smartphones',
+    name: 'Telefoane',
     icon: smartphonesImg,
     hasStorage: true,
     brands: [
@@ -284,7 +284,7 @@ export const deviceCategories: DeviceCategory[] = [
   },
   {
     id: 'tablets',
-    name: 'Tablets',
+    name: 'Tablete',
     icon: tabletsImg,
     hasStorage: true,
     brands: [
@@ -372,7 +372,7 @@ export const deviceCategories: DeviceCategory[] = [
   },
   {
     id: 'laptops',
-    name: 'Laptops',
+    name: 'Laptopuri',
     icon: laptopsImg,
     hasStorage: true,
     brands: [
@@ -500,7 +500,7 @@ export const deviceCategories: DeviceCategory[] = [
   },
   {
     id: 'gaming-consoles',
-    name: 'Gaming Consoles',
+    name: 'Console de Jocuri',
     icon: gamingConsolesImg,
     hasStorage: false,
     brands: [
@@ -572,7 +572,7 @@ export const deviceCategories: DeviceCategory[] = [
   },
   {
     id: 'headphones',
-    name: 'Headphones',
+    name: 'Căști & Audio',
     icon: headphonesImg,
     hasStorage: false,
     brands: [
@@ -679,7 +679,7 @@ export const deviceCategories: DeviceCategory[] = [
   },
   {
     id: 'cameras',
-    name: 'Cameras',
+    name: 'Camere',
     icon: camerasImg,
     hasStorage: false,
     brands: [
@@ -797,7 +797,7 @@ export const deviceCategories: DeviceCategory[] = [
   },
   {
     id: 'smartwatches',
-    name: 'Smartwatches',
+    name: 'Ceasuri Inteligente',
     icon: smartwatchesImg,
     hasStorage: false,
     brands: [

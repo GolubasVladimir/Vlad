@@ -86,6 +86,22 @@ export const useCreateReturn = () => {
         console.warn('Failed to send return notification email:', e);
       }
 
+      // Trimite email "in analiza" catre client (best-effort)
+      try {
+        await supabase.functions.invoke('send-return-status-email', {
+          body: {
+            returnId: data.id,
+            orderId: data.order_id,
+            customerEmail: user.email,
+            customerName: user.user_metadata?.full_name,
+            productName: data.product_name,
+            status: 'in_review',
+          },
+        });
+      } catch (e) {
+        console.warn('Failed to send return in_review email:', e);
+      }
+
       return data;
     },
     onSuccess: () => {

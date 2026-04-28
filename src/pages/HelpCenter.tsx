@@ -19,7 +19,7 @@ import {
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Link } from "react-router-dom";
+
 
 const HelpCenter = () => {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
@@ -113,8 +113,7 @@ const HelpCenter = () => {
                   <c.icon className="w-6 h-6 text-primary" />
                 </div>
                 <h3 className="font-semibold mb-1">{c.title}</h3>
-                <p className="text-sm text-muted-foreground mb-2">{c.desc}</p>
-                <p className="text-xs text-primary">{c.count} articole</p>
+                <p className="text-sm text-muted-foreground">{c.desc}</p>
               </div>
             ))}
           </div>
@@ -144,30 +143,21 @@ const HelpCenter = () => {
               <p className="opacity-90">Echipa noastră răspunde în mai puțin de 2 ore în timpul programului.</p>
             </div>
             <div className="grid md:grid-cols-3 gap-4">
-              <Link
-                to="/contact"
-                className="p-6 rounded-2xl bg-primary-foreground/10 hover:bg-primary-foreground/20 transition-colors text-center"
-              >
+              <div className="p-6 rounded-2xl bg-primary-foreground/10 text-center">
                 <MessageCircle className="w-8 h-8 mx-auto mb-3" />
                 <h3 className="font-semibold mb-1">Chat live</h3>
                 <p className="text-sm opacity-80">Răspuns instant</p>
-              </Link>
-              <a
-                href="mailto:contact@techflip.md"
-                className="p-6 rounded-2xl bg-primary-foreground/10 hover:bg-primary-foreground/20 transition-colors text-center"
-              >
+              </div>
+              <div className="p-6 rounded-2xl bg-primary-foreground/10 text-center">
                 <Mail className="w-8 h-8 mx-auto mb-3" />
                 <h3 className="font-semibold mb-1">Email</h3>
                 <p className="text-sm opacity-80">contact@techflip.md</p>
-              </a>
-              <a
-                href="tel:+37360123456"
-                className="p-6 rounded-2xl bg-primary-foreground/10 hover:bg-primary-foreground/20 transition-colors text-center"
-              >
+              </div>
+              <div className="p-6 rounded-2xl bg-primary-foreground/10 text-center">
                 <Phone className="w-8 h-8 mx-auto mb-3" />
                 <h3 className="font-semibold mb-1">Telefon</h3>
                 <p className="text-sm opacity-80">+373 60 123 456</p>
-              </a>
+              </div>
             </div>
           </div>
         </section>

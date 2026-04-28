@@ -190,16 +190,16 @@ serve(async (req) => {
     switch (type) {
       case "seller_confirmation":
          to = TESTING_MODE ? [TESTING_EMAIL] : [sellerEmail];
-        subject = `✅ Vânzare confirmată - ${deviceInfo.brand} ${deviceInfo.model} | Comanda #${orderId.slice(0, 8).toUpperCase()}`;
+        subject = `📨 Oferta ta a fost primită - ${deviceInfo.brand} ${deviceInfo.model} | Comanda #${orderId.slice(0, 8).toUpperCase()}`;
         html = `
           <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-            <div style="background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%); padding: 30px; text-align: center; border-radius: 12px 12px 0 0;">
-              <h1 style="color: white; margin: 0;">Vânzare confirmată! 🎉</h1>
+            <div style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); padding: 30px; text-align: center; border-radius: 12px 12px 0 0;">
+              <h1 style="color: white; margin: 0;">Oferta ta a fost primită! 📨</h1>
             </div>
             <div style="padding: 30px; background: white; border: 1px solid #eee; border-top: none; border-radius: 0 0 12px 12px;">
                ${TESTING_MODE ? '<div style="background: #fef3c7; border: 2px solid #f59e0b; padding: 12px; border-radius: 8px; margin-bottom: 20px;"><strong>⚠️ MOD TESTARE:</strong> Acest email a fost trimis pentru testare. Vânzător real: ' + sellerEmail + '</div>' : ''}
               <p style="font-size: 16px;">Bună ${sellerName || ''},</p>
-              <p style="font-size: 16px; color: #444;">Veste bună! Vânzarea dispozitivului tău a fost confirmată. Mai jos găsești detaliile tranzacției:</p>
+              <p style="font-size: 16px; color: #444;">Îți mulțumim! Am primit oferta ta de vânzare și aceasta este în <strong>așteptare pentru analiză</strong>. Echipa noastră o va revizui în cel mai scurt timp posibil.</p>
               
               <p style="font-size: 14px; color: #666; margin-top: 20px;"><strong>ID Comandă:</strong> #${orderId.slice(0, 8).toUpperCase()}</p>
               
@@ -208,20 +208,18 @@ serve(async (req) => {
               
               ${shippingTable}
               
-              <div style="background: #eff6ff; padding: 20px; border-radius: 8px; margin: 20px 0;">
-                <h3 style="margin: 0 0 10px 0; color: #1e40af;">📋 Pașii următori</h3>
+              <div style="background: #fffbeb; padding: 20px; border-radius: 8px; margin: 20px 0; border: 1px solid #fde68a;">
+                <h3 style="margin: 0 0 10px 0; color: #92400e;">⏳ Ce urmează?</h3>
                 <ol style="margin: 0; padding-left: 20px; color: #444;">
-                  <li style="margin-bottom: 8px;">Împachetează dispozitivul în siguranță, de preferință în cutia originală</li>
-                  <li style="margin-bottom: 8px;">Include toate accesoriile (încărcător, cabluri, etc.)</li>
-                  <li style="margin-bottom: 8px;">Trimite coletul la adresa de mai jos prin curier (Nova Poshta, Posta Moldovei sau alt curier preferat):</li>
-                </ol>
-                ${techflipAddressBox}
-                <ol start="4" style="margin: 0; padding-left: 20px; color: #444;">
-                  <li style="margin-bottom: 8px;">După ce primim și verificăm dispozitivul, plata va fi procesată în 1-2 zile lucrătoare</li>
+                  <li style="margin-bottom: 8px;">Echipa noastră analizează oferta ta și prețul propus</li>
+                  <li style="margin-bottom: 8px;">Vei primi un email de confirmare imediat ce oferta va fi <strong>acceptată</strong> sau <strong>respinsă</strong></li>
+                  <li style="margin-bottom: 8px;">Dacă oferta este acceptată, vei primi instrucțiunile complete pentru expedierea dispozitivului</li>
                 </ol>
               </div>
               
-              <p style="color: #666; font-size: 14px;">Termenul de livrare este de <strong>1-2 zile lucrătoare</strong>. Dacă ai întrebări, echipa noastră de suport îți stă la dispoziție.</p>
+              <p style="color: #666; font-size: 14px;"><strong>Important:</strong> Te rugăm să nu expediezi încă dispozitivul. Așteaptă confirmarea oficială prin email înainte de a trimite coletul.</p>
+              
+              <p style="color: #666; font-size: 14px;">Dacă ai întrebări, echipa noastră de suport îți stă la dispoziție.</p>
               
               <p style="margin-top: 30px;">Cu stimă,<br><strong>Echipa TechFlip</strong></p>
             </div>

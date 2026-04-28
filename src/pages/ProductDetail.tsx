@@ -166,7 +166,7 @@ const ProductDetail = () => {
       toast.error('Momentan nu mai este pe stoc. Alege alte specificații sau alt model.');
       return;
     }
-    addToCart(product, selectedVariant, showBatteryOption ? selectedBattery : 'standard');
+    addToCart(product, selectedVariant, showBatteryOption ? selectedBattery : 'standard', basePrice);
     toast.success(`${product.name} adăugat în coș!`);
   };
 

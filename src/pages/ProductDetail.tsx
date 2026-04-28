@@ -93,17 +93,32 @@ const ProductDetail = () => {
     [variants]
   );
 
-  // Default selections
+  // Default selections — prefer the product's own condition/storage
+  // (the one shown on the catalog card) so the buyer doesn't see a
+  // mismatch between the badge and the preselected variant.
   useEffect(() => {
-    if (variants.length === 0) return;
-    if (!selectedCondition) setSelectedCondition(variants[0].condition);
-  }, [variants, selectedCondition]);
+    if (variants.length === 0 || selectedCondition) return;
+    if (product?.condition && conditions.includes(product.condition)) {
+      setSelectedCondition(product.condition);
+    } else {
+      setSelectedCondition(conditions[0] ?? variants[0].condition);
+    }
+  }, [variants, selectedCondition, product?.condition, conditions]);
 
   useEffect(() => {
-    if (storages.length > 0 && !storages.includes(selectedStorage || '')) {
-      setSelectedStorage(storages[0]);
+    if (storages.length === 0) return;
+    if (storages.includes(selectedStorage || '')) return;
+    // Prefer the product's own storage, otherwise pick the smallest one
+    // (so the price shown matches the base price on the catalog).
+    if (product?.storage && storages.includes(product.storage)) {
+      setSelectedStorage(product.storage);
+      return;
     }
-  }, [storages, selectedStorage]);
+    const smallest = [...storages].sort(
+      (a, b) => getStorageModifier(a) - getStorageModifier(b)
+    )[0];
+    setSelectedStorage(smallest ?? storages[0]);
+  }, [storages, selectedStorage, product?.storage]);
 
   useEffect(() => {
     if (colors.length > 0 && !colors.includes(selectedColor || '')) {

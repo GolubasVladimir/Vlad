@@ -46,9 +46,35 @@ const AuthModal = ({ isOpen, onClose, defaultMode = 'signin' }: AuthModalProps) 
         if (cleanPhone.length !== 8) {
           throw new Error('Numărul de telefon trebuie să aibă exact 8 cifre');
         }
+
+        // Verifică duplicate înainte de signup
+        const { data: existsData, error: existsError } = await supabase.rpc('check_user_exists', {
+          _email: email,
+          _phone: cleanPhone,
+        });
+        if (existsError) throw existsError;
+        const exists = existsData as { email_exists: boolean; phone_exists: boolean } | null;
+        if (exists?.email_exists) {
+          throw new Error('Acest email este deja folosit. Te rog autentifică-te sau folosește alt email.');
+        }
+        if (exists?.phone_exists) {
+          throw new Error('Acest număr de telefon este deja folosit. Te rog folosește alt număr.');
+        }
+
         const { error } = await signUp(email, password, fullName, cleanPhone);
-        if (error) throw error;
-        toast.success('Cont creat cu succes!');
+        if (error) {
+          if (error.message?.toLowerCase().includes('already') || error.message?.toLowerCase().includes('registered')) {
+            throw new Error('Acest email este deja folosit. Te rog autentifică-te sau folosește alt email.');
+          }
+          throw error;
+        }
+
+        // Trimite email de bun venit (non-blocking)
+        supabase.functions.invoke('send-welcome-email', {
+          body: { email, fullName },
+        }).catch((e) => console.error('Welcome email error:', e));
+
+        toast.success('Cont creat! Verifică-ți emailul pentru confirmare.');
         onClose();
       } else {
         const { error } = await signIn(email, password);

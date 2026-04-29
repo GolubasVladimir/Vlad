@@ -44,6 +44,21 @@ function supportsBatteryOption(category?: string | null): boolean {
   return c.includes('smartphone') || c.includes('telefon');
 }
 
+// Storage price modifiers — MUST match src/data/devices.ts storageOptions
+const STORAGE_MODIFIERS: Record<string, number> = {
+  '64gb': 0.85,
+  '128gb': 1.0,
+  '256gb': 1.15,
+  '512gb': 1.3,
+  '1tb': 1.5,
+  '2tb': 1.7,
+};
+function getStorageModifier(label?: string | null): number {
+  if (!label) return 1;
+  const key = label.toLowerCase().replace(/\s+/g, '');
+  return STORAGE_MODIFIERS[key] ?? 1;
+}
+
 interface CheckoutRequest {
   items: CartItem[];
   customerEmail?: string;

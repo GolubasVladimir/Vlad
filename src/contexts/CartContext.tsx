@@ -25,6 +25,7 @@ interface CartContextType {
     variant?: ProductVariant,
     batteryOption?: BatteryOption,
     unitPrice?: number,
+    imageUrl?: string | null,
   ) => void;
   removeFromCart: (key: string) => void;
   updateQuantity: (key: string, quantity: number) => void;

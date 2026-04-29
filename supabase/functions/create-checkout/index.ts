@@ -113,8 +113,26 @@ serve(async (req) => {
           .single();
         if (!v || !v.is_active) throw new Error('Variantă invalidă');
         if (v.product_id !== it.product.id) throw new Error('Variantă nu aparține produsului');
-        // Override potentially-tampered client price with DB truth
-        it.product.price = Number(v.price);
+
+        // Variant prices in DB are stored for the product's MINIMUM available
+        // storage. Scale up proportionally when buyer chose a larger memory
+        // option — must match the calculation in src/pages/ProductDetail.tsx.
+        const { data: allVariants } = await supabaseAdmin0
+          .from('product_variants')
+          .select('storage')
+          .eq('product_id', it.product.id)
+          .eq('is_active', true);
+        const storages = (allVariants ?? [])
+          .map((row) => row.storage)
+          .filter((s): s is string => !!s);
+        const minMod = storages.length > 0
+          ? Math.min(...storages.map((s) => getStorageModifier(s)))
+          : 1;
+        const selMod = getStorageModifier(v.storage);
+        const scale = minMod > 0 ? selMod / minMod : 1;
+        const scaledPrice = Math.round(Number(v.price) * scale);
+
+        it.product.price = scaledPrice;
         it.product.condition = v.condition;
         it.product.storage = v.storage || undefined;
         it.product.color = v.color || undefined;

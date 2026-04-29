@@ -55,6 +55,7 @@ const ProductDetail = () => {
   const [selectedStorage, setSelectedStorage] = useState<string | null>(null);
   const [selectedColor, setSelectedColor] = useState<string | null>(null);
   const [selectedBattery, setSelectedBattery] = useState<BatteryOption>('standard');
+  const [showAuthModal, setShowAuthModal] = useState(false);
 
   // Scroll to top when opening a product page
   useEffect(() => {

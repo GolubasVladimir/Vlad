@@ -526,6 +526,8 @@ const ProductDetail = () => {
       </main>
 
       <Footer />
+
+      <AuthModal isOpen={showAuthModal} onClose={() => setShowAuthModal(false)} />
     </div>
   );
 };

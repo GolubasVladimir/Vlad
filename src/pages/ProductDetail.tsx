@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import ImageGallery from '@/components/ImageGallery';
+import AuthModal from '@/components/AuthModal';
 import { useProduct } from '@/hooks/useProduct';
 import { useProductVariants, type ProductVariant } from '@/hooks/useProductVariants';
 import { useProductColorImages } from '@/hooks/useProductColorImages';
@@ -54,6 +55,7 @@ const ProductDetail = () => {
   const [selectedStorage, setSelectedStorage] = useState<string | null>(null);
   const [selectedColor, setSelectedColor] = useState<string | null>(null);
   const [selectedBattery, setSelectedBattery] = useState<BatteryOption>('standard');
+  const [showAuthModal, setShowAuthModal] = useState(false);
 
   // Scroll to top when opening a product page
   useEffect(() => {
@@ -200,7 +202,7 @@ const ProductDetail = () => {
   if (isLoading) {
     return (
       <div className="min-h-screen bg-background">
-        <Header />
+        <Header onAuthClick={() => setShowAuthModal(true)} />
         <main className="pt-24 pb-16">
           <div className="container mx-auto px-4">
             <div className="flex items-center justify-center h-64">
@@ -216,7 +218,7 @@ const ProductDetail = () => {
   if (error || !product) {
     return (
       <div className="min-h-screen bg-background">
-        <Header />
+        <Header onAuthClick={() => setShowAuthModal(true)} />
         <main className="pt-24 pb-16">
           <div className="container mx-auto px-4 text-center">
             <Package className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
@@ -234,7 +236,7 @@ const ProductDetail = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <Header />
+      <Header onAuthClick={() => setShowAuthModal(true)} />
       
       <main className="pt-24 pb-16">
         <div className="container mx-auto px-4">
@@ -524,6 +526,8 @@ const ProductDetail = () => {
       </main>
 
       <Footer />
+
+      <AuthModal isOpen={showAuthModal} onClose={() => setShowAuthModal(false)} />
     </div>
   );
 };

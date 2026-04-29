@@ -74,7 +74,7 @@ serve(async (req) => {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        from: "TechFlip <onboarding@resend.dev>",
+        from: "TechFlip <noreply@techflip.app>",
         to: [email],
         subject: "Bun venit la TechFlip! 🎉",
         html,

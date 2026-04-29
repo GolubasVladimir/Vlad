@@ -181,7 +181,19 @@ const ProductDetail = () => {
       toast.error('Momentan nu mai este pe stoc. Alege alte specificații sau alt model.');
       return;
     }
-    addToCart(product, selectedVariant, showBatteryOption ? selectedBattery : 'standard', basePrice);
+    // Resolve the image that matches the selected color so the cart
+    // shows the right photo (Green vs Black, etc.).
+    const colorGroup = displayColor
+      ? colorImageGroups.find((g) => g.color === displayColor)
+      : undefined;
+    const colorImage = colorGroup?.images?.[0] ?? product.image_url;
+    addToCart(
+      product,
+      selectedVariant,
+      showBatteryOption ? selectedBattery : 'standard',
+      basePrice,
+      colorImage,
+    );
     toast.success(`${product.name} adăugat în coș!`);
   };
 

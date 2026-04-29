@@ -74,7 +74,7 @@ const AuthModal = ({ isOpen, onClose, defaultMode = 'signin' }: AuthModalProps) 
           body: { email, fullName },
         }).catch((e) => console.error('Welcome email error:', e));
 
-        toast.success('Cont creat! Verifică-ți emailul pentru confirmare.');
+        toast.success('Bun venit la TechFlip! Contul tău a fost creat cu succes.');
         onClose();
       } else {
         const { error } = await signIn(email, password);

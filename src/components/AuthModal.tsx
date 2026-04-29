@@ -42,8 +42,8 @@ const AuthModal = ({ isOpen, onClose, defaultMode = 'signin' }: AuthModalProps) 
           throw new Error('Trebuie să accepți Termenii și Condițiile pentru a crea cont');
         }
         const cleanPhone = phone.replace(/\D/g, '');
-        if (cleanPhone.length !== 9) {
-          throw new Error('Numărul de telefon trebuie să aibă exact 9 cifre');
+        if (cleanPhone.length !== 8) {
+          throw new Error('Numărul de telefon trebuie să aibă exact 8 cifre');
         }
         const { error } = await signUp(email, password, fullName, cleanPhone);
         if (error) throw error;
@@ -145,13 +145,13 @@ const AuthModal = ({ isOpen, onClose, defaultMode = 'signin' }: AuthModalProps) 
                             type="tel"
                             placeholder="69123456"
                             value={phone}
-                            onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 9))}
+                            onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 8))}
                             className="pl-20"
-                            maxLength={9}
+                            maxLength={8}
                             required
                           />
                         </div>
-                        <p className="text-xs text-muted-foreground">9 cifre, fără prefixul țării</p>
+                        <p className="text-xs text-muted-foreground">8 cifre, fără prefixul țării</p>
                       </div>
                     </>
                   )}

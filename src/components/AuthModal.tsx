@@ -136,6 +136,36 @@ const AuthModal = ({ isOpen, onClose, defaultMode = 'signin' }: AuthModalProps) 
                   </p>
                 </div>
 
+                {mode !== 'forgot' && (
+                  <>
+                    <Button
+                      type="button"
+                      variant="hero-outline"
+                      size="lg"
+                      className="w-full"
+                      onClick={handleGoogleSignIn}
+                      disabled={googleLoading || loading}
+                    >
+                      {googleLoading ? (
+                        <Loader2 className="w-5 h-5 animate-spin" />
+                      ) : (
+                        <>
+                          <img src={googleLogo} alt="Google" className="w-5 h-5" />
+                          Continuă cu Google
+                        </>
+                      )}
+                    </Button>
+                    <div className="relative my-6">
+                      <div className="absolute inset-0 flex items-center">
+                        <span className="w-full border-t border-border" />
+                      </div>
+                      <div className="relative flex justify-center text-xs uppercase">
+                        <span className="bg-card px-2 text-muted-foreground">sau</span>
+                      </div>
+                    </div>
+                  </>
+                )}
+
                 <form onSubmit={handleSubmit} className="space-y-4">
                   {mode === 'signup' && (
                     <>

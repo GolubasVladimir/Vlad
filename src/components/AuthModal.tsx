@@ -6,7 +6,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
+import { lovable } from '@/integrations/lovable';
 import { toast } from 'sonner';
+import googleLogo from '@/assets/brands/google.svg';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -23,7 +25,25 @@ const AuthModal = ({ isOpen, onClose, defaultMode = 'signin' }: AuthModalProps) 
   const [loading, setLoading] = useState(false);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
   const { signIn, signUp } = useAuth();
+
+  const handleGoogleSignIn = async () => {
+    setGoogleLoading(true);
+    try {
+      const result = await lovable.auth.signInWithOAuth('google', {
+        redirect_uri: window.location.origin,
+      });
+      if (result.error) throw new Error(result.error.message || 'Autentificare Google eșuată');
+      if (result.redirected) return;
+      toast.success('Bine ai revenit!');
+      onClose();
+    } catch (error: any) {
+      toast.error(error.message || 'Autentificare Google eșuată');
+    } finally {
+      setGoogleLoading(false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -115,6 +135,36 @@ const AuthModal = ({ isOpen, onClose, defaultMode = 'signin' }: AuthModalProps) 
                       : 'Introdu adresa de email pentru a primi link-ul de resetare'}
                   </p>
                 </div>
+
+                {mode !== 'forgot' && (
+                  <>
+                    <Button
+                      type="button"
+                      variant="hero-outline"
+                      size="lg"
+                      className="w-full"
+                      onClick={handleGoogleSignIn}
+                      disabled={googleLoading || loading}
+                    >
+                      {googleLoading ? (
+                        <Loader2 className="w-5 h-5 animate-spin" />
+                      ) : (
+                        <>
+                          <img src={googleLogo} alt="Google" className="w-5 h-5" />
+                          Continuă cu Google
+                        </>
+                      )}
+                    </Button>
+                    <div className="relative my-6">
+                      <div className="absolute inset-0 flex items-center">
+                        <span className="w-full border-t border-border" />
+                      </div>
+                      <div className="relative flex justify-center text-xs uppercase">
+                        <span className="bg-card px-2 text-muted-foreground">sau</span>
+                      </div>
+                    </div>
+                  </>
+                )}
 
                 <form onSubmit={handleSubmit} className="space-y-4">
                   {mode === 'signup' && (

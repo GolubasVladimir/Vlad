@@ -25,6 +25,7 @@ interface CartContextType {
     variant?: ProductVariant,
     batteryOption?: BatteryOption,
     unitPrice?: number,
+    imageUrl?: string | null,
   ) => void;
   removeFromCart: (key: string) => void;
   updateQuantity: (key: string, quantity: number) => void;
@@ -63,6 +64,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     variant?: ProductVariant,
     batteryOption: BatteryOption = 'standard',
     unitPrice?: number,
+    imageUrl?: string | null,
   ) => {
     // Use the scaled price provided by the caller (accounts for memory upgrade
     // pricing in the shop). Fallback to raw variant/product price.
@@ -73,6 +75,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
           ? Number(variant.price)
           : product.price;
     const batteryFee = batteryOption === 'new' ? getNewBatteryFee(basePrice) : 0;
+    const resolvedImage = imageUrl ?? product.image_url;
 
     const newItem: CartItem = variant
       ? {
@@ -82,6 +85,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
             storage: variant.storage,
             color: variant.color,
             price: basePrice,
+            image_url: resolvedImage,
           },
           quantity: 1,
           variant: {
@@ -94,7 +98,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
           batteryOption,
           batteryFee,
         }
-      : { product: { ...product, price: basePrice }, quantity: 1, batteryOption, batteryFee };
+      : { product: { ...product, price: basePrice, image_url: resolvedImage }, quantity: 1, batteryOption, batteryFee };
     const newKey = cartLineKey(newItem);
     setItems((prev) => {
       const existing = prev.find((it) => cartLineKey(it) === newKey);

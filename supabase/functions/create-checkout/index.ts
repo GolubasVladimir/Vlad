@@ -44,6 +44,21 @@ function supportsBatteryOption(category?: string | null): boolean {
   return c.includes('smartphone') || c.includes('telefon');
 }
 
+// Storage price modifiers — MUST match src/data/devices.ts storageOptions
+const STORAGE_MODIFIERS: Record<string, number> = {
+  '64gb': 0.85,
+  '128gb': 1.0,
+  '256gb': 1.15,
+  '512gb': 1.3,
+  '1tb': 1.5,
+  '2tb': 1.7,
+};
+function getStorageModifier(label?: string | null): number {
+  if (!label) return 1;
+  const key = label.toLowerCase().replace(/\s+/g, '');
+  return STORAGE_MODIFIERS[key] ?? 1;
+}
+
 interface CheckoutRequest {
   items: CartItem[];
   customerEmail?: string;
@@ -98,8 +113,26 @@ serve(async (req) => {
           .single();
         if (!v || !v.is_active) throw new Error('Variantă invalidă');
         if (v.product_id !== it.product.id) throw new Error('Variantă nu aparține produsului');
-        // Override potentially-tampered client price with DB truth
-        it.product.price = Number(v.price);
+
+        // Variant prices in DB are stored for the product's MINIMUM available
+        // storage. Scale up proportionally when buyer chose a larger memory
+        // option — must match the calculation in src/pages/ProductDetail.tsx.
+        const { data: allVariants } = await supabaseAdmin0
+          .from('product_variants')
+          .select('storage')
+          .eq('product_id', it.product.id)
+          .eq('is_active', true);
+        const storages = (allVariants ?? [])
+          .map((row) => row.storage)
+          .filter((s): s is string => !!s);
+        const minMod = storages.length > 0
+          ? Math.min(...storages.map((s) => getStorageModifier(s)))
+          : 1;
+        const selMod = getStorageModifier(v.storage);
+        const scale = minMod > 0 ? selMod / minMod : 1;
+        const scaledPrice = Math.round(Number(v.price) * scale);
+
+        it.product.price = scaledPrice;
         it.product.condition = v.condition;
         it.product.storage = v.storage || undefined;
         it.product.color = v.color || undefined;

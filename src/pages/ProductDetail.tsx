@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import ImageGallery from '@/components/ImageGallery';
+import AuthModal from '@/components/AuthModal';
 import { useProduct } from '@/hooks/useProduct';
 import { useProductVariants, type ProductVariant } from '@/hooks/useProductVariants';
 import { useProductColorImages } from '@/hooks/useProductColorImages';

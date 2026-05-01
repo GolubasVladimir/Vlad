@@ -6,8 +6,16 @@ import { Newspaper, Mail, Calendar, Quote } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 
+type NewsItem = {
+  date: string;
+  title: string;
+  excerpt: string;
+  content: string;
+};
+
 const Press = () => {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [selectedNews, setSelectedNews] = useState<NewsItem | null>(null);
 
   const facts = [
     { value: "2023", label: "Anul fondării" },

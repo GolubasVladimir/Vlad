@@ -85,9 +85,11 @@ const Press = () => {
           <h2 className="text-3xl md:text-4xl font-bold mb-8">Ultimele noutăți</h2>
           <div className="space-y-4">
             {news.map((n) => (
-              <article
+              <button
                 key={n.title}
-                className="p-6 rounded-2xl border border-border bg-card hover:border-primary/50 transition-colors"
+                type="button"
+                onClick={() => setSelectedNews(n)}
+                className="w-full text-left p-6 rounded-2xl border border-border bg-card hover:border-primary/50 hover:shadow-md transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary/40"
               >
                 <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
                   <Calendar className="w-4 h-4" />
@@ -95,7 +97,8 @@ const Press = () => {
                 </div>
                 <h3 className="text-xl font-semibold mb-2">{n.title}</h3>
                 <p className="text-muted-foreground">{n.excerpt}</p>
-              </article>
+                <span className="inline-block mt-3 text-sm font-medium text-primary">Citește mai mult →</span>
+              </button>
             ))}
           </div>
         </section>

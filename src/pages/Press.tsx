@@ -24,21 +24,27 @@ const Press = () => {
     { value: "#1", label: "Marketplace tech recondiționat MD" },
   ];
 
-  const news = [
+  const news: NewsItem[] = [
     {
       date: "Martie 2026",
       title: "TechFlip atinge pragul de 10.000 dispozitive recondiționate",
       excerpt: "Platforma moldovenească celebrează un nou prag în misiunea de a face tehnologia premium accesibilă.",
+      content:
+        "TechFlip a anunțat oficial atingerea pragului de 10.000 de dispozitive recondiționate vândute de la lansarea platformei în 2023. Această realizare confirmă cererea în creștere pentru tehnologie premium accesibilă în Republica Moldova.\n\nFiecare dispozitiv trece printr-un proces riguros de verificare în 40+ puncte, este testat de tehnicieni certificați și beneficiază de garanție de 6 luni. Pe lângă impactul comercial, inițiativa contribuie la reducerea deșeurilor electronice prin extinderea ciclului de viață al dispozitivelor.\n\n„Acest prag nu este despre cifre, ci despre 10.000 de oameni care au ales o alternativă mai inteligentă și mai sustenabilă”, au declarat reprezentanții companiei.",
     },
     {
       date: "Ianuarie 2026",
       title: "Parteneriat strategic cu rețele de service autorizate",
       excerpt: "TechFlip extinde standardele de calitate prin colaborări cu cei mai buni tehnicieni din regiune.",
+      content:
+        "TechFlip a semnat parteneriate cu mai multe rețele de service autorizate din Chișinău și principalele orașe din țară. Colaborarea aduce un standard nou de calitate în procesul de recondiționare, cu acces la piese originale și diagnoză profesională.\n\nClienții beneficiază acum de service rapid în garanție, intervenții în maximum 48 de ore și rapoarte detaliate de stare pentru fiecare dispozitiv listat pe platformă.\n\nParteneriatul vine ca răspuns la creșterea constantă a comunității TechFlip și la nevoia de a oferi o experiență post-vânzare la nivel premium.",
     },
     {
       date: "Noiembrie 2025",
       title: "Lansarea programului de buyback instant",
       excerpt: "Utilizatorii primesc oferte în mai puțin de 60 de secunde și plata în 24 de ore.",
+      content:
+        "TechFlip a lansat programul de buyback instant — o soluție prin care orice utilizator poate primi o ofertă pentru dispozitivul său în mai puțin de 60 de secunde, direct din aplicație.\n\nProcesul este complet digital: selectezi modelul, starea și capacitatea, încarci câteva poze și primești instant prețul garantat. După acceptare, plata se face în maximum 24 de ore prin transfer bancar sau PayPal.\n\nProgramul acoperă modele recente de la Apple, Samsung, Google, Xiaomi și Huawei și este disponibil pe întreg teritoriul Republicii Moldova, cu pickup gratuit la domiciliu.",
     },
   ];
 

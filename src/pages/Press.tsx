@@ -2,8 +2,9 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { useState } from "react";
 import AuthModal from "@/components/AuthModal";
-import { Newspaper, Download, Mail, Calendar, TrendingUp, Award, Users, Quote } from "lucide-react";
+import { Newspaper, Mail, Calendar, Quote } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 
 const Press = () => {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);

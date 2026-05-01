@@ -2,11 +2,20 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { useState } from "react";
 import AuthModal from "@/components/AuthModal";
-import { Newspaper, Download, Mail, Calendar, TrendingUp, Award, Users, Quote } from "lucide-react";
+import { Newspaper, Mail, Calendar, Quote } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+
+type NewsItem = {
+  date: string;
+  title: string;
+  excerpt: string;
+  content: string;
+};
 
 const Press = () => {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [selectedNews, setSelectedNews] = useState<NewsItem | null>(null);
 
   const facts = [
     { value: "2023", label: "Anul fondării" },
@@ -15,21 +24,27 @@ const Press = () => {
     { value: "#1", label: "Marketplace tech recondiționat MD" },
   ];
 
-  const news = [
+  const news: NewsItem[] = [
     {
       date: "Martie 2026",
       title: "TechFlip atinge pragul de 10.000 dispozitive recondiționate",
       excerpt: "Platforma moldovenească celebrează un nou prag în misiunea de a face tehnologia premium accesibilă.",
+      content:
+        "TechFlip a anunțat oficial atingerea pragului de 10.000 de dispozitive recondiționate vândute de la lansarea platformei în 2023. Această realizare confirmă cererea în creștere pentru tehnologie premium accesibilă în Republica Moldova.\n\nFiecare dispozitiv trece printr-un proces riguros de verificare în 40+ puncte, este testat de tehnicieni certificați și beneficiază de garanție de 6 luni. Pe lângă impactul comercial, inițiativa contribuie la reducerea deșeurilor electronice prin extinderea ciclului de viață al dispozitivelor.\n\n„Acest prag nu este despre cifre, ci despre 10.000 de oameni care au ales o alternativă mai inteligentă și mai sustenabilă”, au declarat reprezentanții companiei.",
     },
     {
       date: "Ianuarie 2026",
       title: "Parteneriat strategic cu rețele de service autorizate",
       excerpt: "TechFlip extinde standardele de calitate prin colaborări cu cei mai buni tehnicieni din regiune.",
+      content:
+        "TechFlip a semnat parteneriate cu mai multe rețele de service autorizate din Chișinău și principalele orașe din țară. Colaborarea aduce un standard nou de calitate în procesul de recondiționare, cu acces la piese originale și diagnoză profesională.\n\nClienții beneficiază acum de service rapid în garanție, intervenții în maximum 48 de ore și rapoarte detaliate de stare pentru fiecare dispozitiv listat pe platformă.\n\nParteneriatul vine ca răspuns la creșterea constantă a comunității TechFlip și la nevoia de a oferi o experiență post-vânzare la nivel premium.",
     },
     {
       date: "Noiembrie 2025",
       title: "Lansarea programului de buyback instant",
       excerpt: "Utilizatorii primesc oferte în mai puțin de 60 de secunde și plata în 24 de ore.",
+      content:
+        "TechFlip a lansat programul de buyback instant — o soluție prin care orice utilizator poate primi o ofertă pentru dispozitivul său în mai puțin de 60 de secunde, direct din aplicație.\n\nProcesul este complet digital: selectezi modelul, starea și capacitatea, încarci câteva poze și primești instant prețul garantat. După acceptare, plata se face în maximum 24 de ore prin transfer bancar sau PayPal.\n\nProgramul acoperă modele recente de la Apple, Samsung, Google, Xiaomi și Huawei și este disponibil pe întreg teritoriul Republicii Moldova, cu pickup gratuit la domiciliu.",
     },
   ];
 
@@ -70,9 +85,11 @@ const Press = () => {
           <h2 className="text-3xl md:text-4xl font-bold mb-8">Ultimele noutăți</h2>
           <div className="space-y-4">
             {news.map((n) => (
-              <article
+              <button
                 key={n.title}
-                className="p-6 rounded-2xl border border-border bg-card hover:border-primary/50 transition-colors"
+                type="button"
+                onClick={() => setSelectedNews(n)}
+                className="w-full text-left p-6 rounded-2xl border border-border bg-card hover:border-primary/50 hover:shadow-md transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary/40"
               >
                 <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
                   <Calendar className="w-4 h-4" />
@@ -80,7 +97,8 @@ const Press = () => {
                 </div>
                 <h3 className="text-xl font-semibold mb-2">{n.title}</h3>
                 <p className="text-muted-foreground">{n.excerpt}</p>
-              </article>
+                <span className="inline-block mt-3 text-sm font-medium text-primary">Citește mai mult →</span>
+              </button>
             ))}
           </div>
         </section>
@@ -128,6 +146,34 @@ const Press = () => {
       </main>
       <Footer />
       <AuthModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} />
+
+      <Dialog open={!!selectedNews} onOpenChange={(open) => !open && setSelectedNews(null)}>
+        <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
+          {selectedNews && (
+            <>
+              <DialogHeader>
+                <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
+                  <Calendar className="w-4 h-4" />
+                  {selectedNews.date}
+                </div>
+                <DialogTitle className="text-2xl leading-tight text-left">
+                  {selectedNews.title}
+                </DialogTitle>
+                <DialogDescription className="text-left text-base text-muted-foreground pt-2">
+                  {selectedNews.excerpt}
+                </DialogDescription>
+              </DialogHeader>
+              <div className="mt-4 space-y-4">
+                {selectedNews.content.split("\n\n").map((paragraph, idx) => (
+                  <p key={idx} className="text-foreground/90 leading-relaxed whitespace-pre-line">
+                    {paragraph}
+                  </p>
+                ))}
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

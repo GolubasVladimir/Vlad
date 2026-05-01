@@ -117,84 +117,83 @@ const ImageGallery = ({ images, mainImage, productName, className }: ImageGaller
 
       {/* Lightbox */}
       <Dialog open={lightboxOpen} onOpenChange={setLightboxOpen}>
-        <DialogContent className="max-w-[95vw] w-[95vw] sm:max-w-6xl h-[90vh] p-0 border-0 bg-background/95 backdrop-blur-md [&>button]:hidden">
-          <div className="relative w-full h-full flex flex-col">
-            {/* Top bar */}
-            <div className="absolute top-0 left-0 right-0 z-10 flex items-center justify-between p-4 bg-gradient-to-b from-background/80 to-transparent">
-              <span className="text-sm font-medium text-foreground bg-background/60 backdrop-blur px-3 py-1 rounded-full">
-                {activeIndex + 1} / {allImages.length}
-              </span>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => setLightboxOpen(false)}
-                className="rounded-full bg-background/60 backdrop-blur hover:bg-background/80"
-                aria-label="Închide"
-              >
-                <X className="w-5 h-5" />
-              </Button>
-            </div>
+        <DialogContent className="max-w-[98vw] w-[98vw] sm:max-w-[95vw] h-[95vh] sm:h-[95vh] p-0 border-0 bg-background/95 backdrop-blur-md [&>button]:hidden grid grid-rows-[auto_1fr_auto] overflow-hidden">
+          {/* Top bar */}
+          <div className="flex items-center justify-between p-3 sm:p-4 z-10">
+            <span className="text-sm font-medium text-foreground bg-background/60 backdrop-blur px-3 py-1 rounded-full">
+              {activeIndex + 1} / {allImages.length}
+            </span>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setLightboxOpen(false)}
+              className="rounded-full bg-background/60 backdrop-blur hover:bg-background/80"
+              aria-label="Închide"
+            >
+              <X className="w-5 h-5" />
+            </Button>
+          </div>
 
-            {/* Image */}
-            <div className="flex-1 flex items-center justify-center p-4 sm:p-12 overflow-hidden">
-              <img
-                src={allImages[activeIndex]}
-                alt={`${productName} - Imagine ${activeIndex + 1}`}
-                className="max-w-full max-h-full object-contain select-none"
-                draggable={false}
-              />
-            </div>
+          {/* Image area */}
+          <div className="relative min-h-0 w-full flex items-center justify-center px-2 sm:px-16">
+            <img
+              src={allImages[activeIndex]}
+              alt={`${productName} - Imagine ${activeIndex + 1}`}
+              className="max-w-full max-h-full w-auto h-auto object-contain select-none"
+              draggable={false}
+            />
 
-            {/* Nav arrows */}
             {allImages.length > 1 && (
               <>
                 <Button
                   variant="secondary"
                   size="icon"
-                  className="absolute left-4 top-1/2 -translate-y-1/2 rounded-full h-12 w-12 shadow-lg"
+                  className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 rounded-full h-10 w-10 sm:h-12 sm:w-12 shadow-lg"
                   onClick={handlePrev}
                   aria-label="Imagine anterioară"
                 >
-                  <ChevronLeft className="w-6 h-6" />
+                  <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
                 </Button>
                 <Button
                   variant="secondary"
                   size="icon"
-                  className="absolute right-4 top-1/2 -translate-y-1/2 rounded-full h-12 w-12 shadow-lg"
+                  className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 rounded-full h-10 w-10 sm:h-12 sm:w-12 shadow-lg"
                   onClick={handleNext}
                   aria-label="Imagine următoare"
                 >
-                  <ChevronRight className="w-6 h-6" />
+                  <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" />
                 </Button>
               </>
             )}
-
-            {/* Thumbnail strip */}
-            {allImages.length > 1 && (
-              <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-background/80 to-transparent">
-                <div className="flex gap-2 justify-center overflow-x-auto pb-1 max-w-full">
-                  {allImages.map((img, index) => (
-                    <button
-                      key={index}
-                      onClick={() => setActiveIndex(index)}
-                      className={cn(
-                        "flex-shrink-0 w-14 h-14 sm:w-16 sm:h-16 rounded-lg overflow-hidden border-2 transition-all bg-muted/30",
-                        activeIndex === index
-                          ? "border-primary ring-2 ring-primary/30 scale-105"
-                          : "border-transparent opacity-70 hover:opacity-100"
-                      )}
-                    >
-                      <img
-                        src={img}
-                        alt={`Thumbnail ${index + 1}`}
-                        className="w-full h-full object-contain"
-                      />
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
           </div>
+
+          {/* Thumbnail strip */}
+          {allImages.length > 1 ? (
+            <div className="p-3 sm:p-4">
+              <div className="flex gap-2 justify-center overflow-x-auto pb-1 max-w-full">
+                {allImages.map((img, index) => (
+                  <button
+                    key={index}
+                    onClick={() => setActiveIndex(index)}
+                    className={cn(
+                      "flex-shrink-0 w-14 h-14 sm:w-16 sm:h-16 rounded-lg overflow-hidden border-2 transition-all bg-muted/30",
+                      activeIndex === index
+                        ? "border-primary ring-2 ring-primary/30 scale-105"
+                        : "border-transparent opacity-70 hover:opacity-100"
+                    )}
+                  >
+                    <img
+                      src={img}
+                      alt={`Thumbnail ${index + 1}`}
+                      className="w-full h-full object-contain"
+                    />
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div />
+          )}
         </DialogContent>
       </Dialog>
     </>

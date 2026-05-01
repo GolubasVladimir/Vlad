@@ -1,51 +1,116 @@
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import AuthModal from "@/components/AuthModal";
-import { Newspaper, Mail, Calendar, Quote } from "lucide-react";
+import { Newspaper, Mail, Calendar, Quote, Plus, Loader2, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { supabase } from "@/integrations/supabase/client";
+import { useAdmin } from "@/hooks/useAdmin";
+import { useAuth } from "@/contexts/AuthContext";
+import { toast } from "sonner";
 
 type NewsItem = {
-  date: string;
+  id: string;
   title: string;
   excerpt: string;
   content: string;
+  published_at: string;
 };
+
+const formatRoDate = (iso: string) => {
+  try {
+    return new Date(iso).toLocaleDateString("ro-RO", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    });
+  } catch {
+    return iso;
+  }
+};
+
+const todayISO = () => new Date().toISOString().slice(0, 10);
 
 const Press = () => {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [selectedNews, setSelectedNews] = useState<NewsItem | null>(null);
+  const [createOpen, setCreateOpen] = useState(false);
+  const [form, setForm] = useState({
+    title: "",
+    excerpt: "",
+    content: "",
+    published_at: todayISO(),
+  });
+
+  const { isAdmin } = useAdmin();
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+
+  const { data: news = [], isLoading } = useQuery({
+    queryKey: ["press_news"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("press_news")
+        .select("id, title, excerpt, content, published_at")
+        .order("published_at", { ascending: false });
+      if (error) throw error;
+      return (data ?? []) as NewsItem[];
+    },
+  });
+
+  const createMutation = useMutation({
+    mutationFn: async () => {
+      if (!form.title.trim() || !form.excerpt.trim() || !form.content.trim()) {
+        throw new Error("Completează titlul, rezumatul și conținutul.");
+      }
+      const { error } = await supabase.from("press_news").insert({
+        title: form.title.trim(),
+        excerpt: form.excerpt.trim(),
+        content: form.content.trim(),
+        published_at: new Date(form.published_at).toISOString(),
+        created_by: user?.id ?? null,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("Noutatea a fost publicată.");
+      queryClient.invalidateQueries({ queryKey: ["press_news"] });
+      setCreateOpen(false);
+      setForm({ title: "", excerpt: "", content: "", published_at: todayISO() });
+    },
+    onError: (err: Error) => toast.error(err.message ?? "Eroare la salvare"),
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from("press_news").delete().eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("Noutate ștearsă.");
+      queryClient.invalidateQueries({ queryKey: ["press_news"] });
+      setSelectedNews(null);
+    },
+    onError: (err: Error) => toast.error(err.message ?? "Eroare la ștergere"),
+  });
 
   const facts = [
     { value: "2023", label: "Anul fondării" },
     { value: "10K+", label: "Dispozitive vândute" },
     { value: "8.5K+", label: "Clienți activi" },
     { value: "#1", label: "Marketplace tech recondiționat MD" },
-  ];
-
-  const news: NewsItem[] = [
-    {
-      date: "Martie 2026",
-      title: "TechFlip atinge pragul de 10.000 dispozitive recondiționate",
-      excerpt: "Platforma moldovenească celebrează un nou prag în misiunea de a face tehnologia premium accesibilă.",
-      content:
-        "TechFlip a anunțat oficial atingerea pragului de 10.000 de dispozitive recondiționate vândute de la lansarea platformei în 2023. Această realizare confirmă cererea în creștere pentru tehnologie premium accesibilă în Republica Moldova.\n\nFiecare dispozitiv trece printr-un proces riguros de verificare în 40+ puncte, este testat de tehnicieni certificați și beneficiază de garanție de 6 luni. Pe lângă impactul comercial, inițiativa contribuie la reducerea deșeurilor electronice prin extinderea ciclului de viață al dispozitivelor.\n\n„Acest prag nu este despre cifre, ci despre 10.000 de oameni care au ales o alternativă mai inteligentă și mai sustenabilă”, au declarat reprezentanții companiei.",
-    },
-    {
-      date: "Ianuarie 2026",
-      title: "Parteneriat strategic cu rețele de service autorizate",
-      excerpt: "TechFlip extinde standardele de calitate prin colaborări cu cei mai buni tehnicieni din regiune.",
-      content:
-        "TechFlip a semnat parteneriate cu mai multe rețele de service autorizate din Chișinău și principalele orașe din țară. Colaborarea aduce un standard nou de calitate în procesul de recondiționare, cu acces la piese originale și diagnoză profesională.\n\nClienții beneficiază acum de service rapid în garanție, intervenții în maximum 48 de ore și rapoarte detaliate de stare pentru fiecare dispozitiv listat pe platformă.\n\nParteneriatul vine ca răspuns la creșterea constantă a comunității TechFlip și la nevoia de a oferi o experiență post-vânzare la nivel premium.",
-    },
-    {
-      date: "Noiembrie 2025",
-      title: "Lansarea programului de buyback instant",
-      excerpt: "Utilizatorii primesc oferte în mai puțin de 60 de secunde și plata în 24 de ore.",
-      content:
-        "TechFlip a lansat programul de buyback instant — o soluție prin care orice utilizator poate primi o ofertă pentru dispozitivul său în mai puțin de 60 de secunde, direct din aplicație.\n\nProcesul este complet digital: selectezi modelul, starea și capacitatea, încarci câteva poze și primești instant prețul garantat. După acceptare, plata se face în maximum 24 de ore prin transfer bancar sau PayPal.\n\nProgramul acoperă modele recente de la Apple, Samsung, Google, Xiaomi și Huawei și este disponibil pe întreg teritoriul Republicii Moldova, cu pickup gratuit la domiciliu.",
-    },
   ];
 
   const quotes = [
@@ -82,25 +147,46 @@ const Press = () => {
         </section>
 
         <section className="container mx-auto px-4 mb-20 max-w-5xl">
-          <h2 className="text-3xl md:text-4xl font-bold mb-8">Ultimele noutăți</h2>
-          <div className="space-y-4">
-            {news.map((n) => (
-              <button
-                key={n.title}
-                type="button"
-                onClick={() => setSelectedNews(n)}
-                className="w-full text-left p-6 rounded-2xl border border-border bg-card hover:border-primary/50 hover:shadow-md transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary/40"
-              >
-                <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
-                  <Calendar className="w-4 h-4" />
-                  {n.date}
-                </div>
-                <h3 className="text-xl font-semibold mb-2">{n.title}</h3>
-                <p className="text-muted-foreground">{n.excerpt}</p>
-                <span className="inline-block mt-3 text-sm font-medium text-primary">Citește mai mult →</span>
-              </button>
-            ))}
+          <div className="flex items-center justify-between mb-8 gap-4">
+            <h2 className="text-3xl md:text-4xl font-bold">Ultimele noutăți</h2>
+            {isAdmin && (
+              <Button onClick={() => setCreateOpen(true)} className="gap-2">
+                <Plus className="w-4 h-4" />
+                Adaugă noutate
+              </Button>
+            )}
           </div>
+
+          {isLoading ? (
+            <div className="flex justify-center py-12">
+              <Loader2 className="w-6 h-6 animate-spin text-primary" />
+            </div>
+          ) : news.length === 0 ? (
+            <div className="p-8 text-center rounded-2xl border border-dashed border-border text-muted-foreground">
+              Nu există noutăți publicate momentan.
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {news.map((n) => (
+                <button
+                  key={n.id}
+                  type="button"
+                  onClick={() => setSelectedNews(n)}
+                  className="w-full text-left p-6 rounded-2xl border border-border bg-card hover:border-primary/50 hover:shadow-md transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary/40"
+                >
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
+                    <Calendar className="w-4 h-4" />
+                    {formatRoDate(n.published_at)}
+                  </div>
+                  <h3 className="text-xl font-semibold mb-2">{n.title}</h3>
+                  <p className="text-muted-foreground">{n.excerpt}</p>
+                  <span className="inline-block mt-3 text-sm font-medium text-primary">
+                    Citește mai mult →
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
         </section>
 
         <section className="container mx-auto px-4 mb-20 max-w-5xl">
@@ -147,6 +233,7 @@ const Press = () => {
       <Footer />
       <AuthModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} />
 
+      {/* View dialog */}
       <Dialog open={!!selectedNews} onOpenChange={(open) => !open && setSelectedNews(null)}>
         <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
           {selectedNews && (
@@ -154,7 +241,7 @@ const Press = () => {
               <DialogHeader>
                 <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
                   <Calendar className="w-4 h-4" />
-                  {selectedNews.date}
+                  {formatRoDate(selectedNews.published_at)}
                 </div>
                 <DialogTitle className="text-2xl leading-tight text-left">
                   {selectedNews.title}
@@ -170,8 +257,95 @@ const Press = () => {
                   </p>
                 ))}
               </div>
+              {isAdmin && (
+                <DialogFooter className="mt-6">
+                  <Button
+                    variant="destructive"
+                    onClick={() => {
+                      if (confirm("Ștergi această noutate?")) {
+                        deleteMutation.mutate(selectedNews.id);
+                      }
+                    }}
+                    disabled={deleteMutation.isPending}
+                    className="gap-2"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                    Șterge noutatea
+                  </Button>
+                </DialogFooter>
+              )}
             </>
           )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Create dialog (admin) */}
+      <Dialog open={createOpen} onOpenChange={setCreateOpen}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Adaugă o noutate</DialogTitle>
+            <DialogDescription>
+              Completează detaliile. Data este setată automat pe ziua de azi, dar o poți schimba.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4 py-2">
+            <div className="space-y-2">
+              <Label htmlFor="news-title">Titlu</Label>
+              <Input
+                id="news-title"
+                value={form.title}
+                onChange={(e) => setForm({ ...form, title: e.target.value })}
+                placeholder="Titlul noutății"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="news-date">Data publicării</Label>
+              <Input
+                id="news-date"
+                type="date"
+                value={form.published_at}
+                onChange={(e) => setForm({ ...form, published_at: e.target.value })}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="news-excerpt">Rezumat scurt</Label>
+              <Textarea
+                id="news-excerpt"
+                value={form.excerpt}
+                onChange={(e) => setForm({ ...form, excerpt: e.target.value })}
+                placeholder="O propoziție afișată în lista de noutăți"
+                rows={2}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="news-content">Conținut complet</Label>
+              <Textarea
+                id="news-content"
+                value={form.content}
+                onChange={(e) => setForm({ ...form, content: e.target.value })}
+                placeholder="Textul complet al articolului. Folosește un rând gol pentru paragraf nou."
+                rows={10}
+              />
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setCreateOpen(false)}>
+              Anulează
+            </Button>
+            <Button
+              onClick={() => createMutation.mutate()}
+              disabled={createMutation.isPending}
+              className="gap-2"
+            >
+              {createMutation.isPending && <Loader2 className="w-4 h-4 animate-spin" />}
+              Publică noutatea
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>

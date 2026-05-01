@@ -146,6 +146,34 @@ const Press = () => {
       </main>
       <Footer />
       <AuthModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} />
+
+      <Dialog open={!!selectedNews} onOpenChange={(open) => !open && setSelectedNews(null)}>
+        <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
+          {selectedNews && (
+            <>
+              <DialogHeader>
+                <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
+                  <Calendar className="w-4 h-4" />
+                  {selectedNews.date}
+                </div>
+                <DialogTitle className="text-2xl leading-tight text-left">
+                  {selectedNews.title}
+                </DialogTitle>
+                <DialogDescription className="text-left text-base text-muted-foreground pt-2">
+                  {selectedNews.excerpt}
+                </DialogDescription>
+              </DialogHeader>
+              <div className="mt-4 space-y-4">
+                {selectedNews.content.split("\n\n").map((paragraph, idx) => (
+                  <p key={idx} className="text-foreground/90 leading-relaxed whitespace-pre-line">
+                    {paragraph}
+                  </p>
+                ))}
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

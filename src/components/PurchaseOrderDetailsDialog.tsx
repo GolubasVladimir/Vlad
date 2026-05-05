@@ -3,6 +3,7 @@ import { Package, Calendar, Hash, Truck, Mail, User, MapPin, Phone } from 'lucid
 import { formatPrice } from '@/lib/currency';
 import { parseOrderItems, type PurchaseOrder } from '@/hooks/usePurchaseOrders';
 import { useOrderUnits } from '@/hooks/useOrderUnits';
+import NovaPoshtaTracking from './NovaPoshtaTracking';
 
 interface Props {
   order: PurchaseOrder | null;

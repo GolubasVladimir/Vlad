@@ -129,7 +129,14 @@ const PurchaseOrderDetailsDialog = ({ order, open, onOpenChange }: Props) => {
                 </div>
                 );
               })}
-            </div>
+          </div>
+
+          {order.tracking_number && (
+            <NovaPoshtaTracking
+              trackingNumber={order.tracking_number}
+              recipientPhone={(order.shipping_address as any)?.phone}
+            />
+          )}
           </div>
 
           {imeis.length > 0 && (

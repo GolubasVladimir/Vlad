@@ -95,23 +95,22 @@ const Hero = () => {
           </motion.div>
         </div>
 
+        {/* Promotional Banner */}
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.8, delay: 0.5 }}
+          className="mt-16 relative max-w-5xl mx-auto"
+        >
+          <div className="relative rounded-2xl overflow-hidden shadow-card border border-border/50">
+            <img 
+              src={heroBanner} 
+              alt="Reduceri de Iarnă - Smart înseamnă mai bun, nu mai scump!" 
+              className="w-full h-auto object-cover"
+            />
+          </div>
+        </motion.div>
       </div>
-
-      {/* Promotional Banner - full width */}
-      <motion.div
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.8, delay: 0.5 }}
-        className="mt-16 relative w-full z-10"
-      >
-        <div className="relative overflow-hidden shadow-card border-y border-border/50">
-          <img
-            src={heroBanner}
-            alt="Reduceri de Iarnă - Smart înseamnă mai bun, nu mai scump!"
-            className="w-full h-auto object-cover"
-          />
-        </div>
-      </motion.div>
     </section>
   );
 };

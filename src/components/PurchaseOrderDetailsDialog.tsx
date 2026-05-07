@@ -3,7 +3,6 @@ import { Package, Calendar, Hash, Truck, Mail, User, MapPin, Phone } from 'lucid
 import { formatPrice } from '@/lib/currency';
 import { parseOrderItems, type PurchaseOrder } from '@/hooks/usePurchaseOrders';
 import { useOrderUnits } from '@/hooks/useOrderUnits';
-import NovaPoshtaTracking from './NovaPoshtaTracking';
 
 interface Props {
   order: PurchaseOrder | null;
@@ -129,14 +128,7 @@ const PurchaseOrderDetailsDialog = ({ order, open, onOpenChange }: Props) => {
                 </div>
                 );
               })}
-          </div>
-
-          {order.tracking_number && (
-            <NovaPoshtaTracking
-              trackingNumber={order.tracking_number}
-              recipientPhone={(order.shipping_address as any)?.phone}
-            />
-          )}
+            </div>
           </div>
 
           {imeis.length > 0 && (

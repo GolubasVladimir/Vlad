@@ -123,10 +123,23 @@ const ProductDetail = () => {
   }, [storages, selectedStorage, product?.storage]);
 
   useEffect(() => {
-    if (colors.length > 0 && !colors.includes(selectedColor || '')) {
-      setSelectedColor(colors[0]);
+    if (colors.length === 0) return;
+    if (colors.includes(selectedColor || '')) return;
+    // Prefer the color whose gallery matches the thumbnail shown on the catalog card,
+    // so the preselected color reflects the image the buyer just clicked on.
+    const matchingByImage = product?.image_url
+      ? colorImageGroups.find((g) => g.images?.[0] === product.image_url)?.color
+      : undefined;
+    if (matchingByImage && colors.includes(matchingByImage)) {
+      setSelectedColor(matchingByImage);
+      return;
     }
-  }, [colors, selectedColor]);
+    if (product?.color && colors.includes(product.color)) {
+      setSelectedColor(product.color);
+      return;
+    }
+    setSelectedColor(colors[0]);
+  }, [colors, selectedColor, colorImageGroups, product?.image_url, product?.color]);
 
   const selectedVariant: ProductVariant | undefined = useMemo(() => {
     if (!hasVariants) return undefined;

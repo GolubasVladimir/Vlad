@@ -128,7 +128,8 @@ const ProductDetail = () => {
     // Prefer the color whose gallery matches the thumbnail shown on the catalog card,
     // so the preselected color reflects the image the buyer just clicked on.
     const matchingByImage = product?.image_url
-      ? colorImageGroups.find((g) => g.images?.[0] === product.image_url)?.color
+      ? (colorImageGroups.find((g) => g.images?.[0] === product.image_url)?.color
+          ?? colorImageGroups.find((g) => g.images?.includes(product.image_url!))?.color)
       : undefined;
     if (matchingByImage && colors.includes(matchingByImage)) {
       setSelectedColor(matchingByImage);

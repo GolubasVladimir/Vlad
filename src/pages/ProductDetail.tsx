@@ -438,6 +438,38 @@ const ProductDetail = () => {
                 </div>
               )}
 
+              {/* Add to Cart */}
+              <div className="rounded-xl border border-border/60 bg-background p-4 shadow-sm">
+                <div className="flex items-center justify-between gap-4 mb-3">
+                  <span className="text-sm text-muted-foreground">Preț total</span>
+                  <span className="text-2xl font-bold text-primary">{formatPrice(displayPrice)}</span>
+                </div>
+                <Button
+                  size="lg"
+                  variant={isInCart ? "secondary" : "hero"}
+                  className="w-full"
+                  onClick={handleAddToCart}
+                  disabled={isOutOfStock || noMatchingVariant}
+                >
+                  {isOutOfStock || noMatchingVariant ? (
+                    <>
+                      <Package className="w-5 h-5 mr-2" />
+                      Stoc epuizat
+                    </>
+                  ) : isInCart ? (
+                    <>
+                      <Check className="w-5 h-5 mr-2" />
+                      În Coș
+                    </>
+                  ) : (
+                    <>
+                      <ShoppingCart className="w-5 h-5 mr-2" />
+                      Adaugă în Coș
+                    </>
+                  )}
+                </Button>
+              </div>
+
               {/* Specs */}
               <div className="grid grid-cols-2 gap-4 py-4 border-y border-border">
                 <div>
@@ -509,31 +541,7 @@ const ProductDetail = () => {
                 </div>
               )}
 
-              {/* Add to Cart */}
-              <Button
-                size="lg"
-                variant={isInCart ? "secondary" : "hero"}
-                className="w-full"
-                onClick={handleAddToCart}
-                disabled={isOutOfStock || noMatchingVariant}
-              >
-                {isOutOfStock || noMatchingVariant ? (
-                  <>
-                    <Package className="w-5 h-5 mr-2" />
-                    Stoc epuizat
-                  </>
-                ) : isInCart ? (
-                  <>
-                    <Check className="w-5 h-5 mr-2" />
-                    În Coș
-                  </>
-                ) : (
-                  <>
-                    <ShoppingCart className="w-5 h-5 mr-2" />
-                    Adaugă în Coș
-                  </>
-                )}
-              </Button>
+              
             </motion.div>
           </div>
         </div>

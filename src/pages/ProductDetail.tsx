@@ -305,8 +305,44 @@ const ProductDetail = () => {
                 {product.name}
               </h1>
 
-              {/* Price */}
-              <div className="flex items-baseline gap-2">
+              {/* Price & Add to Cart sticky on mobile */}
+              <div className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-background/95 backdrop-blur-md border-t border-border p-4 shadow-[0_-4px_20px_-4px_rgba(0,0,0,0.1)]">
+                <div className="flex items-center justify-between gap-4">
+                  <div className="flex flex-col">
+                    <span className="text-xs text-muted-foreground">Preț total</span>
+                    <span className="text-2xl font-bold text-primary">
+                      {formatPrice(displayPrice)}
+                    </span>
+                  </div>
+                  <Button
+                    size="lg"
+                    variant={isInCart ? "secondary" : "hero"}
+                    className="flex-1 max-w-[200px]"
+                    onClick={handleAddToCart}
+                    disabled={isOutOfStock || noMatchingVariant}
+                  >
+                    {isOutOfStock || noMatchingVariant ? (
+                      <>
+                        <Package className="w-5 h-5 mr-2" />
+                        Stoc epuizat
+                      </>
+                    ) : isInCart ? (
+                      <>
+                        <Check className="w-5 h-5 mr-2" />
+                        În Coș
+                      </>
+                    ) : (
+                      <>
+                        <ShoppingCart className="w-5 h-5 mr-2" />
+                        Adaugă în Coș
+                      </>
+                    )}
+                  </Button>
+                </div>
+              </div>
+
+              {/* Price - desktop only */}
+              <div className="hidden lg:flex items-baseline gap-2">
                 <span className="text-4xl font-bold text-primary">
                   {formatPrice(displayPrice)}
                 </span>

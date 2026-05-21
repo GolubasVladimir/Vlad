@@ -438,8 +438,8 @@ const ProductDetail = () => {
                 </div>
               )}
 
-              {/* Add to Cart — desktop, sticky after selectors */}
-              <div className="hidden lg:block sticky top-[calc(4rem+1.5rem)] z-10 rounded-xl border border-border/60 bg-background/95 backdrop-blur-sm p-4 shadow-sm">
+              {/* Add to Cart */}
+              <div className="rounded-xl border border-border/60 bg-background p-4 shadow-sm">
                 <div className="flex items-center justify-between gap-4 mb-3">
                   <span className="text-sm text-muted-foreground">Preț total</span>
                   <span className="text-2xl font-bold text-primary">{formatPrice(displayPrice)}</span>

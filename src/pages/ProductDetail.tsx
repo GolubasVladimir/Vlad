@@ -541,7 +541,7 @@ const ProductDetail = () => {
                 </div>
               )}
 
-              {/* Add to Cart button moved to sticky bars above */}
+              
             </motion.div>
           </div>
         </div>

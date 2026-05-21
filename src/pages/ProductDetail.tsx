@@ -577,31 +577,7 @@ const ProductDetail = () => {
                 </div>
               )}
 
-              {/* Add to Cart */}
-              <Button
-                size="lg"
-                variant={isInCart ? "secondary" : "hero"}
-                className="w-full"
-                onClick={handleAddToCart}
-                disabled={isOutOfStock || noMatchingVariant}
-              >
-                {isOutOfStock || noMatchingVariant ? (
-                  <>
-                    <Package className="w-5 h-5 mr-2" />
-                    Stoc epuizat
-                  </>
-                ) : isInCart ? (
-                  <>
-                    <Check className="w-5 h-5 mr-2" />
-                    În Coș
-                  </>
-                ) : (
-                  <>
-                    <ShoppingCart className="w-5 h-5 mr-2" />
-                    Adaugă în Coș
-                  </>
-                )}
-              </Button>
+              {/* Add to Cart button moved to sticky bars above */}
             </motion.div>
           </div>
         </div>

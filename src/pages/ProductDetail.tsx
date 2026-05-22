@@ -440,11 +440,7 @@ const ProductDetail = () => {
 
               {/* Add to Cart */}
               <div className="rounded-xl border border-border/60 bg-background p-4 shadow-sm">
-                <div className="flex items-center justify-between gap-4 mb-3">
-                  <span className="text-sm text-muted-foreground">Preț total</span>
-                  <span className="text-2xl font-bold text-primary">{formatPrice(displayPrice)}</span>
-                </div>
-                <Button
+              <Button
                   size="lg"
                   variant={isInCart ? "secondary" : "hero"}
                   className="w-full"

@@ -24,7 +24,7 @@ const ShippingInfo = () => {
     { q: 'Ce se întâmplă dacă nu sunt acasă?', a: 'Curierul revine a doua zi sau coletul este lăsat la cel mai apropiat punct de ridicare. Vei primi notificare cu locația și programul.' },
     { q: 'Pot schimba adresa după plasarea comenzii?', a: 'Da, dacă ne contactezi în primele 2 ore după plasare. După expediere, schimbarea adresei nu mai este posibilă.' },
     { q: 'Livrați și sâmbăta?', a: 'Da, în Chișinău livrăm și sâmbăta între 10:00 și 16:00. În restul țării livrările au loc doar în zile lucrătoare.' },
-    { q: 'Cum funcționează livrarea pentru vânzători?', a: 'După acceptarea ofertei, primești o etichetă de livrare gratuită pe email. O imprimi, ambalezi dispozitivul și predai coletul la cel mai apropiat punct de ridicare al curierului partener.' },
+    { q: 'Cum funcționează livrarea pentru vânzători?', a: 'Da! După ce accepți oferta noastră, noi vom trimite un curier direct la adresa indicată de tine. Curierul te va contacta telefonic înainte de a ajunge pentru a prelua dispozitivul împachetat. Totul este gratuit, iar eticheta de expediere este prepaid.' },
   ];
 
   return (

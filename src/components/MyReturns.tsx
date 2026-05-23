@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import { RotateCcw, Clock, CheckCircle, XCircle, Truck, Package, Wallet } from 'lucide-react';
 import { useUserReturns, type ReturnStatus } from '@/hooks/useReturns';
 import { formatPrice } from '@/lib/currency';
+import ReturnPhotos from '@/components/ReturnPhotos';
 
 const statusConfig: Record<ReturnStatus, { icon: typeof Clock; color: string; bg: string; label: string }> = {
   new: { icon: Clock, color: 'text-amber-600', bg: 'bg-amber-100 dark:bg-amber-900/30', label: 'Nouă' },

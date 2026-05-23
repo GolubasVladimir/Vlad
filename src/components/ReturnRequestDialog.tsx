@@ -171,7 +171,7 @@ const ReturnRequestDialog = ({ order, open, onOpenChange }: Props) => {
 
   const uploadPhotos = async (): Promise<string[]> => {
     if (!user || photos.length === 0) return [];
-    const urls: string[] = [];
+    const paths: string[] = [];
     for (const { file } of photos) {
       const ext = file.name.split('.').pop() || 'jpg';
       const path = `${user.id}/${order.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
@@ -179,10 +179,9 @@ const ReturnRequestDialog = ({ order, open, onOpenChange }: Props) => {
         .from('return-photos')
         .upload(path, file, { cacheControl: '3600', upsert: false });
       if (upErr) throw upErr;
-      const { data } = supabase.storage.from('return-photos').getPublicUrl(path);
-      urls.push(data.publicUrl);
+      paths.push(path);
     }
-    return urls;
+    return paths;
   };
 
   const handleSubmit = async () => {

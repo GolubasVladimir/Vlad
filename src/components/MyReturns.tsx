@@ -97,18 +97,8 @@ const MyReturns = () => {
                     <p className="text-sm text-muted-foreground mt-1 italic">"{r.description}"</p>
                   )}
                   {Array.isArray((r as any).images) && (r as any).images.length > 0 && (
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      {((r as any).images as string[]).map((url, i) => (
-                        <a
-                          key={i}
-                          href={url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="block w-16 h-16 rounded-md overflow-hidden border border-border bg-muted hover:opacity-80 transition-opacity"
-                        >
-                          <img src={url} alt={`Poza retur ${i + 1}`} className="w-full h-full object-cover" />
-                        </a>
-                      ))}
+                    <div className="mt-3">
+                      <ReturnPhotos images={(r as any).images as string[]} size="sm" />
                     </div>
                   )}
                   {r.admin_notes && (

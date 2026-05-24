@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
+import { requireAuth, esc } from "../_shared/auth.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -12,10 +13,13 @@ serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
+  const auth = await requireAuth(req);
+  if (!auth.authorized) return auth.response!;
+
   try {
     const { email, fullName } = await req.json();
 
-    if (!email) {
+    if (!email || typeof email !== "string") {
       return new Response(JSON.stringify({ error: "Email lipsă" }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -30,7 +34,7 @@ serve(async (req) => {
       });
     }
 
-    const name = (fullName && String(fullName).trim()) || "client TechFlip";
+    const safeName = esc((fullName && String(fullName).trim()) || "client TechFlip");
 
     const html = `
 <!DOCTYPE html>
@@ -38,7 +42,7 @@ serve(async (req) => {
 <head><meta charset="utf-8"><title>Bun venit la TechFlip</title></head>
 <body style="margin:0;padding:0;background-color:#ffffff;font-family:Arial,Helvetica,sans-serif;color:#1a1a1a;">
   <div style="max-width:600px;margin:0 auto;padding:32px 24px;">
-    <h1 style="font-size:26px;margin:0 0 16px;color:#0d9488;">Bun venit la TechFlip, ${name}! 🎉</h1>
+    <h1 style="font-size:26px;margin:0 0 16px;color:#0d9488;">Bun venit la TechFlip, ${safeName}! 🎉</h1>
     <p style="font-size:16px;line-height:1.6;margin:0 0 16px;">
       Ne bucurăm că ai ales TechFlip — platforma #1 din Moldova pentru cumpărarea și vânzarea dispozitivelor tehnologice.
     </p>

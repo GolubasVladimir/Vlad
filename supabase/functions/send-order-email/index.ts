@@ -79,6 +79,9 @@ serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
+  const auth = await requireAuth(req);
+  if (!auth.authorized) return auth.response!;
+
   // Apply rate limiting
   const clientId = getClientIdentifier(req, "order-email");
   const rateLimitResult = checkRateLimit(clientId, RATE_LIMIT_CONFIG);
@@ -89,17 +92,31 @@ serve(async (req) => {
   }
 
   try {
+    const payload: EmailRequest = await req.json();
     const {
       orderId,
       customerEmail,
-      customerName,
       items,
       totalAmount,
-      shippingAddress,
       type,
       newStatus,
-      trackingNumber,
-    }: EmailRequest = await req.json();
+    } = payload;
+    // Sanitize all user-controlled string fields before HTML interpolation.
+    const customerName = esc(payload.customerName || "");
+    const trackingNumber = payload.trackingNumber ? esc(payload.trackingNumber) : undefined;
+    const safeCustomerEmail = esc(customerEmail);
+    const safeOrderIdShort = esc(String(orderId).slice(0, 8).toUpperCase());
+    const safeItems = items.map((i) => ({ ...i, name: esc(i.name) }));
+    const shippingAddress = payload.shippingAddress
+      ? {
+          name: esc(payload.shippingAddress.name || ""),
+          address: esc(payload.shippingAddress.address || ""),
+          city: esc(payload.shippingAddress.city || ""),
+          state: esc(payload.shippingAddress.state || ""),
+          zip: esc(payload.shippingAddress.zip || ""),
+          country: esc(payload.shippingAddress.country || ""),
+        }
+      : undefined;
 
     console.log(`Sending ${type} email for order ${orderId}`);
 

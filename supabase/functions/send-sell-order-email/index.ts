@@ -216,7 +216,7 @@ serve(async (req) => {
               <h1 style="color: white; margin: 0;">Oferta ta a fost primită! 📨</h1>
             </div>
             <div style="padding: 30px; background: white; border: 1px solid #eee; border-top: none; border-radius: 0 0 12px 12px;">
-               ${TESTING_MODE ? '<div style="background: #fef3c7; border: 2px solid #f59e0b; padding: 12px; border-radius: 8px; margin-bottom: 20px;"><strong>⚠️ MOD TESTARE:</strong> Acest email a fost trimis pentru testare. Vânzător real: ' + sellerEmail + '</div>' : ''}
+               ${TESTING_MODE ? '<div style="background: #fef3c7; border: 2px solid #f59e0b; padding: 12px; border-radius: 8px; margin-bottom: 20px;"><strong>⚠️ MOD TESTARE:</strong> Acest email a fost trimis pentru testare. Vânzător real: ' + safeSellerEmail + '</div>' : ''}
               <p style="font-size: 16px;">Bună ${sellerName || ''},</p>
               <p style="font-size: 16px; color: #444;">Îți mulțumim! Am primit oferta ta de vânzare și aceasta este în <strong>așteptare pentru analiză</strong>. Echipa noastră o va revizui în cel mai scurt timp posibil.</p>
               
@@ -267,7 +267,7 @@ serve(async (req) => {
                     </tr>
                     <tr>
                       <td style="padding: 8px 0; color: #666;">Email</td>
-                      <td style="padding: 8px 0; font-weight: 500;">${sellerEmail}</td>
+                      <td style="padding: 8px 0; font-weight: 500;">${safeSellerEmail}</td>
                     </tr>
                     ${sellerPhone ? `
                     <tr>
@@ -301,7 +301,7 @@ serve(async (req) => {
               <h1 style="color: white; margin: 0;">Ofertă acceptată! 🎉</h1>
             </div>
             <div style="padding: 30px; background: white; border: 1px solid #eee; border-top: none; border-radius: 0 0 12px 12px;">
-              ${TESTING_MODE ? '<div style="background: #fef3c7; border: 2px solid #f59e0b; padding: 12px; border-radius: 8px; margin-bottom: 20px;"><strong>⚠️ MOD TESTARE:</strong> Acest email a fost trimis pentru testare. Vânzător real: ' + sellerEmail + '</div>' : ''}
+              ${TESTING_MODE ? '<div style="background: #fef3c7; border: 2px solid #f59e0b; padding: 12px; border-radius: 8px; margin-bottom: 20px;"><strong>⚠️ MOD TESTARE:</strong> Acest email a fost trimis pentru testare. Vânzător real: ' + safeSellerEmail + '</div>' : ''}
               <p style="font-size: 16px;">Bună ${sellerName || ''},</p>
               <p style="font-size: 16px; color: #444;">Veste bună! Am verificat dispozitivul tău și am acceptat oferta. Iată detaliile:</p>
               
@@ -337,7 +337,7 @@ serve(async (req) => {
               <h1 style="color: white; margin: 0;">Actualizare ofertă</h1>
             </div>
             <div style="padding: 30px; background: white; border: 1px solid #eee; border-top: none; border-radius: 0 0 12px 12px;">
-              ${TESTING_MODE ? '<div style="background: #fef3c7; border: 2px solid #f59e0b; padding: 12px; border-radius: 8px; margin-bottom: 20px;"><strong>⚠️ MOD TESTARE:</strong> Acest email a fost trimis pentru testare. Vânzător real: ' + sellerEmail + '</div>' : ''}
+              ${TESTING_MODE ? '<div style="background: #fef3c7; border: 2px solid #f59e0b; padding: 12px; border-radius: 8px; margin-bottom: 20px;"><strong>⚠️ MOD TESTARE:</strong> Acest email a fost trimis pentru testare. Vânzător real: ' + safeSellerEmail + '</div>' : ''}
               <p style="font-size: 16px;">Bună ${sellerName || ''},</p>
               <p style="font-size: 16px; color: #444;">Îți mulțumim pentru interesul de a-ți vinde dispozitivul. După o analiză atentă, ne pare rău, dar nu putem continua cu oferta ta în acest moment.</p>
               
@@ -379,7 +379,7 @@ serve(async (req) => {
               <h1 style="color: white; margin: 0;">Colet primit cu succes! 📦</h1>
             </div>
             <div style="padding: 30px; background: white; border: 1px solid #eee; border-top: none; border-radius: 0 0 12px 12px;">
-              ${TESTING_MODE ? '<div style="background: #fef3c7; border: 2px solid #f59e0b; padding: 12px; border-radius: 8px; margin-bottom: 20px;"><strong>⚠️ MOD TESTARE:</strong> Vânzător real: ' + sellerEmail + '</div>' : ''}
+              ${TESTING_MODE ? '<div style="background: #fef3c7; border: 2px solid #f59e0b; padding: 12px; border-radius: 8px; margin-bottom: 20px;"><strong>⚠️ MOD TESTARE:</strong> Vânzător real: ' + safeSellerEmail + '</div>' : ''}
               <p style="font-size: 16px;">Bună ${sellerName || ''},</p>
               <p style="font-size: 16px; color: #444;">Te informăm că <strong>dispozitivul tău a fost primit</strong> în depozitul nostru. Echipa noastră îl va analiza cu atenție în următoarele 24-48 de ore.</p>
 
@@ -413,7 +413,7 @@ serve(async (req) => {
               <h1 style="color: white; margin: 0;">Plata a fost trimisă! 💸</h1>
             </div>
             <div style="padding: 30px; background: white; border: 1px solid #eee; border-top: none; border-radius: 0 0 12px 12px;">
-              ${TESTING_MODE ? '<div style="background: #fef3c7; border: 2px solid #f59e0b; padding: 12px; border-radius: 8px; margin-bottom: 20px;"><strong>⚠️ MOD TESTARE:</strong> Vânzător real: ' + sellerEmail + '</div>' : ''}
+              ${TESTING_MODE ? '<div style="background: #fef3c7; border: 2px solid #f59e0b; padding: 12px; border-radius: 8px; margin-bottom: 20px;"><strong>⚠️ MOD TESTARE:</strong> Vânzător real: ' + safeSellerEmail + '</div>' : ''}
               <p style="font-size: 16px;">Bună ${sellerName || ''},</p>
               <p style="font-size: 16px; color: #444;">Avem o veste excelentă: <strong>transferul bancar a fost inițiat</strong> către contul tău!</p>
 

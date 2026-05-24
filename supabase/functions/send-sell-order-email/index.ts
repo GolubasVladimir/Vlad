@@ -209,7 +209,7 @@ serve(async (req) => {
     switch (type) {
       case "seller_confirmation":
          to = TESTING_MODE ? [TESTING_EMAIL] : [sellerEmail];
-        subject = `📨 Oferta ta a fost primită - ${deviceInfo.brand} ${deviceInfo.model} | Comanda #${orderId.slice(0, 8).toUpperCase()}`;
+        subject = `📨 Oferta ta a fost primită - ${deviceInfo.brand} ${deviceInfo.model} | Comanda #${safeOrderIdShort}`;
         html = `
           <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
             <div style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); padding: 30px; text-align: center; border-radius: 12px 12px 0 0;">
@@ -220,7 +220,7 @@ serve(async (req) => {
               <p style="font-size: 16px;">Bună ${sellerName || ''},</p>
               <p style="font-size: 16px; color: #444;">Îți mulțumim! Am primit oferta ta de vânzare și aceasta este în <strong>așteptare pentru analiză</strong>. Echipa noastră o va revizui în cel mai scurt timp posibil.</p>
               
-              <p style="font-size: 14px; color: #666; margin-top: 20px;"><strong>ID Comandă:</strong> #${orderId.slice(0, 8).toUpperCase()}</p>
+              <p style="font-size: 14px; color: #666; margin-top: 20px;"><strong>ID Comandă:</strong> #${safeOrderIdShort}</p>
               
               <h3 style="color: #333; margin-top: 25px;">Detalii dispozitiv</h3>
               ${deviceTable}
@@ -255,7 +255,7 @@ serve(async (req) => {
               <h1 style="color: white; margin: 0;">Vânzare nouă de dispozitiv 📱</h1>
             </div>
             <div style="padding: 30px; background: white; border: 1px solid #eee; border-top: none; border-radius: 0 0 12px 12px;">
-              <p style="font-size: 14px; color: #666;"><strong>ID Comandă:</strong> #${orderId.slice(0, 8).toUpperCase()}</p>
+              <p style="font-size: 14px; color: #666;"><strong>ID Comandă:</strong> #${safeOrderIdShort}</p>
               
               <div style="background: #f9f9f9; padding: 20px; border-radius: 8px; margin: 20px 0;">
                 <h3 style="margin: 0 0 15px 0; color: #333;">👤 Informații vânzător</h3>
@@ -305,7 +305,7 @@ serve(async (req) => {
               <p style="font-size: 16px;">Bună ${sellerName || ''},</p>
               <p style="font-size: 16px; color: #444;">Veste bună! Am verificat dispozitivul tău și am acceptat oferta. Iată detaliile:</p>
               
-              <p style="font-size: 14px; color: #666; margin-top: 20px;"><strong>ID Comandă:</strong> #${orderId.slice(0, 8).toUpperCase()}</p>
+              <p style="font-size: 14px; color: #666; margin-top: 20px;"><strong>ID Comandă:</strong> #${safeOrderIdShort}</p>
               
               <h3 style="color: #333; margin-top: 25px;">Detalii dispozitiv</h3>
               ${deviceTable}
@@ -341,7 +341,7 @@ serve(async (req) => {
               <p style="font-size: 16px;">Bună ${sellerName || ''},</p>
               <p style="font-size: 16px; color: #444;">Îți mulțumim pentru interesul de a-ți vinde dispozitivul. După o analiză atentă, ne pare rău, dar nu putem continua cu oferta ta în acest moment.</p>
               
-              <p style="font-size: 14px; color: #666; margin-top: 20px;"><strong>ID Comandă:</strong> #${orderId.slice(0, 8).toUpperCase()}</p>
+              <p style="font-size: 14px; color: #666; margin-top: 20px;"><strong>ID Comandă:</strong> #${safeOrderIdShort}</p>
               
               <h3 style="color: #333; margin-top: 25px;">Detalii dispozitiv</h3>
               ${deviceTable}
@@ -383,7 +383,7 @@ serve(async (req) => {
               <p style="font-size: 16px;">Bună ${sellerName || ''},</p>
               <p style="font-size: 16px; color: #444;">Te informăm că <strong>dispozitivul tău a fost primit</strong> în depozitul nostru. Echipa noastră îl va analiza cu atenție în următoarele 24-48 de ore.</p>
 
-              <p style="font-size: 14px; color: #666; margin-top: 20px;"><strong>ID Comandă:</strong> #${orderId.slice(0, 8).toUpperCase()}</p>
+              <p style="font-size: 14px; color: #666; margin-top: 20px;"><strong>ID Comandă:</strong> #${safeOrderIdShort}</p>
 
               <h3 style="color: #333; margin-top: 25px;">Detalii dispozitiv</h3>
               ${deviceTable}
@@ -422,7 +422,7 @@ serve(async (req) => {
                 <p style="margin: 8px 0 0 0; color: #16a34a; font-size: 32px; font-weight: bold;">${formatMDL(deviceInfo.quotedPrice)}</p>
               </div>
 
-              <p style="font-size: 14px; color: #666;"><strong>ID Comandă:</strong> #${orderId.slice(0, 8).toUpperCase()}</p>
+              <p style="font-size: 14px; color: #666;"><strong>ID Comandă:</strong> #${safeOrderIdShort}</p>
 
               <div style="background: #eff6ff; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #3b82f6;">
                 <h3 style="margin: 0 0 10px 0; color: #1e40af;">🏦 Termen de procesare</h3>

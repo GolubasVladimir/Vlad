@@ -189,7 +189,7 @@ serve(async (req) => {
               <h1 style="color: white; margin: 0;">Comandă confirmată! 🎉</h1>
             </div>
             <div style="padding: 30px; background: white;">
-              ${TESTING_MODE ? `<div style="background: #fef3c7; border: 2px solid #f59e0b; padding: 12px; border-radius: 8px; margin-bottom: 20px;"><strong>⚠️ MOD TESTARE:</strong> Destinatar real: ${customerEmail}</div>` : ''}
+              ${TESTING_MODE ? `<div style="background: #fef3c7; border: 2px solid #f59e0b; padding: 12px; border-radius: 8px; margin-bottom: 20px;"><strong>⚠️ MOD TESTARE:</strong> Destinatar real: ${safeCustomerEmail}</div>` : ''}
               <p>Bună ${customerName || ""},</p>
               <p>Îți mulțumim pentru comandă! Am primit plata ta și pregătim produsele pentru expediere.</p>
               <p><strong>ID Comandă:</strong> #${safeOrderIdShort}</p>

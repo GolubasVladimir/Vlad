@@ -256,7 +256,7 @@ serve(async (req) => {
               <h1 style="color: white; margin: 0;">${headerTitle}</h1>
             </div>
             <div style="padding: 30px; background: white; border: 1px solid #eee; border-top: none; border-radius: 0 0 12px 12px;">
-              ${TESTING_MODE ? `<div style="background: #fef3c7; border: 2px solid #f59e0b; padding: 12px; border-radius: 8px; margin-bottom: 20px;"><strong>⚠️ MOD TESTARE:</strong> Destinatar real: ${customerEmail}</div>` : ''}
+              ${TESTING_MODE ? `<div style="background: #fef3c7; border: 2px solid #f59e0b; padding: 12px; border-radius: 8px; margin-bottom: 20px;"><strong>⚠️ MOD TESTARE:</strong> Destinatar real: ${safeCustomerEmail}</div>` : ''}
               <p style="font-size: 16px;">Bună ${customerName || ''},</p>
               ${bodyHtml}
               <div style="background: ${statusBg}; border: 1px solid ${statusBorder}; padding: 16px; border-radius: 8px; text-align: center; margin: 20px 0;">

@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { checkRateLimit, getClientIdentifier, createRateLimitResponse } from "../_shared/rate-limit.ts";
+import { requireAuth, esc } from "../_shared/auth.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 
@@ -78,6 +79,9 @@ serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
+  const auth = await requireAuth(req);
+  if (!auth.authorized) return auth.response!;
+
   // Apply rate limiting
   const clientId = getClientIdentifier(req, "order-email");
   const rateLimitResult = checkRateLimit(clientId, RATE_LIMIT_CONFIG);
@@ -88,17 +92,31 @@ serve(async (req) => {
   }
 
   try {
+    const payload: EmailRequest = await req.json();
     const {
       orderId,
       customerEmail,
-      customerName,
       items,
       totalAmount,
-      shippingAddress,
       type,
       newStatus,
-      trackingNumber,
-    }: EmailRequest = await req.json();
+    } = payload;
+    // Sanitize all user-controlled string fields before HTML interpolation.
+    const customerName = esc(payload.customerName || "");
+    const trackingNumber = payload.trackingNumber ? esc(payload.trackingNumber) : undefined;
+    const safeCustomerEmail = esc(customerEmail);
+    const safeOrderIdShort = esc(String(orderId).slice(0, 8).toUpperCase());
+    const safeItems = safeItems.map((i) => ({ ...i, name: esc(i.name) }));
+    const shippingAddress = payload.shippingAddress
+      ? {
+          name: esc(payload.shippingAddress.name || ""),
+          address: esc(payload.shippingAddress.address || ""),
+          city: esc(payload.shippingAddress.city || ""),
+          state: esc(payload.shippingAddress.state || ""),
+          zip: esc(payload.shippingAddress.zip || ""),
+          country: esc(payload.shippingAddress.country || ""),
+        }
+      : undefined;
 
     console.log(`Sending ${type} email for order ${orderId}`);
 
@@ -164,17 +182,17 @@ serve(async (req) => {
     switch (type) {
       case "confirmation":
         to = TESTING_MODE ? [TESTING_EMAIL] : [customerEmail];
-        subject = `✅ Comandă confirmată - #${orderId.slice(0, 8).toUpperCase()}`;
+        subject = `✅ Comandă confirmată - #${safeOrderIdShort}`;
         html = `
           <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
             <div style="background: linear-gradient(135deg, #14b8a6 0%, #22c55e 100%); padding: 30px; text-align: center; border-radius: 12px 12px 0 0;">
               <h1 style="color: white; margin: 0;">Comandă confirmată! 🎉</h1>
             </div>
             <div style="padding: 30px; background: white;">
-              ${TESTING_MODE ? `<div style="background: #fef3c7; border: 2px solid #f59e0b; padding: 12px; border-radius: 8px; margin-bottom: 20px;"><strong>⚠️ MOD TESTARE:</strong> Destinatar real: ${customerEmail}</div>` : ''}
+              ${TESTING_MODE ? `<div style="background: #fef3c7; border: 2px solid #f59e0b; padding: 12px; border-radius: 8px; margin-bottom: 20px;"><strong>⚠️ MOD TESTARE:</strong> Destinatar real: ${safeCustomerEmail}</div>` : ''}
               <p>Bună ${customerName || ""},</p>
               <p>Îți mulțumim pentru comandă! Am primit plata ta și pregătim produsele pentru expediere.</p>
-              <p><strong>ID Comandă:</strong> #${orderId.slice(0, 8).toUpperCase()}</p>
+              <p><strong>ID Comandă:</strong> #${safeOrderIdShort}</p>
               ${orderTable}
               ${shippingHtml}
               <p style="color: #666;">Îți vom trimite un email de confirmare cu informațiile de tracking imediat ce comanda este expediată.</p>
@@ -204,7 +222,7 @@ serve(async (req) => {
           statusColor = '#7c3aed';
           statusBg = '#f5f3ff';
           statusBorder = '#a78bfa';
-          subject = `🚚 Comanda #${orderId.slice(0, 8).toUpperCase()} a fost expediată`;
+          subject = `🚚 Comanda #${safeOrderIdShort} a fost expediată`;
           bodyHtml = `
             <p style="font-size: 16px; color: #444;">Produsul tău a fost <strong>predat curierului</strong> și este pe drum către tine!</p>
             <div style="background: #faf5ff; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #8b5cf6;">
@@ -219,7 +237,7 @@ serve(async (req) => {
           statusColor = '#16a34a';
           statusBg = '#f0fdf4';
           statusBorder = '#22c55e';
-          subject = `✅ Comanda #${orderId.slice(0, 8).toUpperCase()} a fost livrată`;
+          subject = `✅ Comanda #${safeOrderIdShort} a fost livrată`;
           bodyHtml = `
             <p style="font-size: 16px; color: #444;">Produsul tău a fost <strong>livrat cu succes</strong>. Îți mulțumim din suflet pentru încrederea acordată TechFlip! 💚</p>
             <div style="background: #fffbeb; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #f59e0b;">
@@ -229,7 +247,7 @@ serve(async (req) => {
             <p style="color: #666; font-size: 14px;">Dacă ești mulțumit de experiență, te-am bucura să lași o recenzie. Iar dacă apare orice problemă, suntem aici să te ajutăm.</p>
           `;
         } else {
-          subject = `Actualizare comandă - #${orderId.slice(0, 8).toUpperCase()} este ${newStatus}`;
+          subject = `Actualizare comandă - #${safeOrderIdShort} este ${newStatus}`;
         }
 
         html = `
@@ -238,13 +256,13 @@ serve(async (req) => {
               <h1 style="color: white; margin: 0;">${headerTitle}</h1>
             </div>
             <div style="padding: 30px; background: white; border: 1px solid #eee; border-top: none; border-radius: 0 0 12px 12px;">
-              ${TESTING_MODE ? `<div style="background: #fef3c7; border: 2px solid #f59e0b; padding: 12px; border-radius: 8px; margin-bottom: 20px;"><strong>⚠️ MOD TESTARE:</strong> Destinatar real: ${customerEmail}</div>` : ''}
+              ${TESTING_MODE ? `<div style="background: #fef3c7; border: 2px solid #f59e0b; padding: 12px; border-radius: 8px; margin-bottom: 20px;"><strong>⚠️ MOD TESTARE:</strong> Destinatar real: ${safeCustomerEmail}</div>` : ''}
               <p style="font-size: 16px;">Bună ${customerName || ''},</p>
               ${bodyHtml}
               <div style="background: ${statusBg}; border: 1px solid ${statusBorder}; padding: 16px; border-radius: 8px; text-align: center; margin: 20px 0;">
                 <p style="font-size: 20px; margin: 0; color: ${statusColor}; font-weight: bold;">${statusBadge}</p>
               </div>
-              <p style="font-size: 14px; color: #666;"><strong>ID Comandă:</strong> #${orderId.slice(0, 8).toUpperCase()}</p>
+              <p style="font-size: 14px; color: #666;"><strong>ID Comandă:</strong> #${safeOrderIdShort}</p>
               ${trackingNumber ? `<p style="font-size: 14px; color: #666;"><strong>Număr tracking:</strong> ${trackingNumber}</p>` : ""}
               ${orderTable}
               ${shippingHtml}
@@ -257,16 +275,16 @@ serve(async (req) => {
 
       case "admin_alert":
         to = [ADMIN_EMAIL];
-        subject = `🔔 New Order - #${orderId.slice(0, 8).toUpperCase()} - ${totalAmount.toFixed(2)} MDL`;
+        subject = `🔔 New Order - #${safeOrderIdShort} - ${totalAmount.toFixed(2)} MDL`;
         html = `
           <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
             <div style="background: #1f2937; padding: 30px; text-align: center; border-radius: 12px 12px 0 0;">
               <h1 style="color: white; margin: 0;">New Order Received!</h1>
             </div>
             <div style="padding: 30px; background: white;">
-              <p><strong>Order ID:</strong> #${orderId.slice(0, 8).toUpperCase()}</p>
+              <p><strong>Order ID:</strong> #${safeOrderIdShort}</p>
               <p><strong>Customer:</strong> ${customerName || "N/A"}</p>
-              <p><strong>Email:</strong> ${customerEmail}</p>
+              <p><strong>Email:</strong> ${safeCustomerEmail}</p>
               ${orderTable}
               ${shippingHtml}
               <p><a href="/admin" style="display: inline-block; background: #6366f1; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px;">View in Admin Dashboard</a></p>

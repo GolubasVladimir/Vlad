@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { checkRateLimit, getClientIdentifier, createRateLimitResponse } from "../_shared/rate-limit.ts";
+import { requireAuth, esc } from "../_shared/auth.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 
@@ -73,6 +74,9 @@ serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
+  const auth = await requireAuth(req);
+  if (!auth.authorized) return auth.response!;
+
   // Apply rate limiting
   const clientId = getClientIdentifier(req, "sell-order-email");
   const rateLimitResult = checkRateLimit(clientId, RATE_LIMIT_CONFIG);
@@ -83,16 +87,31 @@ serve(async (req) => {
   }
 
   try {
-    const {
-      orderId,
-      sellerEmail,
-      sellerName,
-      sellerPhone,
-      deviceInfo,
-      shippingInfo,
-      type,
-      rejectionReason,
-    }: SellOrderEmailRequest = await req.json();
+    const payload: SellOrderEmailRequest = await req.json();
+    const { orderId, sellerEmail, type } = payload;
+    // Sanitize user-controlled string fields before HTML interpolation.
+    const sellerName = esc(payload.sellerName || "");
+    const sellerPhone = payload.sellerPhone ? esc(payload.sellerPhone) : undefined;
+    const safeSellerEmail = esc(sellerEmail);
+    const safeOrderIdShort = esc(String(orderId).slice(0, 8).toUpperCase());
+    const rejectionReason = payload.rejectionReason ? esc(payload.rejectionReason) : undefined;
+    const deviceInfo = {
+      ...payload.deviceInfo,
+      brand: esc(payload.deviceInfo.brand),
+      model: esc(payload.deviceInfo.model),
+      storage: payload.deviceInfo.storage ? esc(payload.deviceInfo.storage) : undefined,
+      condition: esc(payload.deviceInfo.condition),
+    };
+    const shippingInfo = payload.shippingInfo
+      ? {
+          address: payload.shippingInfo.address ? esc(payload.shippingInfo.address) : undefined,
+          city: payload.shippingInfo.city ? esc(payload.shippingInfo.city) : undefined,
+          state: payload.shippingInfo.state ? esc(payload.shippingInfo.state) : undefined,
+          zip: payload.shippingInfo.zip ? esc(payload.shippingInfo.zip) : undefined,
+          country: payload.shippingInfo.country ? esc(payload.shippingInfo.country) : undefined,
+          estimatedMethod: payload.shippingInfo.estimatedMethod ? esc(payload.shippingInfo.estimatedMethod) : undefined,
+        }
+      : undefined;
 
     console.log(`Sending ${type} email for sell order ${orderId}`);
 
@@ -190,18 +209,18 @@ serve(async (req) => {
     switch (type) {
       case "seller_confirmation":
          to = TESTING_MODE ? [TESTING_EMAIL] : [sellerEmail];
-        subject = `📨 Oferta ta a fost primită - ${deviceInfo.brand} ${deviceInfo.model} | Comanda #${orderId.slice(0, 8).toUpperCase()}`;
+        subject = `📨 Oferta ta a fost primită - ${deviceInfo.brand} ${deviceInfo.model} | Comanda #${safeOrderIdShort}`;
         html = `
           <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
             <div style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); padding: 30px; text-align: center; border-radius: 12px 12px 0 0;">
               <h1 style="color: white; margin: 0;">Oferta ta a fost primită! 📨</h1>
             </div>
             <div style="padding: 30px; background: white; border: 1px solid #eee; border-top: none; border-radius: 0 0 12px 12px;">
-               ${TESTING_MODE ? '<div style="background: #fef3c7; border: 2px solid #f59e0b; padding: 12px; border-radius: 8px; margin-bottom: 20px;"><strong>⚠️ MOD TESTARE:</strong> Acest email a fost trimis pentru testare. Vânzător real: ' + sellerEmail + '</div>' : ''}
+               ${TESTING_MODE ? '<div style="background: #fef3c7; border: 2px solid #f59e0b; padding: 12px; border-radius: 8px; margin-bottom: 20px;"><strong>⚠️ MOD TESTARE:</strong> Acest email a fost trimis pentru testare. Vânzător real: ' + safeSellerEmail + '</div>' : ''}
               <p style="font-size: 16px;">Bună ${sellerName || ''},</p>
               <p style="font-size: 16px; color: #444;">Îți mulțumim! Am primit oferta ta de vânzare și aceasta este în <strong>așteptare pentru analiză</strong>. Echipa noastră o va revizui în cel mai scurt timp posibil.</p>
               
-              <p style="font-size: 14px; color: #666; margin-top: 20px;"><strong>ID Comandă:</strong> #${orderId.slice(0, 8).toUpperCase()}</p>
+              <p style="font-size: 14px; color: #666; margin-top: 20px;"><strong>ID Comandă:</strong> #${safeOrderIdShort}</p>
               
               <h3 style="color: #333; margin-top: 25px;">Detalii dispozitiv</h3>
               ${deviceTable}
@@ -236,7 +255,7 @@ serve(async (req) => {
               <h1 style="color: white; margin: 0;">Vânzare nouă de dispozitiv 📱</h1>
             </div>
             <div style="padding: 30px; background: white; border: 1px solid #eee; border-top: none; border-radius: 0 0 12px 12px;">
-              <p style="font-size: 14px; color: #666;"><strong>ID Comandă:</strong> #${orderId.slice(0, 8).toUpperCase()}</p>
+              <p style="font-size: 14px; color: #666;"><strong>ID Comandă:</strong> #${safeOrderIdShort}</p>
               
               <div style="background: #f9f9f9; padding: 20px; border-radius: 8px; margin: 20px 0;">
                 <h3 style="margin: 0 0 15px 0; color: #333;">👤 Informații vânzător</h3>
@@ -248,7 +267,7 @@ serve(async (req) => {
                     </tr>
                     <tr>
                       <td style="padding: 8px 0; color: #666;">Email</td>
-                      <td style="padding: 8px 0; font-weight: 500;">${sellerEmail}</td>
+                      <td style="padding: 8px 0; font-weight: 500;">${safeSellerEmail}</td>
                     </tr>
                     ${sellerPhone ? `
                     <tr>
@@ -282,11 +301,11 @@ serve(async (req) => {
               <h1 style="color: white; margin: 0;">Ofertă acceptată! 🎉</h1>
             </div>
             <div style="padding: 30px; background: white; border: 1px solid #eee; border-top: none; border-radius: 0 0 12px 12px;">
-              ${TESTING_MODE ? '<div style="background: #fef3c7; border: 2px solid #f59e0b; padding: 12px; border-radius: 8px; margin-bottom: 20px;"><strong>⚠️ MOD TESTARE:</strong> Acest email a fost trimis pentru testare. Vânzător real: ' + sellerEmail + '</div>' : ''}
+              ${TESTING_MODE ? '<div style="background: #fef3c7; border: 2px solid #f59e0b; padding: 12px; border-radius: 8px; margin-bottom: 20px;"><strong>⚠️ MOD TESTARE:</strong> Acest email a fost trimis pentru testare. Vânzător real: ' + safeSellerEmail + '</div>' : ''}
               <p style="font-size: 16px;">Bună ${sellerName || ''},</p>
               <p style="font-size: 16px; color: #444;">Veste bună! Am verificat dispozitivul tău și am acceptat oferta. Iată detaliile:</p>
               
-              <p style="font-size: 14px; color: #666; margin-top: 20px;"><strong>ID Comandă:</strong> #${orderId.slice(0, 8).toUpperCase()}</p>
+              <p style="font-size: 14px; color: #666; margin-top: 20px;"><strong>ID Comandă:</strong> #${safeOrderIdShort}</p>
               
               <h3 style="color: #333; margin-top: 25px;">Detalii dispozitiv</h3>
               ${deviceTable}
@@ -318,11 +337,11 @@ serve(async (req) => {
               <h1 style="color: white; margin: 0;">Actualizare ofertă</h1>
             </div>
             <div style="padding: 30px; background: white; border: 1px solid #eee; border-top: none; border-radius: 0 0 12px 12px;">
-              ${TESTING_MODE ? '<div style="background: #fef3c7; border: 2px solid #f59e0b; padding: 12px; border-radius: 8px; margin-bottom: 20px;"><strong>⚠️ MOD TESTARE:</strong> Acest email a fost trimis pentru testare. Vânzător real: ' + sellerEmail + '</div>' : ''}
+              ${TESTING_MODE ? '<div style="background: #fef3c7; border: 2px solid #f59e0b; padding: 12px; border-radius: 8px; margin-bottom: 20px;"><strong>⚠️ MOD TESTARE:</strong> Acest email a fost trimis pentru testare. Vânzător real: ' + safeSellerEmail + '</div>' : ''}
               <p style="font-size: 16px;">Bună ${sellerName || ''},</p>
               <p style="font-size: 16px; color: #444;">Îți mulțumim pentru interesul de a-ți vinde dispozitivul. După o analiză atentă, ne pare rău, dar nu putem continua cu oferta ta în acest moment.</p>
               
-              <p style="font-size: 14px; color: #666; margin-top: 20px;"><strong>ID Comandă:</strong> #${orderId.slice(0, 8).toUpperCase()}</p>
+              <p style="font-size: 14px; color: #666; margin-top: 20px;"><strong>ID Comandă:</strong> #${safeOrderIdShort}</p>
               
               <h3 style="color: #333; margin-top: 25px;">Detalii dispozitiv</h3>
               ${deviceTable}
@@ -360,11 +379,11 @@ serve(async (req) => {
               <h1 style="color: white; margin: 0;">Colet primit cu succes! 📦</h1>
             </div>
             <div style="padding: 30px; background: white; border: 1px solid #eee; border-top: none; border-radius: 0 0 12px 12px;">
-              ${TESTING_MODE ? '<div style="background: #fef3c7; border: 2px solid #f59e0b; padding: 12px; border-radius: 8px; margin-bottom: 20px;"><strong>⚠️ MOD TESTARE:</strong> Vânzător real: ' + sellerEmail + '</div>' : ''}
+              ${TESTING_MODE ? '<div style="background: #fef3c7; border: 2px solid #f59e0b; padding: 12px; border-radius: 8px; margin-bottom: 20px;"><strong>⚠️ MOD TESTARE:</strong> Vânzător real: ' + safeSellerEmail + '</div>' : ''}
               <p style="font-size: 16px;">Bună ${sellerName || ''},</p>
               <p style="font-size: 16px; color: #444;">Te informăm că <strong>dispozitivul tău a fost primit</strong> în depozitul nostru. Echipa noastră îl va analiza cu atenție în următoarele 24-48 de ore.</p>
 
-              <p style="font-size: 14px; color: #666; margin-top: 20px;"><strong>ID Comandă:</strong> #${orderId.slice(0, 8).toUpperCase()}</p>
+              <p style="font-size: 14px; color: #666; margin-top: 20px;"><strong>ID Comandă:</strong> #${safeOrderIdShort}</p>
 
               <h3 style="color: #333; margin-top: 25px;">Detalii dispozitiv</h3>
               ${deviceTable}
@@ -394,7 +413,7 @@ serve(async (req) => {
               <h1 style="color: white; margin: 0;">Plata a fost trimisă! 💸</h1>
             </div>
             <div style="padding: 30px; background: white; border: 1px solid #eee; border-top: none; border-radius: 0 0 12px 12px;">
-              ${TESTING_MODE ? '<div style="background: #fef3c7; border: 2px solid #f59e0b; padding: 12px; border-radius: 8px; margin-bottom: 20px;"><strong>⚠️ MOD TESTARE:</strong> Vânzător real: ' + sellerEmail + '</div>' : ''}
+              ${TESTING_MODE ? '<div style="background: #fef3c7; border: 2px solid #f59e0b; padding: 12px; border-radius: 8px; margin-bottom: 20px;"><strong>⚠️ MOD TESTARE:</strong> Vânzător real: ' + safeSellerEmail + '</div>' : ''}
               <p style="font-size: 16px;">Bună ${sellerName || ''},</p>
               <p style="font-size: 16px; color: #444;">Avem o veste excelentă: <strong>transferul bancar a fost inițiat</strong> către contul tău!</p>
 
@@ -403,7 +422,7 @@ serve(async (req) => {
                 <p style="margin: 8px 0 0 0; color: #16a34a; font-size: 32px; font-weight: bold;">${formatMDL(deviceInfo.quotedPrice)}</p>
               </div>
 
-              <p style="font-size: 14px; color: #666;"><strong>ID Comandă:</strong> #${orderId.slice(0, 8).toUpperCase()}</p>
+              <p style="font-size: 14px; color: #666;"><strong>ID Comandă:</strong> #${safeOrderIdShort}</p>
 
               <div style="background: #eff6ff; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #3b82f6;">
                 <h3 style="margin: 0 0 10px 0; color: #1e40af;">🏦 Termen de procesare</h3>

@@ -74,6 +74,9 @@ serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
+  const auth = await requireAuth(req);
+  if (!auth.authorized) return auth.response!;
+
   // Apply rate limiting
   const clientId = getClientIdentifier(req, "sell-order-email");
   const rateLimitResult = checkRateLimit(clientId, RATE_LIMIT_CONFIG);
@@ -84,16 +87,31 @@ serve(async (req) => {
   }
 
   try {
-    const {
-      orderId,
-      sellerEmail,
-      sellerName,
-      sellerPhone,
-      deviceInfo,
-      shippingInfo,
-      type,
-      rejectionReason,
-    }: SellOrderEmailRequest = await req.json();
+    const payload: SellOrderEmailRequest = await req.json();
+    const { orderId, sellerEmail, type } = payload;
+    // Sanitize user-controlled string fields before HTML interpolation.
+    const sellerName = esc(payload.sellerName || "");
+    const sellerPhone = payload.sellerPhone ? esc(payload.sellerPhone) : undefined;
+    const safeSellerEmail = esc(sellerEmail);
+    const safeOrderIdShort = esc(String(orderId).slice(0, 8).toUpperCase());
+    const rejectionReason = payload.rejectionReason ? esc(payload.rejectionReason) : undefined;
+    const deviceInfo = {
+      ...payload.deviceInfo,
+      brand: esc(payload.deviceInfo.brand),
+      model: esc(payload.deviceInfo.model),
+      storage: payload.deviceInfo.storage ? esc(payload.deviceInfo.storage) : undefined,
+      condition: esc(payload.deviceInfo.condition),
+    };
+    const shippingInfo = payload.shippingInfo
+      ? {
+          address: payload.shippingInfo.address ? esc(payload.shippingInfo.address) : undefined,
+          city: payload.shippingInfo.city ? esc(payload.shippingInfo.city) : undefined,
+          state: payload.shippingInfo.state ? esc(payload.shippingInfo.state) : undefined,
+          zip: payload.shippingInfo.zip ? esc(payload.shippingInfo.zip) : undefined,
+          country: payload.shippingInfo.country ? esc(payload.shippingInfo.country) : undefined,
+          estimatedMethod: payload.shippingInfo.estimatedMethod ? esc(payload.shippingInfo.estimatedMethod) : undefined,
+        }
+      : undefined;
 
     console.log(`Sending ${type} email for sell order ${orderId}`);
 

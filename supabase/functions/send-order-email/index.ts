@@ -284,7 +284,7 @@ serve(async (req) => {
             <div style="padding: 30px; background: white;">
               <p><strong>Order ID:</strong> #${safeOrderIdShort}</p>
               <p><strong>Customer:</strong> ${customerName || "N/A"}</p>
-              <p><strong>Email:</strong> ${customerEmail}</p>
+              <p><strong>Email:</strong> ${safeCustomerEmail}</p>
               ${orderTable}
               ${shippingHtml}
               <p><a href="/admin" style="display: inline-block; background: #6366f1; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px;">View in Admin Dashboard</a></p>

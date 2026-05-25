@@ -248,6 +248,11 @@ const PurchaseOrderHistory = () => {
         open={!!returnOrder}
         onOpenChange={(open) => !open && setReturnOrder(null)}
       />
+      <WarrantyRequestDialog
+        order={warrantyOrder}
+        open={!!warrantyOrder}
+        onOpenChange={(open) => !open && setWarrantyOrder(null)}
+      />
     </div>
   );
 };

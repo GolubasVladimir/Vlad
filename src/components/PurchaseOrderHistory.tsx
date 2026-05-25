@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { Package, Clock, CheckCircle, Truck, CreditCard, XCircle, ShoppingBag, RotateCcw, Wallet } from 'lucide-react';
+import { Package, Clock, CheckCircle, Truck, CreditCard, XCircle, ShoppingBag, RotateCcw, Wallet, Wrench } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -9,6 +9,7 @@ import { formatPrice } from '@/lib/currency';
 import { supabase } from '@/integrations/supabase/client';
 import PurchaseOrderDetailsDialog from './PurchaseOrderDetailsDialog';
 import ReturnRequestDialog from './ReturnRequestDialog';
+import WarrantyRequestDialog from './WarrantyRequestDialog';
 import { isOrderReturnable, daysUntilReturnExpires } from '@/hooks/useReturns';
 
 const statusConfig: Record<string, { icon: typeof Clock; color: string; bg: string; label: string }> = {
@@ -27,6 +28,7 @@ const PurchaseOrderHistory = () => {
   const navigate = useNavigate();
   const [selectedOrder, setSelectedOrder] = useState<PurchaseOrder | null>(null);
   const [returnOrder, setReturnOrder] = useState<PurchaseOrder | null>(null);
+  const [warrantyOrder, setWarrantyOrder] = useState<PurchaseOrder | null>(null);
 
   const orderIds = useMemo(() => (orders ?? []).map((o) => o.id), [orders]);
 

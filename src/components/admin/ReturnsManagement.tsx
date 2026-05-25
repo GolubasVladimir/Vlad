@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { RotateCcw, Loader2, Clock, CheckCircle, XCircle, Truck, Package, Wallet, User, Mail, Phone, MapPin, Hash, ShoppingBag, Calendar } from 'lucide-react';
+import { RotateCcw, Loader2, Clock, CheckCircle, XCircle, Truck, Package, Wallet, User, Mail, Phone, MapPin, Hash, ShoppingBag, Calendar, ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -37,13 +37,17 @@ const statusConfig: Record<ReturnStatus, { icon: typeof Clock; color: string; bg
 const ReturnsManagement = () => {
   const { data: returns, isLoading } = useAdminReturns();
   const updateReturn = useUpdateReturn();
-  const [filter, setFilter] = useState<ReturnStatus | 'all'>('all');
+  const [filter, setFilter] = useState<ReturnStatus | 'all'>('new');
   const [selected, setSelected] = useState<ReturnRow | null>(null);
   const [adminNotes, setAdminNotes] = useState('');
   const [refundAmount, setRefundAmount] = useState('');
   const [newStatus, setNewStatus] = useState<ReturnStatus>('new');
 
   const handleOpen = (r: ReturnRow) => {
+    if (selected?.id === r.id) {
+      setSelected(null);
+      return;
+    }
     setSelected(r);
     setAdminNotes(r.admin_notes || '');
     setRefundAmount(r.refund_amount?.toString() || '');

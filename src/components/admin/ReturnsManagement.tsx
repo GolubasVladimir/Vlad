@@ -220,20 +220,202 @@ const ReturnsManagement = () => {
                     <ChevronDown className={`w-4 h-4 text-muted-foreground transition-transform ${isOpen ? 'rotate-180' : ''}`} />
                   </button>
                   {isOpen && selected && (
-                    <div className="px-4 pb-6 bg-muted/20 border-t border-border/40">
-                      <ReturnDetails
-                        selected={selected}
-                        orderDetails={orderDetails}
-                        customerStats={customerStats}
-                        newStatus={newStatus}
-                        setNewStatus={setNewStatus}
-                        adminNotes={adminNotes}
-                        setAdminNotes={setAdminNotes}
-                        refundAmount={refundAmount}
-                        setRefundAmount={setRefundAmount}
-                        onSave={handleSave}
-                        saving={updateReturn.isPending}
-                      />
+                    <div className="px-4 pb-6 pt-4 space-y-4 bg-muted/20 border-t border-border/40">
+                      <div className="grid grid-cols-2 gap-3 p-3 rounded-lg bg-card text-sm">
+                        <div>
+                          <div className="text-xs text-muted-foreground">Produs</div>
+                          <div className="font-medium">{selected.product_name || '-'}</div>
+                        </div>
+                        <div>
+                          <div className="text-xs text-muted-foreground">IMEI</div>
+                          <div className="font-mono text-xs">{selected.imei || 'Neasociat'}</div>
+                        </div>
+                        <div>
+                          <div className="text-xs text-muted-foreground">Culoare</div>
+                          <div>{selected.product_color || '-'}</div>
+                        </div>
+                        <div>
+                          <div className="text-xs text-muted-foreground">Memorie</div>
+                          <div>{selected.product_storage || '-'}</div>
+                        </div>
+                        <div className="col-span-2">
+                          <div className="text-xs text-muted-foreground">Motiv</div>
+                          <div>{selected.reason}</div>
+                        </div>
+                        {selected.description && (
+                          <div className="col-span-2">
+                            <div className="text-xs text-muted-foreground">Descriere</div>
+                            <div className="italic text-muted-foreground">"{selected.description}"</div>
+                          </div>
+                        )}
+                        {Array.isArray((selected as any).images) && (selected as any).images.length > 0 && (
+                          <div className="col-span-2">
+                            <div className="text-xs text-muted-foreground mb-1">Poze atașate ({(selected as any).images.length})</div>
+                            <ReturnPhotos images={(selected as any).images as string[]} size="md" />
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="p-3 rounded-lg border border-border/50 bg-card flex items-center gap-3">
+                          <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                            <ShoppingBag className="w-5 h-5 text-primary" />
+                          </div>
+                          <div>
+                            <div className="text-xs text-muted-foreground">Comenzi totale</div>
+                            <div className="text-lg font-bold text-foreground">{customerStats?.totalOrders ?? '-'}</div>
+                          </div>
+                        </div>
+                        <div className="p-3 rounded-lg border border-border/50 bg-card flex items-center gap-3">
+                          <div className="w-10 h-10 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
+                            <RotateCcw className="w-5 h-5 text-amber-600" />
+                          </div>
+                          <div>
+                            <div className="text-xs text-muted-foreground">Retururi totale</div>
+                            <div className="text-lg font-bold text-foreground">{customerStats?.totalReturns ?? '-'}</div>
+                          </div>
+                        </div>
+                      </div>
+
+                      {orderDetails && (
+                        <div className="rounded-lg border border-border/50 bg-card p-4 space-y-3">
+                          <div className="flex items-center justify-between">
+                            <h4 className="font-semibold text-foreground flex items-center gap-2">
+                              <Hash className="w-4 h-4" />
+                              Comandă #{orderDetails.id.slice(0, 8).toUpperCase()}
+                            </h4>
+                            <span className="text-sm font-bold text-primary">
+                              {formatPrice(Number(orderDetails.total_amount))}
+                            </span>
+                          </div>
+
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
+                            <div className="flex items-center gap-2 text-muted-foreground">
+                              <Calendar className="w-4 h-4" />
+                              <span>{new Date(orderDetails.created_at).toLocaleString('ro-RO')}</span>
+                            </div>
+                            {orderDetails.customer_name && (
+                              <div className="flex items-center gap-2 text-muted-foreground">
+                                <User className="w-4 h-4" />
+                                <span className="text-foreground font-medium">{orderDetails.customer_name}</span>
+                              </div>
+                            )}
+                            {orderDetails.customer_email && (
+                              <div className="flex items-center gap-2 text-muted-foreground">
+                                <Mail className="w-4 h-4" />
+                                <span className="truncate">{orderDetails.customer_email}</span>
+                              </div>
+                            )}
+                            {orderDetails.tracking_number && (
+                              <div className="flex items-center gap-2 text-muted-foreground">
+                                <Truck className="w-4 h-4" />
+                                <span>Tracking: <span className="text-foreground font-medium">{orderDetails.tracking_number}</span></span>
+                              </div>
+                            )}
+                          </div>
+
+                          {orderDetails.shipping_address && (
+                            <div className="pt-3 border-t border-border/50">
+                              <h5 className="text-xs font-semibold text-foreground mb-1 flex items-center gap-1.5">
+                                <MapPin className="w-3.5 h-3.5" />
+                                Adresă de livrare
+                              </h5>
+                              <div className="text-sm space-y-0.5">
+                                {(orderDetails.shipping_address as any).name && (
+                                  <p className="font-medium text-foreground">{(orderDetails.shipping_address as any).name}</p>
+                                )}
+                                {(orderDetails.shipping_address as any).address && (
+                                  <p className="text-muted-foreground">{(orderDetails.shipping_address as any).address}</p>
+                                )}
+                                <p className="text-muted-foreground">
+                                  {(orderDetails.shipping_address as any).city}
+                                  {(orderDetails.shipping_address as any).state && `, ${(orderDetails.shipping_address as any).state}`}
+                                  {(orderDetails.shipping_address as any).zip && ` ${(orderDetails.shipping_address as any).zip}`}
+                                </p>
+                                {(orderDetails.shipping_address as any).phone && (
+                                  <p className="flex items-center gap-1.5 mt-1.5 pt-1.5 border-t border-border/40">
+                                    <Phone className="w-3.5 h-3.5 text-muted-foreground" />
+                                    <span className="font-medium text-foreground text-sm">{(orderDetails.shipping_address as any).phone}</span>
+                                  </p>
+                                )}
+                              </div>
+                            </div>
+                          )}
+
+                          {Array.isArray(orderDetails.items) && orderDetails.items.length > 0 && (
+                            <div className="pt-3 border-t border-border/50">
+                              <h5 className="text-xs font-semibold text-foreground mb-2">
+                                Produse din comandă ({orderDetails.items.length})
+                              </h5>
+                              <div className="space-y-2">
+                                {(orderDetails.items as any[]).map((it, i) => (
+                                  <div key={i} className="flex items-center gap-3 p-2 rounded bg-background border border-border/40">
+                                    {it.image_url ? (
+                                      <img src={it.image_url} alt={it.name} className="w-10 h-10 rounded object-cover flex-shrink-0" />
+                                    ) : (
+                                      <div className="w-10 h-10 rounded bg-secondary flex items-center justify-center flex-shrink-0">
+                                        <Package className="w-4 h-4 text-muted-foreground" />
+                                      </div>
+                                    )}
+                                    <div className="flex-1 min-w-0">
+                                      <p className="text-sm font-medium text-foreground truncate">
+                                        {it.brand ? `${it.brand} ${it.name}` : it.name}
+                                      </p>
+                                      <p className="text-xs text-muted-foreground">
+                                        {it.quantity}x · {formatPrice(Number(it.price))}
+                                        {it.storage ? ` · ${it.storage}` : ''}
+                                        {it.color ? ` · ${it.color}` : ''}
+                                      </p>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                      <div className="space-y-2 p-3 rounded-lg bg-card">
+                        <Label>Status</Label>
+                        <Select value={newStatus} onValueChange={(v) => setNewStatus(v as ReturnStatus)}>
+                          <SelectTrigger><SelectValue /></SelectTrigger>
+                          <SelectContent>
+                            {(Object.keys(statusConfig) as ReturnStatus[]).map((s) => (
+                              <SelectItem key={s} value={s}>{statusConfig[s].label}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+
+                        <Label>Notițe pentru client</Label>
+                        <Textarea
+                          value={adminNotes}
+                          onChange={(e) => setAdminNotes(e.target.value)}
+                          rows={3}
+                          placeholder="Răspunsul tău către client..."
+                        />
+
+                        <Label>Sumă rambursată (MDL)</Label>
+                        <Input
+                          type="number"
+                          step="0.01"
+                          value={refundAmount}
+                          onChange={(e) => setRefundAmount(e.target.value)}
+                          placeholder="0.00"
+                        />
+                        {selected.refund_amount && (
+                          <p className="text-xs text-emerald-600">
+                            Curent: {formatPrice(Number(selected.refund_amount))}
+                          </p>
+                        )}
+
+                        <Button onClick={handleSave} disabled={updateReturn.isPending} className="w-full mt-2">
+                          {updateReturn.isPending ? (
+                            <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Salvare...</>
+                          ) : (
+                            'Salvează modificările'
+                          )}
+                        </Button>
+                      </div>
                     </div>
                   )}
                 </motion.div>
@@ -243,223 +425,6 @@ const ReturnsManagement = () => {
         )}
       </div>
 
-
-      {/* Edit dialog */}
-      <Dialog open={!!selected} onOpenChange={(o) => !o && setSelected(null)}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>Gestionare retur</DialogTitle>
-          </DialogHeader>
-          {selected && (
-            <div className="space-y-4">
-              <div className="grid grid-cols-2 gap-3 p-3 rounded-lg bg-muted/40 text-sm">
-                <div>
-                  <div className="text-xs text-muted-foreground">Produs</div>
-                  <div className="font-medium">{selected.product_name || '-'}</div>
-                </div>
-                <div>
-                  <div className="text-xs text-muted-foreground">IMEI</div>
-                  <div className="font-mono text-xs">{selected.imei || 'Neasociat'}</div>
-                </div>
-                <div>
-                  <div className="text-xs text-muted-foreground">Culoare</div>
-                  <div>{selected.product_color || '-'}</div>
-                </div>
-                <div>
-                  <div className="text-xs text-muted-foreground">Memorie</div>
-                  <div>{selected.product_storage || '-'}</div>
-                </div>
-                <div className="col-span-2">
-                  <div className="text-xs text-muted-foreground">Motiv</div>
-                  <div>{selected.reason}</div>
-                </div>
-                {selected.description && (
-                  <div className="col-span-2">
-                    <div className="text-xs text-muted-foreground">Descriere</div>
-                    <div className="italic text-muted-foreground">"{selected.description}"</div>
-                  </div>
-                )}
-                {Array.isArray((selected as any).images) && (selected as any).images.length > 0 && (
-                  <div className="col-span-2">
-                    <div className="text-xs text-muted-foreground mb-1">Poze atașate ({(selected as any).images.length})</div>
-                    <ReturnPhotos images={(selected as any).images as string[]} size="md" />
-                  </div>
-                )}
-              </div>
-
-              {/* Statistici client */}
-              <div className="grid grid-cols-2 gap-3">
-                <div className="p-3 rounded-lg border border-border/50 bg-card flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-                    <ShoppingBag className="w-5 h-5 text-primary" />
-                  </div>
-                  <div>
-                    <div className="text-xs text-muted-foreground">Comenzi totale</div>
-                    <div className="text-lg font-bold text-foreground">{customerStats?.totalOrders ?? '-'}</div>
-                  </div>
-                </div>
-                <div className="p-3 rounded-lg border border-border/50 bg-card flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
-                    <RotateCcw className="w-5 h-5 text-amber-600" />
-                  </div>
-                  <div>
-                    <div className="text-xs text-muted-foreground">Retururi totale</div>
-                    <div className="text-lg font-bold text-foreground">{customerStats?.totalReturns ?? '-'}</div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Detalii client + comandă */}
-              {orderDetails && (
-                <div className="rounded-lg border border-border/50 bg-muted/20 p-4 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <h4 className="font-semibold text-foreground flex items-center gap-2">
-                      <Hash className="w-4 h-4" />
-                      Comandă #{orderDetails.id.slice(0, 8).toUpperCase()}
-                    </h4>
-                    <span className="text-sm font-bold text-primary">
-                      {formatPrice(Number(orderDetails.total_amount))}
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
-                    <div className="flex items-center gap-2 text-muted-foreground">
-                      <Calendar className="w-4 h-4" />
-                      <span>{new Date(orderDetails.created_at).toLocaleString('ro-RO')}</span>
-                    </div>
-                    {orderDetails.customer_name && (
-                      <div className="flex items-center gap-2 text-muted-foreground">
-                        <User className="w-4 h-4" />
-                        <span className="text-foreground font-medium">{orderDetails.customer_name}</span>
-                      </div>
-                    )}
-                    {orderDetails.customer_email && (
-                      <div className="flex items-center gap-2 text-muted-foreground">
-                        <Mail className="w-4 h-4" />
-                        <span className="truncate">{orderDetails.customer_email}</span>
-                      </div>
-                    )}
-                    {orderDetails.tracking_number && (
-                      <div className="flex items-center gap-2 text-muted-foreground">
-                        <Truck className="w-4 h-4" />
-                        <span>Tracking: <span className="text-foreground font-medium">{orderDetails.tracking_number}</span></span>
-                      </div>
-                    )}
-                  </div>
-
-                  {orderDetails.shipping_address && (
-                    <div className="pt-3 border-t border-border/50">
-                      <h5 className="text-xs font-semibold text-foreground mb-1 flex items-center gap-1.5">
-                        <MapPin className="w-3.5 h-3.5" />
-                        Adresă de livrare
-                      </h5>
-                      <div className="text-sm space-y-0.5">
-                        {(orderDetails.shipping_address as any).name && (
-                          <p className="font-medium text-foreground">{(orderDetails.shipping_address as any).name}</p>
-                        )}
-                        {(orderDetails.shipping_address as any).address && (
-                          <p className="text-muted-foreground">{(orderDetails.shipping_address as any).address}</p>
-                        )}
-                        <p className="text-muted-foreground">
-                          {(orderDetails.shipping_address as any).city}
-                          {(orderDetails.shipping_address as any).state && `, ${(orderDetails.shipping_address as any).state}`}
-                          {(orderDetails.shipping_address as any).zip && ` ${(orderDetails.shipping_address as any).zip}`}
-                        </p>
-                        {(orderDetails.shipping_address as any).country && (
-                          <p className="text-xs text-muted-foreground">{(orderDetails.shipping_address as any).country}</p>
-                        )}
-                        {(orderDetails.shipping_address as any).phone && (
-                          <p className="flex items-center gap-1.5 mt-1.5 pt-1.5 border-t border-border/40">
-                            <Phone className="w-3.5 h-3.5 text-muted-foreground" />
-                            <span className="font-medium text-foreground text-sm">{(orderDetails.shipping_address as any).phone}</span>
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                  )}
-
-                  {Array.isArray(orderDetails.items) && orderDetails.items.length > 0 && (
-                    <div className="pt-3 border-t border-border/50">
-                      <h5 className="text-xs font-semibold text-foreground mb-2">
-                        Produse din comandă ({orderDetails.items.length})
-                      </h5>
-                      <div className="space-y-2">
-                        {(orderDetails.items as any[]).map((it, i) => (
-                          <div key={i} className="flex items-center gap-3 p-2 rounded bg-background border border-border/40">
-                            {it.image_url ? (
-                              <img src={it.image_url} alt={it.name} className="w-10 h-10 rounded object-cover flex-shrink-0" />
-                            ) : (
-                              <div className="w-10 h-10 rounded bg-secondary flex items-center justify-center flex-shrink-0">
-                                <Package className="w-4 h-4 text-muted-foreground" />
-                              </div>
-                            )}
-                            <div className="flex-1 min-w-0">
-                              <p className="text-sm font-medium text-foreground truncate">
-                                {it.brand ? `${it.brand} ${it.name}` : it.name}
-                              </p>
-                              <p className="text-xs text-muted-foreground">
-                                {it.quantity}x · {formatPrice(Number(it.price))}
-                                {it.storage ? ` · ${it.storage}` : ''}
-                                {it.color ? ` · ${it.color}` : ''}
-                              </p>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              <div className="space-y-2">
-                <Label>Status</Label>
-                <Select value={newStatus} onValueChange={(v) => setNewStatus(v as ReturnStatus)}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    {(Object.keys(statusConfig) as ReturnStatus[]).map((s) => (
-                      <SelectItem key={s} value={s}>{statusConfig[s].label}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div className="space-y-2">
-                <Label>Notițe pentru client</Label>
-                <Textarea
-                  value={adminNotes}
-                  onChange={(e) => setAdminNotes(e.target.value)}
-                  rows={3}
-                  placeholder="Răspunsul tău către client..."
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label>Sumă rambursată (MDL)</Label>
-                <Input
-                  type="number"
-                  step="0.01"
-                  value={refundAmount}
-                  onChange={(e) => setRefundAmount(e.target.value)}
-                  placeholder="0.00"
-                />
-                {selected.refund_amount && (
-                  <p className="text-xs text-emerald-600">
-                    Curent: {formatPrice(Number(selected.refund_amount))}
-                  </p>
-                )}
-              </div>
-
-              <Button onClick={handleSave} disabled={updateReturn.isPending} className="w-full">
-                {updateReturn.isPending ? (
-                  <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Salvare...</>
-                ) : (
-                  'Salvează modificările'
-                )}
-              </Button>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
     </div>
   );
 };

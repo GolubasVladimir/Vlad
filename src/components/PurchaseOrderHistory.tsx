@@ -142,30 +142,35 @@ const PurchaseOrderHistory = () => {
                 </div>
               </div>
 
-              {/* Return button */}
-              {isOrderReturnable(order.status, order.updated_at) && (
-                <div className="mb-3 pl-0 lg:pl-16 flex items-center gap-3 flex-wrap">
-                  {activeReturnOrderIds?.has(order.id) ? (
-                    <span className="text-xs text-muted-foreground inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-muted border border-border/50">
-                      <RotateCcw className="w-3.5 h-3.5" />
-                      Cerere de retur deja deschisă
-                    </span>
-                  ) : (
-                    <>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setReturnOrder(order)}
-                        className="gap-1.5"
-                      >
-                        <RotateCcw className="w-3.5 h-3.5" />
-                        Solicită returnare
-                      </Button>
-                      <span className="text-xs text-muted-foreground">
-                        Mai ai {daysUntilReturnExpires(order.updated_at)} zile
-                      </span>
-                    </>
+              {/* Return & warranty buttons */}
+              {['delivered', 'paid', 'shipped'].includes(order.status) && (
+                <div className="mb-3 pl-0 lg:pl-16 flex flex-col gap-2">
+                  {isOrderReturnable(order.status, order.updated_at) && (
+                    <div className="flex items-center gap-3 flex-wrap">
+                      {activeReturnOrderIds?.has(order.id) ? (
+                        <span className="text-xs text-muted-foreground inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-muted border border-border/50">
+                          <RotateCcw className="w-3.5 h-3.5" />
+                          Cerere de retur deja deschisă
+                        </span>
+                      ) : (
+                        <>
+                          <Button variant="outline" size="sm" onClick={() => setReturnOrder(order)} className="gap-1.5">
+                            <RotateCcw className="w-3.5 h-3.5" />
+                            Solicită returnare
+                          </Button>
+                          <span className="text-xs text-muted-foreground">
+                            Mai ai {daysUntilReturnExpires(order.updated_at)} zile
+                          </span>
+                        </>
+                      )}
+                    </div>
                   )}
+                  <div className="flex items-center gap-3 flex-wrap">
+                    <Button variant="outline" size="sm" onClick={() => setWarrantyOrder(order)} className="gap-1.5">
+                      <Wrench className="w-3.5 h-3.5" />
+                      Trimite în Garanție
+                    </Button>
+                  </div>
                 </div>
               )}
 

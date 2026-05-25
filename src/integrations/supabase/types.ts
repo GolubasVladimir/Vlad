@@ -718,6 +718,69 @@ export type Database = {
         }
         Relationships: []
       }
+      warranty_requests: {
+        Row: {
+          admin_notes: string | null
+          completed_at: string | null
+          created_at: string
+          id: string
+          images: string[] | null
+          imei: string | null
+          order_id: string
+          pickup_address: Json | null
+          pickup_date: string | null
+          product_color: string | null
+          product_name: string | null
+          product_storage: string | null
+          product_unit_id: string | null
+          reason: string
+          received_at: string | null
+          status: Database["public"]["Enums"]["warranty_status"]
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          admin_notes?: string | null
+          completed_at?: string | null
+          created_at?: string
+          id?: string
+          images?: string[] | null
+          imei?: string | null
+          order_id: string
+          pickup_address?: Json | null
+          pickup_date?: string | null
+          product_color?: string | null
+          product_name?: string | null
+          product_storage?: string | null
+          product_unit_id?: string | null
+          reason: string
+          received_at?: string | null
+          status?: Database["public"]["Enums"]["warranty_status"]
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          admin_notes?: string | null
+          completed_at?: string | null
+          created_at?: string
+          id?: string
+          images?: string[] | null
+          imei?: string | null
+          order_id?: string
+          pickup_address?: Json | null
+          pickup_date?: string | null
+          product_color?: string | null
+          product_name?: string | null
+          product_storage?: string | null
+          product_unit_id?: string | null
+          reason?: string
+          received_at?: string | null
+          status?: Database["public"]["Enums"]["warranty_status"]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -790,6 +853,16 @@ export type Database = {
         | "refunded"
         | "rejected"
       unit_status: "available" | "reserved" | "sold" | "returned" | "damaged"
+      warranty_status:
+        | "new"
+        | "in_review"
+        | "awaiting_pickup"
+        | "received"
+        | "in_repair"
+        | "repaired"
+        | "shipped_back"
+        | "completed"
+        | "rejected"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -936,6 +1009,17 @@ export const Constants = {
         "rejected",
       ],
       unit_status: ["available", "reserved", "sold", "returned", "damaged"],
+      warranty_status: [
+        "new",
+        "in_review",
+        "awaiting_pickup",
+        "received",
+        "in_repair",
+        "repaired",
+        "shipped_back",
+        "completed",
+        "rejected",
+      ],
     },
   },
 } as const

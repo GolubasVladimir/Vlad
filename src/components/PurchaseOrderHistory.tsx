@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { Package, Clock, CheckCircle, Truck, CreditCard, XCircle, ShoppingBag, RotateCcw, Wallet } from 'lucide-react';
+import { Package, Clock, CheckCircle, Truck, CreditCard, XCircle, ShoppingBag, RotateCcw, Wallet, Wrench } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -9,6 +9,7 @@ import { formatPrice } from '@/lib/currency';
 import { supabase } from '@/integrations/supabase/client';
 import PurchaseOrderDetailsDialog from './PurchaseOrderDetailsDialog';
 import ReturnRequestDialog from './ReturnRequestDialog';
+import WarrantyRequestDialog from './WarrantyRequestDialog';
 import { isOrderReturnable, daysUntilReturnExpires } from '@/hooks/useReturns';
 
 const statusConfig: Record<string, { icon: typeof Clock; color: string; bg: string; label: string }> = {
@@ -27,6 +28,7 @@ const PurchaseOrderHistory = () => {
   const navigate = useNavigate();
   const [selectedOrder, setSelectedOrder] = useState<PurchaseOrder | null>(null);
   const [returnOrder, setReturnOrder] = useState<PurchaseOrder | null>(null);
+  const [warrantyOrder, setWarrantyOrder] = useState<PurchaseOrder | null>(null);
 
   const orderIds = useMemo(() => (orders ?? []).map((o) => o.id), [orders]);
 
@@ -140,30 +142,35 @@ const PurchaseOrderHistory = () => {
                 </div>
               </div>
 
-              {/* Return button */}
-              {isOrderReturnable(order.status, order.updated_at) && (
-                <div className="mb-3 pl-0 lg:pl-16 flex items-center gap-3 flex-wrap">
-                  {activeReturnOrderIds?.has(order.id) ? (
-                    <span className="text-xs text-muted-foreground inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-muted border border-border/50">
-                      <RotateCcw className="w-3.5 h-3.5" />
-                      Cerere de retur deja deschisă
-                    </span>
-                  ) : (
-                    <>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setReturnOrder(order)}
-                        className="gap-1.5"
-                      >
-                        <RotateCcw className="w-3.5 h-3.5" />
-                        Solicită returnare
-                      </Button>
-                      <span className="text-xs text-muted-foreground">
-                        Mai ai {daysUntilReturnExpires(order.updated_at)} zile
-                      </span>
-                    </>
+              {/* Return & warranty buttons */}
+              {['delivered', 'paid', 'shipped'].includes(order.status) && (
+                <div className="mb-3 pl-0 lg:pl-16 flex flex-col gap-2">
+                  {isOrderReturnable(order.status, order.updated_at) && (
+                    <div className="flex items-center gap-3 flex-wrap">
+                      {activeReturnOrderIds?.has(order.id) ? (
+                        <span className="text-xs text-muted-foreground inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-muted border border-border/50">
+                          <RotateCcw className="w-3.5 h-3.5" />
+                          Cerere de retur deja deschisă
+                        </span>
+                      ) : (
+                        <>
+                          <Button variant="outline" size="sm" onClick={() => setReturnOrder(order)} className="gap-1.5">
+                            <RotateCcw className="w-3.5 h-3.5" />
+                            Solicită returnare
+                          </Button>
+                          <span className="text-xs text-muted-foreground">
+                            Mai ai {daysUntilReturnExpires(order.updated_at)} zile
+                          </span>
+                        </>
+                      )}
+                    </div>
                   )}
+                  <div className="flex items-center gap-3 flex-wrap">
+                    <Button variant="outline" size="sm" onClick={() => setWarrantyOrder(order)} className="gap-1.5">
+                      <Wrench className="w-3.5 h-3.5" />
+                      Trimite în Garanție
+                    </Button>
+                  </div>
                 </div>
               )}
 
@@ -240,6 +247,11 @@ const PurchaseOrderHistory = () => {
         order={returnOrder}
         open={!!returnOrder}
         onOpenChange={(open) => !open && setReturnOrder(null)}
+      />
+      <WarrantyRequestDialog
+        order={warrantyOrder}
+        open={!!warrantyOrder}
+        onOpenChange={(open) => !open && setWarrantyOrder(null)}
       />
     </div>
   );

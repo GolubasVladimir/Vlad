@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Package, Clock, CheckCircle, DollarSign, Truck, Search, LogOut, Plus, Settings, ShieldCheck, ShoppingBag, RotateCcw } from 'lucide-react';
+import { Package, Clock, CheckCircle, DollarSign, Truck, Search, LogOut, Plus, Settings, ShieldCheck, ShoppingBag, RotateCcw, Wrench } from 'lucide-react';
 import { formatPrice } from '@/lib/currency';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -16,6 +16,7 @@ import PurchaseOrderHistory from '@/components/PurchaseOrderHistory';
 import SellOrderDetailsDialog from '@/components/SellOrderDetailsDialog';
 import LoyaltyCard from '@/components/LoyaltyCard';
 import MyReturns from '@/components/MyReturns';
+import MyWarranties from '@/components/MyWarranties';
 import type { Tables, Enums } from '@/integrations/supabase/types';
 
 type SellOrder = Tables<'sell_orders'>;
@@ -197,6 +198,10 @@ const Dashboard = () => {
                 <RotateCcw className="w-4 h-4" />
                 Retururi
               </TabsTrigger>
+              <TabsTrigger value="warranties" className="flex items-center gap-2">
+                <Wrench className="w-4 h-4" />
+                Garanțiile Mele
+              </TabsTrigger>
             </TabsList>
 
             <TabsContent value="sell">
@@ -281,6 +286,10 @@ const Dashboard = () => {
 
             <TabsContent value="returns">
               <MyReturns />
+            </TabsContent>
+
+            <TabsContent value="warranties">
+              <MyWarranties />
             </TabsContent>
           </Tabs>
         </div>

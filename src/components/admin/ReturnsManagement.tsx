@@ -186,40 +186,63 @@ const ReturnsManagement = () => {
             {filtered.map((r, i) => {
               const cfg = statusConfig[r.status];
               const Icon = cfg.icon;
+              const isOpen = selected?.id === r.id;
               return (
-                <motion.button
+                <motion.div
                   key={r.id}
                   initial={{ opacity: 0, x: -10 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: i * 0.03 }}
-                  onClick={() => handleOpen(r)}
-                  className="w-full p-4 hover:bg-muted/30 transition-colors text-left flex items-center gap-4"
                 >
-                  <div className={`w-10 h-10 rounded-full ${cfg.bg} flex items-center justify-center flex-shrink-0`}>
-                    <Icon className={`w-5 h-5 ${cfg.color}`} />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="font-medium truncate">{r.product_name || 'Produs'}</span>
-                      {r.imei && (
-                        <span className="text-xs font-mono text-muted-foreground hidden sm:inline">
-                          IMEI: {r.imei}
-                        </span>
-                      )}
+                  <button
+                    onClick={() => handleOpen(r)}
+                    className="w-full p-4 hover:bg-muted/30 transition-colors text-left flex items-center gap-4"
+                  >
+                    <div className={`w-10 h-10 rounded-full ${cfg.bg} flex items-center justify-center flex-shrink-0`}>
+                      <Icon className={`w-5 h-5 ${cfg.color}`} />
                     </div>
-                    <div className="text-xs text-muted-foreground truncate">
-                      {r.reason} • Comanda #{r.order_id.slice(0, 8).toUpperCase()} • {new Date(r.created_at).toLocaleDateString('ro-RO')}
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="font-medium truncate">{r.product_name || 'Produs'}</span>
+                        {r.imei && (
+                          <span className="text-xs font-mono text-muted-foreground hidden sm:inline">
+                            IMEI: {r.imei}
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-xs text-muted-foreground truncate">
+                        {r.reason} • Comanda #{r.order_id.slice(0, 8).toUpperCase()} • {new Date(r.created_at).toLocaleDateString('ro-RO')}
+                      </div>
                     </div>
-                  </div>
-                  <span className={`px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap ${cfg.bg} ${cfg.color}`}>
-                    {cfg.label}
-                  </span>
-                </motion.button>
+                    <span className={`px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap ${cfg.bg} ${cfg.color}`}>
+                      {cfg.label}
+                    </span>
+                    <ChevronDown className={`w-4 h-4 text-muted-foreground transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+                  </button>
+                  {isOpen && selected && (
+                    <div className="px-4 pb-6 bg-muted/20 border-t border-border/40">
+                      <ReturnDetails
+                        selected={selected}
+                        orderDetails={orderDetails}
+                        customerStats={customerStats}
+                        newStatus={newStatus}
+                        setNewStatus={setNewStatus}
+                        adminNotes={adminNotes}
+                        setAdminNotes={setAdminNotes}
+                        refundAmount={refundAmount}
+                        setRefundAmount={setRefundAmount}
+                        onSave={handleSave}
+                        saving={updateReturn.isPending}
+                      />
+                    </div>
+                  )}
+                </motion.div>
               );
             })}
           </div>
         )}
       </div>
+
 
       {/* Edit dialog */}
       <Dialog open={!!selected} onOpenChange={(o) => !o && setSelected(null)}>
